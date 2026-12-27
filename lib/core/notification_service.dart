@@ -288,7 +288,7 @@ class NotificationService {
             title: alerts[i].title,
             // iOS stops here unless the app is opened, so the last one says so.
             body: last
-                ? tr('Open Noor to keep your prayer alerts on.')
+                ? tr('Open Noorvia to keep your prayer alerts on.')
                 : alerts[i].body,
             scheduledDate: tz.TZDateTime.from(alerts[i].at, tz.UTC),
             notificationDetails: prayerDetails,

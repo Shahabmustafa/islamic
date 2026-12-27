@@ -333,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
                   style: text.bodySmall,
                 ),
             const SizedBox(height: Gap.md),
-            Text('Noor · Islamic Companion', style: text.bodySmall),
+            Text('Noorvia · Islamic Companion', style: text.bodySmall),
           ],
         ),
       ),
@@ -372,7 +372,7 @@ class SettingsScreen extends StatelessWidget {
         content: Text(
           ok
               ? 'Widget requested. Confirm it on your home screen.'
-              : 'Touch and hold your home screen, choose Widgets, then Noor.',
+              : 'Touch and hold your home screen, choose Widgets, then Noorvia.',
         ),
       ),
     );

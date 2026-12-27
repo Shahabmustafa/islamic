@@ -87,7 +87,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
       ],
       child: Consumer<AppSettings>(
         builder: (context, s, _) => MaterialApp(
-          title: 'Noor – Islamic Companion',
+          title: 'Noorvia – Islamic Companion',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
