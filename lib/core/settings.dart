@@ -291,6 +291,9 @@ class AppSettings extends ChangeNotifier {
   /// notifications changes (prayer inputs, alert toggles, reminder time).
   VoidCallback? onScheduleChanged;
 
+  /// Set by the app; called when a prayer is marked or unmarked.
+  VoidCallback? onPrayedChanged;
+
   void _save(void Function() change, {bool reschedule = false}) {
     change();
     notifyListeners();
@@ -513,25 +516,22 @@ class AppSettings extends ChangeNotifier {
   bool isPrayed(DateTime day, String key) => prayed.contains('${_dk(day)}:$key');
   int prayedCount(DateTime day) => const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].where((k) => isPrayed(day, k)).length;
 
-  void togglePrayed(DateTime day, String key) => _save(() {
-    final k = '${_dk(day)}:$key';
-    if (!prayed.remove(k)) prayed.add(k);
-    // Keep roughly the last 400 days only.
-    final cutoff = _dk(DateTime.now().subtract(const Duration(days: 400)));
-    prayed.removeWhere((e) => e.substring(0, 10).compareTo(cutoff) < 0);
-    _p.setStringList('prayed', prayed.toList());
-  });
+  void togglePrayed(DateTime day, String key) =>
+      _setPrayed(day, [key], !isPrayed(day, key));
 
-  /// Consecutive days on which all five prayers were marked; today only counts once complete.
-  int prayerStreak(DateTime now) {
-    var d = DateTime(now.year, now.month, now.day);
-    if (prayedCount(d) < 5) d = DateTime(d.year, d.month, d.day - 1);
-    var n = 0;
-    while (prayedCount(d) == 5) {
-      n++;
-      d = DateTime(d.year, d.month, d.day - 1);
-    }
-    return n;
+  void markPrayed(DateTime day, Iterable<String> keys) =>
+      _setPrayed(day, keys, true);
+
+  void _setPrayed(DateTime day, Iterable<String> keys, bool value) {
+    _save(() {
+      final marks = keys.map((k) => '${_dk(day)}:$k');
+      value ? prayed.addAll(marks) : prayed.removeAll(marks.toList());
+      // Keep roughly the last 400 days only.
+      final cutoff = _dk(DateTime.now().subtract(const Duration(days: 400)));
+      prayed.removeWhere((e) => e.substring(0, 10).compareTo(cutoff) < 0);
+      _p.setStringList('prayed', prayed.toList());
+    });
+    onPrayedChanged?.call();
   }
 
   void setLastRead(int surah, int ayah) {

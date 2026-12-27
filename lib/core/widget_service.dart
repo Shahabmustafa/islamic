@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 
 import 'l10n.dart';
 import 'prayer_service.dart';
+import 'prayer_streak.dart';
 import 'settings.dart';
 import 'format.dart';
 
@@ -46,6 +47,11 @@ class WidgetService {
       await HomeWidget.saveWidgetData<String>(
         'entries',
         encode(s, DateTime.now()),
+      );
+      // Android only: the streak line and when it changes.
+      await HomeWidget.saveWidgetData<String>(
+        'streak',
+        encodeStreak(s, DateTime.now()),
       );
       await HomeWidget.saveWidgetData<String>('place', s.location.name);
       await HomeWidget.saveWidgetData<String>(

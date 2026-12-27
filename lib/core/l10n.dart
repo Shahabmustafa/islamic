@@ -206,6 +206,12 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(\d+) MASAJID WITHIN (\d+) KM$'), (m) => '${m[2]} کلومیٹر کے اندر ${m[1]} مساجد'),
   (RegExp(r'^(\d+)/5 prayed$'), (m) => '${m[1]}/5 ادا کیں'),
   (RegExp(r'^(\d+)-day streak$'), (m) => '${m[1]} دن کا تسلسل'),
+  (RegExp(r'^Mark all five today to make it (\d+) days\.$'), (m) => 'آج کی پانچوں نمازوں پر نشان لگائیں تو ${m[1]} دن ہو جائیں گے۔'),
+  (
+    RegExp(r'^Not marked in time: (.+)\. If you prayed on time, tick it above\.$'),
+    (m) => 'وقت پر نشان نہیں لگا: ${m[1]!.split(', ').map(tr).join('، ')}۔ اگر وقت پر ادا کی تھی تو اوپر نشان لگا دیں۔'
+  ),
+  (RegExp(r'^Not marked yesterday: (.+)\.$'), (m) => 'کل نشان نہیں لگا: ${m[1]!.split(', ').map(tr).join('، ')}۔'),
   (RegExp(r'^Enter the (silver|gold) price to see the nisab\.$'), (m) => 'نصاب دیکھنے کے لیے ${m[1] == 'silver' ? 'چاندی' : 'سونے'} کی قیمت درج کریں۔'),
   (
     RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in Settings\. Times can differ from your local masjid by a few minutes\.$'),
@@ -260,6 +266,10 @@ const _ur = <String, String>{
   'Zakat calculator': 'زکوٰۃ کیلکولیٹر', 'Nisab and amount due': 'نصاب اور واجب رقم',
   "Today's prayers": 'آج کی نمازیں', 'Tap a prayer when you have prayed it': 'نماز ادا کرنے کے بعد اس پر ٹیپ کریں',
   'All five prayers done. Alhamdulillah!': 'پانچوں نمازیں ادا ہو گئیں۔ الحمدللہ!',
+  'No streak': 'ابھی کوئی تسلسل نہیں', 'Streak broken': 'تسلسل ٹوٹ گیا',
+  'Mark all five prayers in a day to start one.': 'شروع کرنے کے لیے ایک دن کی پانچوں نمازوں پر نشان لگائیں۔',
+  'Yesterday’s Isha is not marked yet. Its time lasts until Fajr.': 'کل کی عشاء پر ابھی نشان نہیں لگا۔ اس کا وقت فجر تک ہے۔',
+  'I prayed on time': 'میں نے وقت پر ادا کی تھی', 'Mark Isha': 'عشاء پر نشان لگائیں',
   'Coming up': 'آنے والا', 'Dua of the day': 'آج کی دعا',
   "Jumu'ah Mubarak": 'جمعہ مبارک', 'Send blessings upon the Prophet ﷺ, read Surah Al-Kahf': 'نبی ﷺ پر درود بھیجیں، سورۃ الکہف پڑھیں',
   'Read Surah Al-Kahf': 'سورۃ الکہف پڑھیں', 'Today': 'آج', 'Tomorrow': 'کل',
