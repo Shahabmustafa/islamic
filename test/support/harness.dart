@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -15,31 +16,19 @@ import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/core/ui/app_theme.dart';
 import 'package:testing_project/data/reciters.dart';
 
-/// Real fonts, so that measured widths match a phone.
+/// Loads exactly the fonts that ship with the app, so that a font missing from
+/// pubspec.yaml shows up here the same way it does on a phone.
 Future<void> loadFonts() async {
-  Future<void> load(String family, List<String> files) async {
-    final loader = FontLoader(family);
-    for (final f in files) {
-      loader.addFont(
-        File(f).readAsBytes().then((b) => ByteData.sublistView(b)),
-      );
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final manifest =
+      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+  for (final family in manifest.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(family['family'] as String);
+    for (final font in family['fonts'] as List) {
+      loader.addFont(rootBundle.load((font as Map)['asset'] as String));
     }
     await loader.load();
   }
-
-  final sdk =
-      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-  await load('Roboto', [
-    '$sdk/Roboto-Regular.ttf',
-    '$sdk/Roboto-Medium.ttf',
-    '$sdk/Roboto-Bold.ttf',
-  ]);
-  await load('MaterialIcons', ['$sdk/MaterialIcons-Regular.otf']);
-  await load('Amiri', [
-    'assets/fonts/Amiri-Regular.ttf',
-    'assets/fonts/Amiri-Bold.ttf',
-  ]);
-  await load('NotoNastaliq', ['assets/fonts/NotoNastaliqUrdu.ttf']);
 }
 
 QuranRepo loadRepo() =>
