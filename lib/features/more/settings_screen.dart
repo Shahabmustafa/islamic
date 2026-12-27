@@ -13,6 +13,7 @@ import '../../data/countries.dart';
 import '../../data/reciters.dart';
 import '../prayer/location_sheet.dart';
 import '../quran/now_playing_screen.dart';
+import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -165,6 +166,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (s.prayerAlerts) const AlertCheckRow(),
                 const EventAlertsRow(icon: AppIcons.calendarMonth),
                 _switchRow(
                   icon: AppIcons.menuBook,

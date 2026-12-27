@@ -14,6 +14,7 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/duas.dart';
 import '../dua/dua_screen.dart';
+import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
@@ -109,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onAlertTap: () => _push(const SettingsScreen()),
         ),
 
+        if (s.prayerAlerts) const AlertProblemNotice(),
         _Tracker(day: today, now: _now, next: next, settings: s),
         const SizedBox(height: Gap.sm),
         const Divider(),
