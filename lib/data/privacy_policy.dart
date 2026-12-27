@@ -5,36 +5,76 @@
 /// `dart run tool/privacy_html.dart` to rebuild the web page.
 library;
 
-/// Where people can ask about their data. The section is left out while empty,
-/// and Google Play needs it before release.
-const privacyContact = '';
+/// Email address where people can ask about their data, or for their account to
+/// be deleted. The section is left out while empty, and Google Play needs it
+/// before release.
+const privacyContact = 'shahabmustafa18@gmail.com';
 
 /// Date of the last change to the text below.
 final privacyUpdated = DateTime(2026, 12, 27);
 
 typedef PrivacySection = ({String title, List<String> body});
 
-List<PrivacySection> privacyPolicy({required bool urdu}) => [
+List<PrivacySection> privacyPolicy({
+  required bool urdu,
+  String contact = privacyContact,
+}) => [
   ...(urdu ? _ur : _en),
-  if (privacyContact.isNotEmpty)
-    (
-      title: urdu ? 'رابطہ' : 'Contact',
-      body: [
-        urdu
-            ? 'اپنے ڈیٹا کے بارے میں سوال یہاں بھیجیں: $privacyContact'
-            : 'Send questions about your data to: $privacyContact',
-      ],
-    ),
+  if (contact.isNotEmpty) privacyContactSection(urdu: urdu, contact: contact),
 ];
+
+/// Google Play asks for a way to delete the account without the app, so the
+/// web page has a link straight to this section.
+PrivacySection privacyContactSection({
+  required bool urdu,
+  required String contact,
+}) => (
+  title: urdu ? 'رابطہ اور اکاؤنٹ مٹانا' : 'Contact and account deletion',
+  body: urdu
+      ? [
+          'اپنے ڈیٹا کے بارے میں سوال یہاں بھیجیں: $contact',
+          'اگر ایپ آپ کے پاس نہیں رہی اور آپ اپنا اکاؤنٹ مٹانا چاہتے ہیں تو اسی پتے پر لکھیں، اسی ای میل سے جس سے آپ لاگ ان ہوتے تھے۔ ہم آپ کا اکاؤنٹ اور اس میں محفوظ سب کچھ مٹا دیں گے۔',
+        ]
+      : [
+          'Send questions about your data to: $contact',
+          'To delete your account without the app, write to the same address '
+              'from the email you log in with. We will delete the account '
+              'and everything saved in it.',
+        ],
+);
 
 const _en = <PrivacySection>[
   (
     title: 'In short',
     body: [
-      'Noorvia has no account, no ads and no tracking. We have no server that '
-          'receives your data, and we never sell it.',
-      'What you save in the app stays on your phone. Some features need the '
-          'internet and contact other services. They are listed below.',
+      'Noorvia has no ads and no tracking, and we never sell your data. '
+          'Quran, prayer times, Qibla and duas work without an account.',
+      'Without an account, what you save in the app stays on your phone. If '
+          'you log in, a copy is kept in your account. Some features also '
+          'contact other services. They are listed below.',
+    ],
+  ),
+  (
+    title: 'Your account',
+    body: [
+      'You can log in with Google, with Apple on iPhone, or with an email '
+          'and password. We receive your email address and an ID. Google can '
+          'also send your name and profile picture. We never see your Google '
+          'or Apple password.',
+      'While you are logged in, a copy of these is kept in your account so '
+          'that it comes back on another phone: your settings, country, '
+          'bookmarks, last read ayah and page, prayer tracker, qaza prayer '
+          'counts, changes to prayer times, jamaat times, tasbih counts, '
+          'targets and daily history, and your own calendar events. These '
+          'can show your religion and how you practise it. We use them only '
+          'to give them back to you.',
+      'Your location and the zakat amounts are not saved in the account.',
+      'The accounts are stored by Supabase, the company that runs our '
+          'database. Only you can open your data from the app. We do not share '
+          'it with anyone else.',
+      'To delete the account, open Settings, Account, Delete account. The '
+          'account and everything in it are deleted from the database at '
+          'once. Backup copies of the database can remain for a short time.',
     ],
   ),
   (
@@ -52,7 +92,7 @@ const _en = <PrivacySection>[
   (
     title: 'Masjid finder',
     body: [
-      'When you open the Masjid tab, or change the distance or place there, '
+      'When you search in the Masjid tab, or change the distance or place there, '
           'the exact location or city chosen in the app is sent to the '
           'OpenStreetMap search servers overpass-api.de and, if that fails, '
           'overpass.kumi.systems. The map pictures of that area come from '
@@ -85,7 +125,7 @@ const _en = <PrivacySection>[
   (
     title: 'What is saved on your phone',
     body: [
-      'Your settings, location, country, bookmarks, last read ayah and page, '
+      'Your login if you use one, your settings, location, country, bookmarks, last read ayah and page, '
           'prayer tracker, qaza prayer counts, your changes to prayer times, '
           'the jamaat times of your masjid, tasbih counts, targets and daily '
           'history, your own calendar events, and the recitations, '
@@ -113,8 +153,8 @@ const _en = <PrivacySection>[
   (
     title: 'Children',
     body: [
-      'The app is for all ages. We do not collect personal information from '
-          'anyone, including children.',
+      'The app is for all ages and can be used without an account. Children '
+          'should create an account only together with a parent.',
     ],
   ),
   (
@@ -130,8 +170,18 @@ const _ur = <PrivacySection>[
   (
     title: 'مختصر بات',
     body: [
-      'نورویا میں نہ اکاؤنٹ ہے، نہ اشتہار، نہ ٹریکنگ۔ ہمارا کوئی سرور نہیں جو آپ کا ڈیٹا وصول کرے، اور ہم اسے کبھی نہیں بیچتے۔',
-      'جو کچھ آپ ایپ میں محفوظ کرتے ہیں وہ آپ کے فون پر رہتا ہے۔ کچھ سہولیات کو انٹرنیٹ چاہیے اور وہ دوسری سروسز سے رابطہ کرتی ہیں۔ ان کی تفصیل نیچے ہے۔',
+      'نورویا میں نہ اشتہار ہے، نہ ٹریکنگ، اور ہم آپ کا ڈیٹا کبھی نہیں بیچتے۔ قرآن، نماز کے اوقات، قبلہ اور دعائیں اکاؤنٹ کے بغیر چلتی ہیں۔',
+      'اکاؤنٹ کے بغیر، جو کچھ آپ ایپ میں محفوظ کرتے ہیں وہ آپ کے فون پر رہتا ہے۔ لاگ ان کرنے پر اس کی نقل آپ کے اکاؤنٹ میں رکھی جاتی ہے۔ کچھ سہولیات دوسری سروسز سے بھی رابطہ کرتی ہیں۔ ان کی تفصیل نیچے ہے۔',
+    ],
+  ),
+  (
+    title: 'آپ کا اکاؤنٹ',
+    body: [
+      'آپ گوگل سے، آئی فون پر ایپل سے، یا ای میل اور پاس ورڈ سے لاگ ان کر سکتے ہیں۔ ہمیں آپ کا ای میل پتہ اور ایک شناختی نمبر ملتا ہے۔ گوگل آپ کا نام اور پروفائل تصویر بھی بھیج سکتا ہے۔ آپ کا گوگل یا ایپل کا پاس ورڈ ہمیں کبھی نظر نہیں آتا۔',
+      'جب تک آپ لاگ ان ہیں، ان چیزوں کی نقل آپ کے اکاؤنٹ میں رہتی ہے تاکہ دوسرے فون پر واپس آ سکیں: آپ کی ترتیبات، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں تبدیلیاں، جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، اور کیلنڈر میں آپ کے اپنے ایونٹس۔ ان سے آپ کا مذہب اور آپ کی عبادت ظاہر ہو سکتی ہے۔ ہم انہیں صرف آپ کو واپس دینے کے لیے استعمال کرتے ہیں۔',
+      'آپ کا مقام اور زکوٰۃ کی رقم اکاؤنٹ میں محفوظ نہیں ہوتی۔',
+      'اکاؤنٹ Supabase کے پاس محفوظ ہوتے ہیں، جو ہمارا ڈیٹا بیس چلانے والی کمپنی ہے۔ ایپ سے آپ کا ڈیٹا صرف آپ کھول سکتے ہیں۔ ہم اسے کسی اور کو نہیں دیتے۔',
+      'اکاؤنٹ مٹانے کے لیے ترتیبات، اکاؤنٹ، پھر اکاؤنٹ مٹائیں پر جائیں۔ اکاؤنٹ اور اس کا سب کچھ ڈیٹا بیس سے فوراً مٹ جاتا ہے۔ ڈیٹا بیس کے بیک اپ میں نقل تھوڑے عرصے تک رہ سکتی ہے۔',
     ],
   ),
   (
@@ -145,7 +195,7 @@ const _ur = <PrivacySection>[
   (
     title: 'مسجد کی تلاش',
     body: [
-      'جب آپ مسجد والا ٹیب کھولیں، یا وہاں فاصلہ یا جگہ بدلیں، تو ایپ میں منتخب کیا ہوا مقام یا شہر اوپن اسٹریٹ میپ کے تلاش والے سرور overpass-api.de کو بھیجا جاتا ہے، اور وہ نہ چلے تو overpass.kumi.systems کو۔ مقام بالکل درست بھیجا جاتا ہے۔ اس علاقے کے نقشے کی تصویریں CARTO سے آتی ہیں۔',
+      'جب آپ مسجد والے ٹیب میں تلاش کریں، یا وہاں فاصلہ یا جگہ بدلیں، تو ایپ میں منتخب کیا ہوا مقام یا شہر اوپن اسٹریٹ میپ کے تلاش والے سرور overpass-api.de کو بھیجا جاتا ہے، اور وہ نہ چلے تو overpass.kumi.systems کو۔ مقام بالکل درست بھیجا جاتا ہے۔ اس علاقے کے نقشے کی تصویریں CARTO سے آتی ہیں۔',
       '”راستہ“ دبانے سے گوگل میپس مسجد کی جگہ کے ساتھ کھلتا ہے۔ ”مسجد شامل کریں“ دبانے سے اوپن اسٹریٹ میپ کی ویب سائٹ آپ کے منتخب مقام پر کھلتی ہے۔',
     ],
   ),
@@ -165,7 +215,7 @@ const _ur = <PrivacySection>[
   (
     title: 'فون پر کیا محفوظ ہوتا ہے',
     body: [
-      'آپ کی ترتیبات، مقام، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں آپ کی تبدیلیاں، آپ کی مسجد کی جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، کیلنڈر میں آپ کے اپنے ایونٹس، اور وہ تلاوت، ترجمے اور تفسیر جو آپ نے کھولے یا ڈاؤن لوڈ کیے۔ زکوٰۃ کیلکولیٹر میں لکھی ہوئی رقم محفوظ نہیں ہوتی۔',
+      'اگر آپ لاگ ان ہیں تو آپ کا لاگ ان، آپ کی ترتیبات، مقام، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں آپ کی تبدیلیاں، آپ کی مسجد کی جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، کیلنڈر میں آپ کے اپنے ایونٹس، اور وہ تلاوت، ترجمے اور تفسیر جو آپ نے کھولے یا ڈاؤن لوڈ کیے۔ زکوٰۃ کیلکولیٹر میں لکھی ہوئی رقم محفوظ نہیں ہوتی۔',
       'اگر آپ کے فون میں بیک اپ آن ہے تو گوگل یا ایپل ان کی نقل آپ کے اپنے اکاؤنٹ میں رکھ سکتا ہے۔ اینڈرائیڈ پر تلاوت، ترجمے اور تفسیر آن لائن بیک اپ میں شامل نہیں ہوتے۔',
       'اطلاعات فون کے اندر ہی بنتی ہیں۔',
     ],
@@ -181,7 +231,7 @@ const _ur = <PrivacySection>[
   (
     title: 'بچے',
     body: [
-      'یہ ایپ ہر عمر کے لیے ہے۔ ہم کسی سے بھی، بچوں سمیت، ذاتی معلومات جمع نہیں کرتے۔',
+      'یہ ایپ ہر عمر کے لیے ہے اور اکاؤنٹ کے بغیر استعمال ہو سکتی ہے۔ بچے صرف والدین کے ساتھ مل کر اکاؤنٹ بنائیں۔',
     ],
   ),
   (

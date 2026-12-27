@@ -50,6 +50,7 @@ class AppIcons {
   static const navigation = 'assets/icons/navigation.svg';
   static const nightlightRound = 'assets/icons/nightlight_round.svg';
   static const pauseCircleFilled = 'assets/icons/pause_circle_filled.svg';
+  static const person = 'assets/icons/person.svg';
   static const phoneAndroid = 'assets/icons/phone_android.svg';
   static const place = 'assets/icons/place.svg';
   static const playArrowRounded = 'assets/icons/play_arrow_rounded.svg';

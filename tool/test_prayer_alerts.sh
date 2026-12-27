@@ -8,7 +8,7 @@
 set -euo pipefail
 
 APK=$1
-PKG=com.example.testing_project
+PKG=com.noorvia.app
 LOUD=prayer_times_takbir
 QUIET=prayer_times_quiet
 SAVED=/data/user_de/0/$PKG/shared_prefs/prayer_alarms.xml

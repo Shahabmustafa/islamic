@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'prayer_service.dart';
 import 'settings.dart';
@@ -122,6 +123,15 @@ class PrayerAlarms {
       await _channel.invokeMethod<void>('save', encode(alerts));
     } on MissingPluginException {
       debugPrint('No screen: the saved prayer alerts stay as they are.');
+    }
+  }
+
+  /// Chooses the recording that alerts play.
+  static Future<void> setVoice(TakbirVoice voice) async {
+    try {
+      await _channel.invokeMethod<void>('voice', voice.file);
+    } on MissingPluginException {
+      // As in [save]: the phone keeps the voice it has.
     }
   }
 

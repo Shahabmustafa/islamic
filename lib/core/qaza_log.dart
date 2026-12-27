@@ -22,9 +22,14 @@ class QazaSnapshot {
   final int _madeUp;
 }
 
-/// How many missed prayers are left to make up. Stored on the phone only.
+/// How many missed prayers are left to make up. Stored on the phone,
+/// and in the account of a user who is logged in.
 class QazaLog extends ChangeNotifier {
   QazaLog(this._p) {
+    _read();
+  }
+
+  void _read() {
     for (final q in QazaPrayer.values) {
       _left[q] = _p.getInt(_key(q)) ?? 0;
     }
@@ -37,6 +42,13 @@ class QazaLog extends ChangeNotifier {
   static String _key(QazaPrayer q) => 'qaza_${q.name}';
 
   final SharedPreferences _p;
+
+  /// Reads the counts again, after data from the account was saved.
+  void reload() {
+    _read();
+    notifyListeners();
+  }
+
   final Map<QazaPrayer, int> _left = {};
   int _madeUp = 0;
 

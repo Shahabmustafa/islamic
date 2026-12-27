@@ -8,10 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
+import '../../core/auth/account.dart';
 import '../../core/location_service.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import '../account/login_screen.dart';
 import '../prayer/location_sheet.dart';
 import 'distance_selector.dart';
 import 'masjid_service.dart';
@@ -46,7 +48,8 @@ class _MasjidScreenState extends State<MasjidScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     context.watch<AppSettings>();
-    _refresh();
+    // The location is not sent to the search before the user may search.
+    if (context.watch<Account>().unlocked) _refresh();
   }
 
   @override
@@ -182,6 +185,8 @@ class _MasjidScreenState extends State<MasjidScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final account = context.watch<Account>();
+    if (!account.unlocked) return _loginNeeded(account);
     final s = context.watch<AppSettings>();
     final loc = s.location;
     final center = LatLng(loc.lat, loc.lon);
@@ -230,7 +235,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
                       urlTemplate: dark
                           ? '$_tileBase/dark_all/{z}/{x}/{y}.png?key=$_tileKey'
                           : '$_tileBase/voyager/{z}/{x}/{y}.png?key=$_tileKey',
-                      userAgentPackageName: 'com.example.testing_project',
+                      userAgentPackageName: 'com.noorvia.app',
                       retinaMode: RetinaMode.isHighDensity(context),
                       maxNativeZoom: 19,
                     ),
@@ -341,6 +346,26 @@ class _MasjidScreenState extends State<MasjidScreen> {
           Expanded(child: _buildList()),
         ],
       ),
+    );
+  }
+
+  Widget _loginNeeded(Account account) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const TabHeader(title: 'Masjid'),
+        Expanded(
+          child: StateMessage(
+            icon: AppIcons.mosque,
+            title: LoginFeature.masjid.reason,
+            message: 'See masajid on the map, with distance and directions.',
+            primaryLabel: 'Log in',
+            onPrimary: () => requireLogin(context, LoginFeature.masjid),
+            secondaryLabel: account.canSkip ? 'Not now' : null,
+            onSecondary: account.canSkip ? account.skip : null,
+          ),
+        ),
+      ],
     );
   }
 

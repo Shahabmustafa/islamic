@@ -1,4 +1,4 @@
-package com.example.testing_project
+package com.noorvia.app
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -10,14 +10,24 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
+    private var preview: TakbirPreview? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val takbir = TakbirPreview(applicationContext)
+        preview = takbir
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/takbir_preview")
+            .setMethodCallHandler(takbir)
         // Used by lib/core/prayer_alarms.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/prayer_alarms")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "save" -> {
                         PrayerAlarms.save(applicationContext, call.arguments as String)
+                        result.success(null)
+                    }
+                    "voice" -> {
+                        PrayerAlarms.setVoice(applicationContext, call.arguments as String)
                         result.success(null)
                     }
                     "status" -> result.success(PrayerAlarms.status(applicationContext))
@@ -34,6 +44,11 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onDestroy() {
+        preview?.stop()
+        super.onDestroy()
     }
 
     private fun openSettings(page: String): Boolean {

@@ -49,9 +49,29 @@ void main() {
     };
     final text = privacyPolicy(urdu: false).expand((s) => s.body).join(' ');
     for (final host in hosts) {
+      if (host.endsWith('.supabase.co')) {
+        expect(text, contains('Supabase'));
+        continue;
+      }
       expect(names.keys, contains(host), reason: 'New host: $host');
       expect(text, contains(names[host]!));
     }
+  });
+
+  test('a contact adds a way to delete the account without the app', () {
+    const contact = 'help@example.com';
+    final page = privacyHtml(contact: contact);
+    for (final id in ['delete-account', 'delete-account-ur']) {
+      expect(page, contains('<h2 id="$id">'));
+      expect(page, contains('<a href="#$id">'));
+    }
+    expect('href="mailto:$contact"'.allMatches(page).length, 2);
+    for (final urdu in [false, true]) {
+      final last = privacyPolicy(urdu: urdu, contact: contact).last;
+      expect(last.body.first, contains(contact));
+    }
+    // Without a contact there is no link that leads nowhere.
+    expect(privacyHtml(contact: ''), isNot(contains('delete-account')));
   });
 
   testWidgets('opens from Settings', (tester) async {
@@ -72,6 +92,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
-    expect(find.text('Your location'), findsOneWidget);
+    expect(find.text('Your account'), findsOneWidget);
   });
 }

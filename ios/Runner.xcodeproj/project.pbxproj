@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A11A0BA12F00000100000019 /* allahu_akbar_egypt.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000018 /* allahu_akbar_egypt.caf */; };
+		A11A0BA12F00000100000017 /* allahu_akbar_michigan.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000016 /* allahu_akbar_michigan.caf */; };
+		A11A0BA12F00000100000015 /* allahu_akbar_abudhabi.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000014 /* allahu_akbar_abudhabi.caf */; };
+		A11A0BA12F00000100000013 /* allahu_akbar_lebanon.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000012 /* allahu_akbar_lebanon.caf */; };
+		A11A0BA12F00000100000011 /* allahu_akbar_atlas.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000010 /* allahu_akbar_atlas.caf */; };
 		A11A0BA12F00000100000002 /* allahu_akbar.caf in Resources */ = {isa = PBXBuildFile; fileRef = A11A0BA12F00000100000001 /* allahu_akbar.caf */; };
 		10B4D75D6E162B36C3DAF8AA /* PrayerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B6763E296B958B0BD3A989E7 /* PrayerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
@@ -64,6 +69,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A11A0BA12F00000100000018 /* allahu_akbar_egypt.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar_egypt.caf; sourceTree = "<group>"; };
+		A11A0BA12F00000100000016 /* allahu_akbar_michigan.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar_michigan.caf; sourceTree = "<group>"; };
+		A11A0BA12F00000100000014 /* allahu_akbar_abudhabi.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar_abudhabi.caf; sourceTree = "<group>"; };
+		A11A0BA12F00000100000012 /* allahu_akbar_lebanon.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar_lebanon.caf; sourceTree = "<group>"; };
+		A11A0BA12F00000100000010 /* allahu_akbar_atlas.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar_atlas.caf; sourceTree = "<group>"; };
 		A11A0BA12F00000100000001 /* allahu_akbar.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = allahu_akbar.caf; sourceTree = "<group>"; };
 		0B288529535516C9784FCD74 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
@@ -179,6 +189,11 @@
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				A11A0BA12F00000100000001 /* allahu_akbar.caf */,
+				A11A0BA12F00000100000018 /* allahu_akbar_egypt.caf */,
+				A11A0BA12F00000100000016 /* allahu_akbar_michigan.caf */,
+				A11A0BA12F00000100000014 /* allahu_akbar_abudhabi.caf */,
+				A11A0BA12F00000100000012 /* allahu_akbar_lebanon.caf */,
+				A11A0BA12F00000100000010 /* allahu_akbar_atlas.caf */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
@@ -314,6 +329,11 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A11A0BA12F00000100000002 /* allahu_akbar.caf in Resources */,
+				A11A0BA12F00000100000019 /* allahu_akbar_egypt.caf in Resources */,
+				A11A0BA12F00000100000017 /* allahu_akbar_michigan.caf in Resources */,
+				A11A0BA12F00000100000015 /* allahu_akbar_abudhabi.caf in Resources */,
+				A11A0BA12F00000100000013 /* allahu_akbar_lebanon.caf in Resources */,
+				A11A0BA12F00000100000011 /* allahu_akbar_atlas.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,7 +457,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.PrayerWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.PrayerWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -514,7 +534,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -537,7 +557,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.PrayerWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.PrayerWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -556,7 +576,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -573,7 +593,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -588,7 +608,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -610,7 +630,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject.PrayerWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app.PrayerWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -745,7 +765,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -768,7 +788,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.testingProject;
+				PRODUCT_BUNDLE_IDENTIFIER = com.noorvia.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

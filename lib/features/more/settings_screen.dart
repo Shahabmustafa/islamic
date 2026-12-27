@@ -11,13 +11,16 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
 import '../../data/reciters.dart';
+import '../../data/takbir_voices.dart';
 import '../prayer/location_sheet.dart';
 import '../prayer/masjid_times_screen.dart';
 
 import '../quran/editions_screen.dart';
 import '../quran/now_playing_screen.dart';
+import '../account/account_screen.dart';
 import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
+import 'takbir_sheet.dart';
 import 'privacy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -45,6 +48,7 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
           children: [
+            const AccountRow(),
             const SectionTitle('Appearance'),
             ChoiceRow(
               labels: const ['System', 'Light', 'Dark'],
@@ -178,7 +182,15 @@ class SettingsScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (s.prayerAlerts) const AlertCheckRow(),
+                if (s.prayerAlerts) ...[
+                  AppRow(
+                    icon: AppIcons.playCircleFill,
+                    title: 'Allahu Akbar voice',
+                    subtitle: s.takbirVoice.title,
+                    onTap: () => showTakbirPicker(context),
+                  ),
+                  const AlertCheckRow(),
+                ],
                 const EventAlertsRow(icon: AppIcons.calendarMonth),
                 _switchRow(
                   icon: AppIcons.menuBook,
@@ -332,6 +344,18 @@ class SettingsScreen extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: text.bodySmall,
                 ),
+            const SizedBox(height: Gap.md),
+            Text('Allahu Akbar voices', style: text.bodyLarge),
+            Text(
+              'Parts of longer recordings, with less noise and even loudness.',
+              style: text.bodyMedium,
+            ),
+            for (final v in TakbirVoice.values)
+              Text(
+                '${v.title}: ${v.credit}',
+                textDirection: TextDirection.ltr,
+                style: text.bodySmall,
+              ),
             const SizedBox(height: Gap.md),
             Text('Noorvia · Islamic Companion', style: text.bodySmall),
           ],

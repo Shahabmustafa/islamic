@@ -8,15 +8,36 @@ import 'package:testing_project/data/privacy_policy.dart';
 /// Run with: dart run tool/privacy_html.dart
 void main() => File('docs/privacy-policy.html').writeAsStringSync(privacyHtml());
 
-String privacyHtml() {
+String privacyHtml({String contact = privacyContact}) {
   const escape = HtmlEscape(HtmlEscapeMode.element);
   final date = fmtDate(privacyUpdated);
-  String sections({required bool urdu}) => [
-    for (final s in privacyPolicy(urdu: urdu)) ...[
-      '<h2>${escape.convert(s.title)}</h2>',
-      for (final p in s.body) '<p>${escape.convert(p)}</p>',
-    ],
-  ].join('\n');
+  final mail = escape.convert(contact);
+  String paragraph(String p) {
+    final text = escape.convert(p);
+    return contact.isEmpty
+        ? text
+        : text.replaceAll(mail, '<a href="mailto:$mail" dir="ltr">$mail</a>');
+  }
+
+  String sections({required bool urdu}) {
+    final deletion = contact.isEmpty
+        ? null
+        : privacyContactSection(urdu: urdu, contact: contact).title;
+    return [
+      for (final s in privacyPolicy(urdu: urdu, contact: contact)) ...[
+        if (s.title == deletion)
+          '<h2 id="delete-account${urdu ? '-ur' : ''}">${escape.convert(s.title)}</h2>'
+        else
+          '<h2>${escape.convert(s.title)}</h2>',
+        for (final p in s.body) '<p>${paragraph(p)}</p>',
+      ],
+    ].join('\n');
+  }
+
+  String deletionLink({required bool urdu}) => contact.isEmpty
+      ? ''
+      : '\n<p><a href="#delete-account${urdu ? '-ur' : ''}">'
+            '${urdu ? 'اپنا اکاؤنٹ مٹائیں' : 'Delete your account'}</a></p>';
 
   return '''
 <!DOCTYPE html>
@@ -42,11 +63,11 @@ a { color: var(--brand); }
 <main>
 <p><a href="#urdu" lang="ur" dir="rtl">اردو میں پڑھیں</a></p>
 <h1>Noorvia privacy policy</h1>
-<p class="muted">Last updated $date</p>
+<p class="muted">Last updated $date</p>${deletionLink(urdu: false)}
 ${sections(urdu: false)}
 <section id="urdu" lang="ur" dir="rtl">
 <h1>نورویا کی پرائیویسی پالیسی</h1>
-<p class="muted">آخری تبدیلی: <span dir="ltr">$date</span></p>
+<p class="muted">آخری تبدیلی: <span dir="ltr">$date</span></p>${deletionLink(urdu: true)}
 ${sections(urdu: true)}
 </section>
 </main>

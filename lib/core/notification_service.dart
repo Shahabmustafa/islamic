@@ -7,6 +7,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'prayer_alarms.dart';
 import 'prayer_service.dart';
@@ -102,36 +103,20 @@ class NotificationService {
   NotificationService._();
   static final instance = NotificationService._();
 
-  /// The voice saying "Allahu Akbar" that plays when a prayer begins:
-  /// `res/raw/allahu_akbar.ogg` on Android, `Runner/allahu_akbar.caf` on iOS.
-  static const prayerSound = 'allahu_akbar';
-
-  /// Android fixes a channel's sound when the channel is first created, so
-  /// changing [prayerSound] needs a new channel id.
-  static const _prayerChannelId = 'prayer_times_takbir';
-
   /// The channel older versions used, with the phone's default sound.
   static const _oldPrayerChannelId = 'prayer_times';
 
-  /// How a prayer alert looks and sounds.
+  /// How a prayer alert sounds on iOS. On Android, see PrayerAlarms.kt.
   @visibleForTesting
-  static const prayerDetails = NotificationDetails(
-    android: AndroidNotificationDetails(
-      _prayerChannelId,
-      'Prayer times',
-      channelDescription: 'Says "Allahu Akbar" at the start of each prayer',
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
-      sound: RawResourceAndroidNotificationSound(prayerSound),
-    ),
-    iOS: DarwinNotificationDetails(
-      presentAlert: true,
-      presentBanner: true,
-      presentSound: true,
-      sound: '$prayerSound.caf',
-    ),
-  );
+  static NotificationDetails prayerDetails(TakbirVoice voice) =>
+      NotificationDetails(
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBanner: true,
+          presentSound: true,
+          sound: '${voice.file}.caf',
+        ),
+      );
   static const _quranChannel = AndroidNotificationDetails(
     'quran_reminder',
     'Quran reading reminder',
@@ -182,6 +167,9 @@ class NotificationService {
 
   /// When a test alert is due, so that [sync] does not drop it.
   DateTime? _testAt;
+
+  /// The voice of the last [sync], which every change of it starts.
+  TakbirVoice _voice = TakbirVoice.morocco;
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -266,7 +254,9 @@ class NotificationService {
     // Only what is pending: an alert on screen may still be sounding.
     await _plugin.cancelAllPendingNotifications();
     final now = DateTime.now();
+    _voice = s.takbirVoice;
     if (PrayerAlarms.supported) {
+      await PrayerAlarms.setVoice(s.takbirVoice);
       await PrayerAlarms.save(
         s.prayerAlerts
             ? prayerAlertsFor(s, now, PrayerAlarms.daysSaved)
@@ -292,7 +282,7 @@ class NotificationService {
                 ? tr('Open Noorvia to keep your prayer alerts on.')
                 : alerts[i].body,
             scheduledDate: tz.TZDateTime.from(alerts[i].at, tz.UTC),
-            notificationDetails: prayerDetails,
+            notificationDetails: prayerDetails(s.takbirVoice),
             androidScheduleMode: mode,
           );
         }
@@ -409,7 +399,7 @@ class NotificationService {
     title: tr('Test prayer alert'),
     body: tr('Your prayer alerts will come like this.'),
     scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-    notificationDetails: prayerDetails,
+    notificationDetails: prayerDetails(_voice),
     androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
   );
 }

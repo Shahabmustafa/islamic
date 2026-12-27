@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
+import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'my_events.dart';
 
@@ -172,6 +173,10 @@ const jumuahKey = 'jumuah';
 
 class AppSettings extends ChangeNotifier {
   AppSettings(this._p) {
+    _read();
+  }
+
+  void _read() {
     themeMode = ThemeMode.values[_p.getInt('theme') ?? 0];
     reciterId = _p.getString('reciter') ?? 'alafasy';
     arabicSize = _p.getDouble('arabicSize') ?? 30;
@@ -201,6 +206,7 @@ class AppSettings extends ChangeNotifier {
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
+    takbirVoice = TakbirVoice.fromFile(_p.getString('takbirVoice'));
     eventAlerts = _p.getBool('eventAlerts') ?? false;
     myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
@@ -226,6 +232,13 @@ class AppSettings extends ChangeNotifier {
   }
 
   final SharedPreferences _p;
+
+  /// Reads everything again, after data from the account was saved.
+  void reload() => _save(_read, reschedule: true);
+
+  /// False until the user picks a city or uses GPS. Prayer times are then for
+  /// the first city of [cityList], which may not be where the user is.
+  bool get hasLocation => _p.containsKey('locLat');
 
   /// Older versions saved "My location (34.17, 71.87)" as the name.
   static String _cleanName(String? saved) =>
@@ -256,6 +269,7 @@ class AppSettings extends ChangeNotifier {
   String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
+  late TakbirVoice takbirVoice; // what a prayer alert plays
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
   late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
@@ -403,6 +417,10 @@ class AppSettings extends ChangeNotifier {
   void toggleAlertPrayer(String key) => _save(() {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
+  }, reschedule: true);
+  void setTakbirVoice(TakbirVoice v) => _save(() {
+    takbirVoice = v;
+    _p.setString('takbirVoice', v.file);
   }, reschedule: true);
   void setEventAlerts(bool v) => _save(() {
     eventAlerts = v;
