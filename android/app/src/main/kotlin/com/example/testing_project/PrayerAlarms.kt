@@ -36,7 +36,13 @@ object PrayerAlarms {
     const val EXTRA_BODY = "body"
     const val EXTRA_TEST = "test"
 
-    /** Same id as in notification_service.dart: a new sound needs a new id in both. */
+    /** The recording used until the user chooses another one. See lib/data/takbir_voices.dart. */
+    private const val DEFAULT_VOICE = "allahu_akbar"
+
+    /**
+     * Android fixes the sound of a channel when it is created, so every voice has its own:
+     * this id for the default one, and this id plus "_lebanon" for allahu_akbar_lebanon.
+     */
     private const val CHANNEL = "prayer_times_takbir"
     private const val QUIET_CHANNEL = "prayer_times_quiet"
     private const val NOTIFICATION_ID = 100
@@ -60,6 +66,21 @@ object PrayerAlarms {
         prefs(context).edit().putString("alerts", lines).commit()
         queueNext(context)
     }
+
+    /** Chooses the recording for the coming alerts, by its name in res/raw. */
+    fun setVoice(context: Context, voice: String) {
+        prefs(context).edit().putString("voice", voice).commit()
+        createChannels(context)
+    }
+
+    private fun voice(context: Context): String {
+        val saved = prefs(context).getString("voice", null) ?: return DEFAULT_VOICE
+        // A recording that a later version of the app no longer has would leave alerts silent.
+        val exists = context.resources.getIdentifier(saved, "raw", context.packageName) != 0
+        return if (exists) saved else DEFAULT_VOICE
+    }
+
+    private fun channel(context: Context) = CHANNEL + voice(context).removePrefix(DEFAULT_VOICE)
 
     private fun saved(context: Context): Sequence<PrayerAlert> =
         (prefs(context).getString("alerts", "") ?: "").lineSequence().mapNotNull { line ->
@@ -159,7 +180,7 @@ object PrayerAlarms {
             return
         }
         createChannels(context)
-        val b = NotificationCompat.Builder(context, if (quiet) QUIET_CHANNEL else CHANNEL)
+        val b = NotificationCompat.Builder(context, if (quiet) QUIET_CHANNEL else channel(context))
             .setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(alert.title)
             .setContentText(alert.body)
@@ -173,7 +194,7 @@ object PrayerAlarms {
             b.setPriority(NotificationCompat.PRIORITY_LOW)
         } else {
             b.setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setSound(soundUri(context), AudioManager.STREAM_NOTIFICATION)
+                .setSound(soundUri(context, voice(context)), AudioManager.STREAM_NOTIFICATION)
                 .setDefaults(Notification.DEFAULT_VIBRATE)
         }
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
@@ -190,18 +211,23 @@ object PrayerAlarms {
         }
     }
 
-    private fun soundUri(context: Context): Uri =
-        Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/allahu_akbar")
+    fun soundUri(context: Context, voice: String): Uri =
+        Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/$voice")
 
     private fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val current = channel(context)
+        // Only the chosen voice is listed in the system settings.
+        for (old in manager.notificationChannels) {
+            if (old.id.startsWith(CHANNEL) && old.id != current) manager.deleteNotificationChannel(old.id)
+        }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Prayer times", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(current, "Prayer times", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Says \"Allahu Akbar\" at the start of each prayer"
                 enableVibration(true)
                 setSound(
-                    soundUri(context),
+                    soundUri(context, voice(context)),
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -228,7 +254,7 @@ object PrayerAlarms {
         val audio = context.getSystemService(AudioManager::class.java)
         var channelOk = true
         if (Build.VERSION.SDK_INT >= 26) {
-            val c = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL)
+            val c = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(channel(context))
             channelOk = c != null && c.importance >= NotificationManager.IMPORTANCE_DEFAULT && c.sound != null
         }
         val restricted = Build.VERSION.SDK_INT >= 28 && activity?.isBackgroundRestricted == true

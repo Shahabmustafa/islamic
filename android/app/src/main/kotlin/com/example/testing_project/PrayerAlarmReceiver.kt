@@ -66,10 +66,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
     private companion object {
         /**
-         * A little longer than allahu_akbar.ogg, which is 4.3 seconds. Must stay well below the
-         * 10 seconds Android gives a foreground broadcast.
+         * A little longer than the longest recording, allahu_akbar_lebanon.ogg, which is 6.7
+         * seconds. Must stay well below the 10 seconds Android gives a foreground broadcast.
          */
-        const val SOUND_MS = 5500L
+        const val SOUND_MS = 7500L
         const val SCREEN_WAKE_MS = 1500L
         const val CHECK_MS = 100L
 

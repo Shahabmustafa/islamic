@@ -15,6 +15,7 @@ import 'package:testing_project/features/more/privacy_screen.dart';
 
 import 'package:testing_project/features/more/alert_check_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
+import 'package:testing_project/features/more/takbir_sheet.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
 import 'package:testing_project/features/prayer/city_picker.dart';
 import 'package:testing_project/features/prayer/fasting_times_screen.dart';
@@ -136,6 +137,7 @@ void main() {
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
+    'takbir sheet': () => sheet(showTakbirPicker),
   };
 
   // Longer than any note on the site, with the notes as the site writes them.
