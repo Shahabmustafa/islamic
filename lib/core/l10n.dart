@@ -300,7 +300,7 @@ const _ur = <String, String>{
   'Calculated offline on your device with the Adhan library.': 'آپ کی ڈیوائس پر Adhan لائبریری سے آف لائن حساب کیا جاتا ہے۔',
   'Given with their hadith or Quran references; please verify with a qualified scholar.': 'حدیث یا قرآن کے حوالوں کے ساتھ دی گئی ہیں؛ براہ کرم کسی مستند عالم سے تصدیق کریں۔',
   'In the name of Allah, the Entirely Merciful, the Especially Merciful.': 'شروع اللہ کے نام سے جو نہایت مہربان، بے حد رحم والا ہے۔',
-  'Prayer time alerts': 'نماز کے اوقات کی اطلاع', 'Notify when each prayer begins, even if the app is closed': 'ہر نماز کا وقت شروع ہونے پر اطلاع، ایپ بند ہو تب بھی',
+  'Prayer time alerts': 'نماز کے اوقات کی اطلاع', 'Says “Allahu Akbar” when each prayer begins, even if the app is closed': 'ہر نماز کا وقت شروع ہونے پر ”اللہ اکبر“ کی آواز، ایپ بند ہو تب بھی',
   'Islamic day alerts': 'اسلامی دنوں کی اطلاع', 'Notify on the day itself, such as Eid or the first of Ramadan': 'عید یا یکم رمضان جیسے دن، اسی روز اطلاع',
   'Daily Quran reminder': 'روزانہ قرآن کی یاد دہانی', 'A notification at your chosen time every day': 'آپ کے مقرر کردہ وقت پر روزانہ اطلاع', 'Reminder time': 'یاد دہانی کا وقت',
   'Read a few ayahs of the Quran today.': 'آج قرآن کی چند آیات پڑھیں۔', 'Time for your Quran reading': 'قرآن پڑھنے کا وقت',

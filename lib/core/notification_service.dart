@@ -65,13 +65,35 @@ class NotificationService {
   NotificationService._();
   static final instance = NotificationService._();
 
-  static const _prayerChannel = AndroidNotificationDetails(
-    'prayer_times',
-    'Prayer times',
-    channelDescription: 'Alerts at the start of each prayer',
-    importance: Importance.high,
-    priority: Priority.high,
-    category: AndroidNotificationCategory.reminder,
+  /// The voice saying "Allahu Akbar" that plays when a prayer begins:
+  /// `res/raw/allahu_akbar.ogg` on Android, `Runner/allahu_akbar.caf` on iOS.
+  static const prayerSound = 'allahu_akbar';
+
+  /// Android fixes a channel's sound when the channel is first created, so
+  /// changing [prayerSound] needs a new channel id.
+  static const _prayerChannelId = 'prayer_times_takbir';
+
+  /// The channel older versions used, with the phone's default sound.
+  static const _oldPrayerChannelId = 'prayer_times';
+
+  /// How a prayer alert looks and sounds.
+  @visibleForTesting
+  static const prayerDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _prayerChannelId,
+      'Prayer times',
+      channelDescription: 'Says "Allahu Akbar" at the start of each prayer',
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      sound: RawResourceAndroidNotificationSound(prayerSound),
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBanner: true,
+      presentSound: true,
+      sound: '$prayerSound.caf',
+    ),
   );
   static const _quranChannel = AndroidNotificationDetails(
     'quran_reminder',
@@ -126,6 +148,13 @@ class NotificationService {
         ),
       ),
     );
+    if (Platform.isAndroid) {
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.deleteNotificationChannel(channelId: _oldPrayerChannelId);
+    }
     _ready = true;
   }
 
@@ -192,10 +221,7 @@ class NotificationService {
             title: tr("It's time for ${e.name}"),
             body: '${L10n.isUr ? e.name : e.urdu} · ${s.location.name}',
             scheduledDate: tz.TZDateTime.from(e.instant, tz.UTC),
-            notificationDetails: const NotificationDetails(
-              android: _prayerChannel,
-              iOS: _ios,
-            ),
+            notificationDetails: prayerDetails,
             androidScheduleMode: mode,
           );
         }
