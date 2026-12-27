@@ -8,7 +8,7 @@ library;
 /// Email address where people can ask about their data, or for their account to
 /// be deleted. The section is left out while empty, and Google Play needs it
 /// before release.
-const privacyContact = '';
+const privacyContact = 'shahabmustafa18@gmail.com';
 
 /// Date of the last change to the text below.
 final privacyUpdated = DateTime(2026, 12, 27);
