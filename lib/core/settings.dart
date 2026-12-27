@@ -28,7 +28,9 @@ class AppLocation {
       : Duration(minutes: (utcOffsetHours! * 60).round());
 }
 
-/// Cities without daylight saving, so a fixed offset is always right.
+/// Shown before the user has chosen a country; the first one is the default.
+/// None has daylight saving, so a fixed offset is always right.
+/// Every other city comes from data/cities.dart.
 const cityList = <AppLocation>[
   AppLocation(
     name: 'Karachi, Pakistan',
@@ -159,6 +161,12 @@ const methodLabels = <CalculationMethod, String>{
   CalculationMethod.turkey: 'Diyanet – Türkiye',
 };
 
+/// The five obligatory prayers, in the order of the day.
+const fardKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+/// The Friday prayer has its own jamaat time.
+const jumuahKey = 'jumuah';
+
 class AppSettings extends ChangeNotifier {
   AppSettings(this._p) {
     themeMode = ThemeMode.values[_p.getInt('theme') ?? 0];
@@ -191,6 +199,14 @@ class AppSettings extends ChangeNotifier {
     quranReminder = _p.getBool('quranReminder') ?? false;
     quranHour = _p.getInt('quranHour') ?? 21;
     quranMinute = _p.getInt('quranMinute') ?? 0;
+    prayerShift = {
+      for (final k in fardKeys)
+        if ((_p.getInt('shift_$k') ?? 0) != 0) k: _p.getInt('shift_$k')!,
+    };
+    jamaat = {
+      for (final k in [...fardKeys, jumuahKey])
+        if (_p.getInt('jamaat_$k') case final v?) k: v,
+    };
     final lat = _p.getDouble('locLat');
     location = lat == null
         ? cityList.first
@@ -234,6 +250,17 @@ class AppSettings extends ChangeNotifier {
   late bool quranReminder;
   late int quranHour;
   late int quranMinute;
+
+  /// Minutes the user moved a prayer from its calculated time, to match their
+  /// masjid. A prayer that was not moved has no entry.
+  late Map<String, int> prayerShift;
+
+  /// Jamaat times of the user's masjid, by prayer key or [jumuahKey]: minutes
+  /// after midnight. Maghrib is minutes after the azan instead, because its
+  /// jamaat follows the sunset and has no fixed clock time.
+  late Map<String, int> jamaat;
+
+  static const maxPrayerShift = 30;
 
   /// Set by the app; called when something that affects scheduled
   /// notifications changes (prayer inputs, alert toggles, reminder time).
@@ -285,6 +312,35 @@ class AppSettings extends ChangeNotifier {
     hijriOffset = v.clamp(-2, 2);
     _p.setInt('hijriOffset', hijriOffset);
   }, reschedule: true);
+
+  void setPrayerShift(String key, int minutes) => _save(() {
+    final m = minutes.clamp(-maxPrayerShift, maxPrayerShift);
+    if (m == 0) {
+      prayerShift.remove(key);
+      _p.remove('shift_$key');
+    } else {
+      prayerShift[key] = m;
+      _p.setInt('shift_$key', m);
+    }
+  }, reschedule: true);
+
+  void resetPrayerShifts() => _save(() {
+    for (final k in fardKeys) {
+      _p.remove('shift_$k');
+    }
+    prayerShift.clear();
+  }, reschedule: true);
+
+  /// See [jamaat] for the unit. null removes the time.
+  void setJamaat(String key, int? minutes) => _save(() {
+    if (minutes == null) {
+      jamaat.remove(key);
+      _p.remove('jamaat_$key');
+    } else {
+      jamaat[key] = minutes;
+      _p.setInt('jamaat_$key', minutes);
+    }
+  });
 
   void setLocation(AppLocation l) => _save(() {
     location = l;
@@ -355,15 +411,24 @@ class AppSettings extends ChangeNotifier {
     _p.setBool('showEnglish', showEnglish);
   }, reschedule: true);
 
-  /// Applies a country: its capital as the first city, the usual calculation method and Asr school.
-  void setCountry(Country c) {
+  /// Applies a country: the usual calculation method and Asr school, and [city].
+  /// Without a city it starts at the capital, so ask for the city right after.
+  void setCountry(Country c, {AppLocation? city}) {
     countryCode = c.code;
     _p.setString('country', c.code);
     method = c.method;
     _p.setString('method', c.method.name);
     hanafi = c.hanafi;
     _p.setBool('hanafi', c.hanafi);
-    setLocation(AppLocation(name: c.label, lat: c.lat, lon: c.lon, utcOffsetHours: c.utcOffsetHours));
+    setLocation(
+      city ??
+          AppLocation(
+            name: c.label,
+            lat: c.lat,
+            lon: c.lon,
+            utcOffsetHours: c.utcOffsetHours,
+          ),
+    );
   }
 
   void completeOnboarding() => _save(() {

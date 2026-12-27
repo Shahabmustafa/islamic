@@ -9,7 +9,11 @@ import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
+import 'package:testing_project/features/prayer/city_picker.dart';
+import 'package:testing_project/features/prayer/fasting_times_screen.dart';
 import 'package:testing_project/features/prayer/location_sheet.dart';
+import 'package:testing_project/features/prayer/masjid_times_screen.dart';
+import 'package:testing_project/features/prayer/prayer_ends_sheet.dart';
 import 'package:testing_project/features/prayer/prayer_screen.dart';
 import 'package:testing_project/features/qibla/qibla_screen.dart';
 import 'package:testing_project/features/quran/audio_bar.dart';
@@ -67,6 +71,19 @@ void main() {
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
     'onboarding': () => const OnboardingScreen(),
+    'city picker': () => tab(
+      CityPicker(
+        header: const SizedBox(),
+        countryCode: 'PK',
+        selected: null,
+        onCity: (_) {},
+        onGps: (_) {},
+      ),
+    ),
+    'masjid times': () => const MasjidTimesScreen(),
+    'fasting times': () => FastingTimesScreen(month: DateTime(2027, 2)),
+    'prayer ends sheet': () =>
+        sheet((c) => showPrayerEndsSheet(c, DateTime(2026, 12, 27, 23, 24))),
     'location sheet': () => sheet(showLocationSheet),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
@@ -96,6 +113,13 @@ void main() {
               'prayerAlerts': true,
               'quranReminder': true,
               'showUrdu': true,
+              'shift_dhuhr': -5,
+              'shift_isha': 10,
+              'jamaat_fajr': 23 * 60, // outside its time
+              'jamaat_dhuhr': 13 * 60 + 30,
+              'jamaat_maghrib': 5,
+              'jamaat_isha': 20 * 60 + 15,
+              'jamaat_jumuah': 13 * 60 + 45,
               'lastSurah': 3,
               'lastAyah': 1,
               'translationView': translation,

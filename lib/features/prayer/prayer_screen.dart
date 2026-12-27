@@ -10,7 +10,10 @@ import '../../core/settings.dart';
 import '../../core/format.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import 'fasting_times_screen.dart';
 import 'location_sheet.dart';
+import 'masjid_times_screen.dart';
+import 'prayer_ends_sheet.dart';
 
 class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
@@ -43,15 +46,25 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _day.month == _now.month &&
       _day.day == _now.day;
 
+  void _push(Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  static String? _jamaatLabel(JamaatTime? j) => j == null
+      ? null
+      : '${j.isJumuah ? 'Jumu’ah' : 'Jamaat'} ${fmtTime(j.wall)}';
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final theme = Theme.of(context);
     final text = theme.textTheme;
     final day = computePrayerDay(s, _day);
+    final limits = computePrayerLimits(s, _day);
     final next = nextPrayerFrom(s, _now);
     final current = _isToday ? day.current(_now) : null;
     final h = hijriFor(_day, s.hijriOffset);
+    final jamaats = {for (final k in fardKeys) k: jamaatFor(s, _day, k)};
 
     return ListView(
       padding: const EdgeInsets.only(bottom: Gap.xl),
@@ -134,6 +147,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
             entries: [
               for (final e in day.entries)
                 PrayerRowData(
+                  ends: switch (limits.ends[e.key]) {
+                    final end? when end.isAfter(e.wall) =>
+                      'Ends ${fmtTime(end)}',
+                    _ => null,
+                  },
+                  jamaat: _jamaatLabel(jamaats[e.key]),
+                  jamaatFits: jamaats[e.key]?.fits ?? true,
                   name: e.name,
                   time: fmtTime(e.wall),
                   arabicName: L10n.isUr || !e.isFard ? null : e.arabic,
@@ -151,6 +171,49 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ],
           ),
         ),
+        if (jamaats.values.any((j) => j != null && !j.fits))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.page, Gap.sm, Gap.page, 0),
+            child: Text(
+              'A jamaat time in red is outside the time of its prayer. Check your masjid’s new time.',
+              style: text.bodySmall?.copyWith(color: theme.colorScheme.error),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: Gap.sm),
+              AppRow(
+                horizontalPadding: 0,
+                title: 'Match my masjid',
+                subtitle: s.prayerShift.isEmpty
+                    ? 'Move prayer times, add jamaat and Jumu’ah'
+                    : 'You moved some prayer times',
+                onTap: () => _push(const MasjidTimesScreen()),
+              ),
+              const Divider(),
+              const SectionTitle('Sehri and iftar'),
+              _FastTime('Sehri ends', limits.sehriEnds),
+              _FastTime('Iftar', limits.iftar),
+              AppRow(
+                horizontalPadding: 0,
+                title: 'Whole year',
+                subtitle: 'Sehri and iftar for every day',
+                onTap: () => _push(FastingTimesScreen(month: _day)),
+              ),
+              const Divider(),
+              AppRow(
+                horizontalPadding: 0,
+                title: 'When each prayer ends',
+                subtitle: 'The rule used here, with sources',
+                onTap: () => showPrayerEndsSheet(context, limits.midnight),
+              ),
+              const Divider(),
+            ],
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
           child: Text(
@@ -159,6 +222,34 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FastTime extends StatelessWidget {
+  const _FastTime(this.label, this.time);
+  final String label;
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: Gap.md,
+        children: [
+          Text(label, style: text.bodyLarge),
+          Text(
+            fmtTime(time),
+            style: text.titleSmall?.copyWith(
+              fontSize: 17,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

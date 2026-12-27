@@ -120,6 +120,14 @@ class Text extends StatelessWidget {
 final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^Ayah (\d+) of (\d+)$'), (m) => 'آیت ${m[1]} از ${m[2]}'),
   (RegExp(r'^in (\d\d:\d\d:\d\d)$'), (m) => '${m[1]} میں'),
+  (RegExp(r'^Ends (.+)$'), (m) => '${m[1]} پر ختم'),
+  (RegExp(r'^Jamaat (.+)$'), (m) => 'جماعت ${m[1]}'),
+  (RegExp(r'^Jumu’ah (.+)$'), (m) => 'جمعہ ${m[1]}'),
+  (RegExp(r'^Calculated (.+)$'), (m) => 'حساب سے ${m[1]}'),
+  (RegExp(r'^Use (.+) for now$'), (m) => 'ابھی ${m[1]} رکھیں'),
+  (RegExp(r'^(\d+) min after the azan$'), (m) => 'اذان کے ${m[1]} منٹ بعد'),
+  (RegExp(r'^Middle of this night: (.+)$'), (m) => 'آج رات کا نصف: ${m[1]}'),
+  (RegExp(r'^Sehri ends (.+), iftar (.+)$'), (m) => 'سحری ختم ${m[1]}، افطار ${m[2]}'),
   (RegExp(r'^until (.+)$'), (m) => '${tr(m[1]!)} تک'),
   (RegExp(r'^Turn right (\d+)°$'), (m) => 'دائیں مڑیں ${m[1]}°'),
   (RegExp(r'^Turn left (\d+)°$'), (m) => 'بائیں مڑیں ${m[1]}°'),
@@ -233,6 +241,40 @@ const _ur = <String, String>{
   'Reciter': 'قاری', 'Copy': 'کاپی',
   // prayer / location
   'Choose location': 'مقام منتخب کریں', 'Use my current location': 'میرا موجودہ مقام استعمال کریں', 'Or pick a city': 'یا شہر منتخب کریں',
+  'Finding your location': 'آپ کا مقام تلاش ہو رہا ہے',
+  'Try the nearest larger city, or use your current location.': 'قریبی بڑا شہر آزمائیں، یا اپنا موجودہ مقام استعمال کریں۔',
+  // masjid times
+  'Match my masjid': 'میری مسجد کے مطابق', 'Move prayer times, add jamaat and Jumu’ah': 'اوقات آگے پیچھے کریں، جماعت اور جمعہ کا وقت لکھیں',
+  'You moved some prayer times': 'آپ نے کچھ اوقات بدلے ہوئے ہیں',
+  'Move a time by up to 30 minutes. Alerts and the home screen widget follow it.': 'وقت 30 منٹ تک آگے پیچھے کریں۔ اطلاعات اور ہوم اسکرین ویجٹ بھی اسی کے مطابق چلیں گے۔',
+  'A prayer offered before its time does not count. Go earlier only if your masjid’s timetable does.':
+      'وقت سے پہلے پڑھی گئی نماز ادا نہیں ہوتی۔ وقت صرف تب پہلے کریں جب آپ کی مسجد کے نقشے میں ایسا ہو۔',
+  'Back to calculated times': 'حساب والے اوقات پر واپس', 'Jamaat times': 'جماعت کے اوقات',
+  'Masajid change these through the year, so update them when yours does.': 'مساجد سال بھر یہ اوقات بدلتی ہیں، اس لیے آپ کی مسجد بدلے تو یہاں بھی بدل دیں۔',
+  'Jumu’ah': 'جمعہ', 'Right after the azan': 'اذان کے فوراً بعد', 'Remove time': 'وقت ہٹائیں',
+  'Outside today’s time for this prayer. Please check it.': 'یہ آج اس نماز کے وقت سے باہر ہے۔ براہ کرم دیکھ لیں۔',
+  'A jamaat time in red is outside the time of its prayer. Check your masjid’s new time.': 'سرخ رنگ والا جماعت کا وقت اپنی نماز کے وقت سے باہر ہے۔ مسجد کا نیا وقت معلوم کریں۔',
+  // sehri, iftar and the end of each prayer
+  'Sehri and iftar': 'سحری اور افطار', 'Sehri ends': 'سحری ختم', 'Iftar': 'افطار', 'Whole year': 'پورا سال',
+  'Sehri and iftar for every day': 'ہر دن کی سحری اور افطار', 'Today’s fast': 'آج کا روزہ', 'Tomorrow’s fast': 'کل کا روزہ',
+  'Go to Ramadan': 'رمضان دیکھیں', 'Date': 'تاریخ',
+  'Times are calculated for your city. Stop eating a few minutes early. Hijri dates can differ by a day from local moon sighting.':
+      'اوقات آپ کے شہر کے حساب سے ہیں۔ کھانا چند منٹ پہلے بند کر دیں۔ ہجری تاریخ مقامی رویتِ ہلال سے ایک دن مختلف ہو سکتی ہے۔',
+  'When each prayer ends': 'ہر نماز کا آخری وقت', 'The rule used here, with sources': 'یہاں استعمال ہونے والا اصول، حوالوں کے ساتھ', 'Sources': 'حوالے',
+  'Ends at sunrise.': 'طلوعِ آفتاب پر ختم ہوتی ہے۔',
+  'Ends when Asr begins. This follows your Hanafi Asr setting.': 'عصر شروع ہونے پر ختم ہوتی ہے۔ یہ آپ کی حنفی عصر کی ترتیب کے مطابق ہے۔',
+  'Ends at sunset. Delaying it until the sun turns pale is disliked.': 'غروبِ آفتاب پر ختم ہوتی ہے۔ سورج زرد پڑنے تک دیر کرنا مکروہ ہے۔',
+  'Ends when twilight is over and Isha begins. Many scholars count from the red twilight, which ends a little earlier.':
+      'شفق ختم ہونے اور عشاء شروع ہونے پر ختم ہوتی ہے۔ بہت سے علماء سرخ شفق کا اعتبار کرتے ہیں جو کچھ پہلے ختم ہو جاتی ہے۔',
+  'Ends when Fajr begins, in the Hanafi school. Delaying it past the middle of the night without a reason is disliked.':
+      'حنفی مسلک میں فجر شروع ہونے پر ختم ہوتی ہے۔ بلا عذر آدھی رات کے بعد تک دیر کرنا مکروہ ہے۔',
+  'Sehri ends when Fajr begins. Iftar is at sunset. Moving a prayer to match your masjid never makes sehri later or iftar earlier.':
+      'سحری فجر شروع ہونے پر ختم ہوتی ہے۔ افطار غروبِ آفتاب پر ہے۔ مسجد کے مطابق وقت بدلنے سے سحری کبھی دیر سے اور افطار کبھی جلدی نہیں ہوتی۔',
+  'Prayer times: Sahih Muslim 612. It gives the time of Isha as up to the middle of the night.': 'نماز کے اوقات: صحیح مسلم 612۔ اس میں عشاء کا وقت آدھی رات تک بیان ہوا ہے۔',
+  'Isha until Fajr: al-Shurunbulali, Maraqi al-Falah; Durr al-Mukhtar with Radd al-Muhtar 1/361.': 'عشاء فجر تک: شرنبلالی، مراقی الفلاح؛ در مختار مع رد المحتار 1/361۔',
+  'Sehri: Quran 2:187. Iftar: Sahih al-Bukhari 1954.': 'سحری: قرآن 2:187۔ افطار: صحیح بخاری 1954۔',
+  'Times are calculated and can be off by a minute or two, so stop eating a few minutes early and do not leave a prayer to its last minutes. For your own case, ask a scholar you trust.':
+      'اوقات حساب سے ہیں اور ایک دو منٹ کا فرق ہو سکتا ہے، اس لیے کھانا چند منٹ پہلے بند کر دیں اور نماز کو آخری وقت تک نہ چھوڑیں۔ اپنے مسئلے کے لیے کسی معتمد عالم سے پوچھیں۔',
   // qibla
   'Turn right': 'دائیں مڑیں', 'Turn left': 'بائیں مڑیں', 'Compass accuracy is low': 'کمپاس کی درستگی کم ہے',
   'Qibla bearing': 'قبلے کی سمت', 'Distance to Kaaba': 'کعبہ تک فاصلہ', 'from true north': 'حقیقی شمال سے', 'Makkah': 'مکہ مکرمہ',
@@ -310,7 +352,9 @@ const _ur = <String, String>{
   'HRS': 'گھنٹے', 'MIN': 'منٹ', 'SEC': 'سیکنڈ', 'Alert on': 'اطلاع آن', 'Alert off': 'اطلاع بند',
   // onboarding
   'Welcome': 'خوش آمدید', 'Choose your language': 'اپنی زبان منتخب کریں', 'The whole app and the Quran translation will use it.': 'پوری ایپ اور قرآن کا ترجمہ اسی زبان میں ہوگا۔',
-  'Choose your country': 'اپنا ملک منتخب کریں', 'We use it to set prayer times, calculation method and your first city.': 'اس سے نماز کے اوقات، حساب کا طریقہ اور آپ کا پہلا شہر طے ہوگا۔',
+  'Choose your country': 'اپنا ملک منتخب کریں', 'It sets how prayer times are calculated. You choose your city next.': 'اس سے نماز کے اوقات کا حساب طے ہوگا۔ شہر آپ اگلے مرحلے میں چنیں گے۔',
+  'Choose your city': 'اپنا شہر منتخب کریں', 'Prayer times change by several minutes from one city to the next.': 'ہر شہر میں نماز کا وقت چند منٹ مختلف ہوتا ہے۔',
+  'City locations': 'شہروں کے مقامات', 'From GeoNames (geonames.org), licensed under CC BY 4.0.': 'GeoNames (geonames.org) سے، لائسنس CC BY 4.0۔',
   'Search country': 'ملک تلاش کریں', 'Continue': 'جاری رکھیں', 'Get started': 'شروع کریں', 'Skip for now': 'ابھی چھوڑیں', 'Back': 'واپس', 'No country found': 'کوئی ملک نہیں ملا',
   'You can change these any time in Settings.': 'آپ انہیں کسی بھی وقت ترتیبات میں بدل سکتے ہیں۔',
   // countries

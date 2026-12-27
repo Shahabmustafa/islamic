@@ -460,10 +460,22 @@ class PrayerRowData {
     this.isPast = false,
     this.isCurrent = false,
     this.isNext = false,
+    this.ends,
+    this.jamaat,
+    this.jamaatFits = true,
   });
 
   final String name;
   final String time;
+
+  /// "Ends 5:10 PM".
+  final String? ends;
+
+  /// "Jamaat 1:30 PM".
+  final String? jamaat;
+
+  /// False marks a jamaat time that is outside the time of the prayer.
+  final bool jamaatFits;
   final String? arabicName;
   final bool isPrayer;
   final bool isPast;
@@ -509,6 +521,7 @@ class _PrayerRow extends StatelessWidget {
       color: color,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final small = theme.textTheme.bodySmall;
     return ColoredBox(
       color: entry.isNext ? colors.selectedRow : Colors.transparent,
       child: ConstrainedBox(
@@ -518,12 +531,18 @@ class _PrayerRow extends StatelessWidget {
             horizontal: Gap.lg,
             vertical: Gap.xs,
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              // The time moves below the name when large fonts leave no room.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: Gap.sm,
                   children: [
                     Text.rich(
                       TextSpan(
@@ -544,17 +563,30 @@ class _PrayerRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (entry.isNext || entry.isCurrent)
-                      Text(
-                        entry.isNext ? 'Next' : 'Now',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
+                    Text(entry.time, style: style),
                   ],
                 ),
               ),
-              Text(entry.time, style: style),
+              Wrap(
+                spacing: Gap.md,
+                children: [
+                  if (entry.isNext || entry.isCurrent)
+                    Text(
+                      entry.isNext ? 'Next' : 'Now',
+                      style: small?.copyWith(color: theme.colorScheme.primary),
+                    ),
+                  if (entry.ends case final ends?) Text(ends, style: small),
+                  if (entry.jamaat case final jamaat?)
+                    Text(
+                      jamaat,
+                      style: small?.copyWith(
+                        color: entry.jamaatFits
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.error,
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -562,6 +594,63 @@ class _PrayerRow extends StatelessWidget {
     );
   }
 }
+
+/// Minus, a number and plus. Used for Hijri days and prayer minutes.
+class ValueStepper extends StatelessWidget {
+  const ValueStepper({
+    super.key,
+    required this.label,
+    this.onMinus,
+    this.onPlus,
+    this.numberWidth = 24,
+  });
+
+  final String label;
+
+  /// null disables the button.
+  final VoidCallback? onMinus, onPlus;
+  final double numberWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final border = AppColors.of(context).controlBorder;
+    Widget button(String label, String icon, VoidCallback? onPressed) =>
+        IconButton(
+          tooltip: context.tr(label),
+          constraints: const BoxConstraints.tightFor(
+            width: kTouchTarget,
+            height: kTouchTarget,
+          ),
+          onPressed: onPressed,
+          icon: AppIcon(
+            icon,
+            size: 24,
+            color: onPressed == null ? border : scheme.primary,
+          ),
+        );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button('Decrease', AppIcons.removeCircleOutline, onMinus),
+          SizedBox(
+            width: numberWidth,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+            ),
+          ),
+          button('Increase', AppIcons.addCircleOutline, onPlus),
+        ],
+      ),
+    );
+  }
+}
+
+/// "+5", "0" or "-5".
+String signed(int n) => n > 0 ? '+$n' : '$n';
 
 /// Prayed / not prayed mark with an outline that is visible (3:1) on cream.
 class PrayerCheck extends StatelessWidget {
