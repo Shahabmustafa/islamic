@@ -34,11 +34,13 @@ wait_for() {
   say "ok: $what"
 }
 now() { adb shell date +%s | tr -d '\r'; }
-channel() {
-  adb shell dumpsys notification --noredact | tr -d '\r' |
-    grep "NotificationRecord.*$PKG" | grep -o 'channel=[a-z_]*' | cut -d= -f2
+# True when the alert of ALERT_AT, and not an earlier one, is shown on channel $1.
+shown_on() {
+  adb shell dumpsys notification --noredact | tr -d '\r' | awk -v pkg="pkg=$PKG " -v ch="channel=$1 " -v at="when=${ALERT_AT}000" '
+    /NotificationRecord\(/ { ours = index($0, pkg) && index($0, ch) }
+    ours && $1 == at { found = 1 }
+    END { exit !found }'
 }
-on_channel() { [ "$(channel)" = "$1" ]; }
 sounding() { adb shell dumpsys notification | tr -d '\r' | grep -c "mSoundNotificationKey=.*$PKG"; }
 silent() { ! sounding; }
 saved_times() { adb shell cat $SAVED | tr -d '\r' | grep -oE '[0-9]{13}\|' | tr -d '|'; }
@@ -52,6 +54,7 @@ go_before_alert() {
   from=$(($(now) + $1))
   at=$(saved_times | awk -v f="$from" '!done && $1 / 1000 > f { print int($1 / 1000); done = 1 }')
   [ -n "$at" ] || fail "no saved alert after $from"
+  adb shell input keyevent KEYCODE_WAKEUP
   adb shell "date @$((at - 12))" > /dev/null
   ALERT_AT=$at
 }
@@ -91,7 +94,7 @@ sleep 3
 adb shell am kill $PKG
 wait_for 30 "the app is not running" app_dead
 go_before_alert $((30 * 24 * 3600))
-wait_for 40 "an alert comes with sound, 30 days later" on_channel $LOUD
+wait_for 40 "an alert comes with sound, 30 days later" shown_on $LOUD
 late=$(($(now) - ALERT_AT))
 [ "$late" -ge 0 ] && [ "$late" -le 10 ] || fail "the alert was $late s off"
 say "ok: on time (seen $late s after the minute began)"
@@ -99,18 +102,20 @@ sleep 9
 
 say "volume button"
 go_before_alert 60
-wait_for 40 "the voice plays" sounding
+wait_for 40 "the voice plays" shown_on $LOUD
+sounding || fail "the alert has no sound"
 adb shell input keyevent KEYCODE_VOLUME_DOWN
 wait_for 4 "the volume button silences it" silent
-wait_for 4 "the alert stays on screen" on_channel $QUIET
+wait_for 4 "the alert stays on screen" shown_on $QUIET
 sleep 9
 
 say "power button"
 go_before_alert 60
-wait_for 40 "the voice plays" sounding
+wait_for 40 "the voice plays" shown_on $LOUD
+sounding || fail "the alert has no sound"
 adb shell input keyevent KEYCODE_POWER
 wait_for 4 "the power button silences it" silent
-wait_for 4 "the alert stays on screen" on_channel $QUIET
+wait_for 4 "the alert stays on screen" shown_on $QUIET
 sleep 9
 
 say "reboot"
@@ -121,6 +126,6 @@ wait_for 240 "the phone is on again" booted
 setup
 wait_for 90 "alerts are queued without opening the app" is_queued
 go_before_alert 60
-wait_for 40 "an alert comes with sound after the reboot" on_channel $LOUD
+wait_for 40 "an alert comes with sound after the reboot" shown_on $LOUD
 
 say "all prayer alert checks passed"
