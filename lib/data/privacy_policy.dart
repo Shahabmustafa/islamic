@@ -31,7 +31,7 @@ const _en = <PrivacySection>[
   (
     title: 'In short',
     body: [
-      'Noor has no account, no ads and no tracking. We have no server that '
+      'Noorvia has no account, no ads and no tracking. We have no server that '
           'receives your data, and we never sell it.',
       'What you save in the app stays on your phone. Some features need the '
           'internet and contact other services. They are listed below.',
@@ -130,7 +130,7 @@ const _ur = <PrivacySection>[
   (
     title: 'مختصر بات',
     body: [
-      'نور میں نہ اکاؤنٹ ہے، نہ اشتہار، نہ ٹریکنگ۔ ہمارا کوئی سرور نہیں جو آپ کا ڈیٹا وصول کرے، اور ہم اسے کبھی نہیں بیچتے۔',
+      'نورویا میں نہ اکاؤنٹ ہے، نہ اشتہار، نہ ٹریکنگ۔ ہمارا کوئی سرور نہیں جو آپ کا ڈیٹا وصول کرے، اور ہم اسے کبھی نہیں بیچتے۔',
       'جو کچھ آپ ایپ میں محفوظ کرتے ہیں وہ آپ کے فون پر رہتا ہے۔ کچھ سہولیات کو انٹرنیٹ چاہیے اور وہ دوسری سروسز سے رابطہ کرتی ہیں۔ ان کی تفصیل نیچے ہے۔',
     ],
   ),

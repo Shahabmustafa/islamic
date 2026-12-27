@@ -58,27 +58,27 @@ class AlertProblemNotice extends StatelessWidget {
 /// The steps that keep alerts alive on phones that close apps to save battery.
 @visibleForTesting
 List<String> batterySteps(String manufacturer) {
-  const unrestricted = 'Settings > Apps > Noor > Battery: choose Unrestricted';
+  const unrestricted = 'Settings > Apps > Noorvia > Battery: choose Unrestricted';
   return switch (manufacturer.toLowerCase()) {
     'samsung' => const [
-      'Settings > Battery > Background usage limits > Never sleeping apps: add Noor',
+      'Settings > Battery > Background usage limits > Never sleeping apps: add Noorvia',
       unrestricted,
     ],
     'xiaomi' || 'redmi' || 'poco' => const [
-      'Settings > Apps > Permissions > Background autostart: turn on Noor',
-      'Settings > Apps > Manage apps > Noor > Battery saver: choose No restrictions',
+      'Settings > Apps > Permissions > Background autostart: turn on Noorvia',
+      'Settings > Apps > Manage apps > Noorvia > Battery saver: choose No restrictions',
     ],
     'oppo' || 'realme' => const [
-      'Settings > Apps > Noor > Battery usage: turn on Allow background activity and Allow auto launch',
+      'Settings > Apps > Noorvia > Battery usage: turn on Allow background activity and Allow auto launch',
     ],
     'oneplus' => const [
-      "Settings > Battery > Battery optimization > Noor: choose Don't optimize",
+      "Settings > Battery > Battery optimization > Noorvia: choose Don't optimize",
     ],
     'vivo' || 'iqoo' => const [
-      'Settings > Battery > High background power consumption: turn on Noor',
+      'Settings > Battery > High background power consumption: turn on Noorvia',
     ],
     'huawei' || 'honor' => const [
-      'Settings > Battery > App launch > Noor: turn off automatic management',
+      'Settings > Battery > App launch > Noorvia: turn off automatic management',
       'On the same page, turn on Auto-launch, Secondary launch and Run in background',
     ],
     // Infinix, Tecno and itel are one company and share their settings.
@@ -87,8 +87,8 @@ List<String> batterySteps(String manufacturer) {
     'itel' ||
     'infinix mobility limited' ||
     'tecno mobile limited' => const [
-      'Settings > App management > Auto-start management: turn on Noor',
-      'Settings > App management > App list > Noor > Battery: choose Unrestricted',
+      'Settings > App management > Auto-start management: turn on Noorvia',
+      'Settings > App management > App list > Noorvia > Battery: choose Unrestricted',
     ],
     _ => const [unrestricted],
   };
@@ -259,7 +259,7 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
         if (_android) ...[
           for (final step in [
             ...batterySteps(status.manufacturer),
-            'Do not press Force stop on Noor. It stops every alert until you open the app again.',
+            'Do not press Force stop on Noorvia. It stops every alert until you open the app again.',
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: Gap.md),
@@ -276,7 +276,7 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
           ),
         ] else
           Text(
-            'Open Noor at least once a week. iPhone does not let an app set more alerts than that.',
+            'Open Noorvia at least once a week. iPhone does not let an app set more alerts than that.',
             style: text.bodyLarge,
           ),
       ],
