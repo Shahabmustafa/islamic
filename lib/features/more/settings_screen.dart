@@ -14,6 +14,7 @@ import '../../data/reciters.dart';
 import '../prayer/location_sheet.dart';
 import '../quran/now_playing_screen.dart';
 import 'notification_toggle.dart';
+import 'privacy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -246,6 +247,21 @@ class SettingsScreen extends StatelessWidget {
             ],
 
             const SectionTitle('About & sources'),
+            RowGroup(
+              children: [
+                AppRow(
+                  icon: AppIcons.verifiedOutlined,
+                  title: 'Privacy policy',
+                  subtitle: 'What the app saves and what it sends',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Gap.lg),
             for (final e in const [
               (
                 'Quran text',

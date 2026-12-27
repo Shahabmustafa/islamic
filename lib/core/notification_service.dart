@@ -62,6 +62,37 @@ List<EventAlert> eventAlertsFor(AppSettings s, tz.TZDateTime now) {
 /// transparent, in `res/drawable`. Android paints a full-colour icon as a block.
 const notificationIcon = 'ic_stat_noor';
 
+/// Reminders for the user's own Hijri events, at 7 in the morning of the day.
+/// Only the nearest [limit], to stay under the pending limit of iOS.
+List<EventAlert> myEventAlertsFor(
+  AppSettings s,
+  tz.TZDateTime now, {
+  int limit = 10,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+  final out = <EventAlert>[];
+  for (final e in s.myEvents.where((e) => e.remind)) {
+    // After 7 AM on the day itself, a yearly event moves on to its next year.
+    for (final from in [today, tomorrow]) {
+      final d = e.nextDate(from, s.hijriOffset);
+      final at = tz.TZDateTime(now.location, d.year, d.month, d.day, 7);
+      if (!at.isAfter(now)) continue;
+      final h = hijriFor(d, s.hijriOffset);
+      out.add(
+        EventAlert(
+          at: at,
+          title: e.title, // the user's own words, never translated
+          body: tr('${h.hDay} ${hijriMonthsEn[h.hMonth - 1]} ${h.hYear} AH'),
+        ),
+      );
+      break;
+    }
+  }
+  out.sort((a, b) => a.at.compareTo(b.at));
+  return out.take(limit).toList();
+}
+
 /// Schedules prayer-time, Islamic-day and Quran-reading reminders with the OS alarm
 /// scheduler, so they fire even when the app is in the background or killed
 /// (and, on Android, after a reboot).
@@ -115,6 +146,14 @@ class NotificationService {
     priority: Priority.high,
     category: AndroidNotificationCategory.reminder,
   );
+  static const _myEventChannel = AndroidNotificationDetails(
+    'my_events',
+    'My events',
+    channelDescription: 'Reminders for events you added to the Hijri calendar',
+    importance: Importance.high,
+    priority: Priority.high,
+    category: AndroidNotificationCategory.reminder,
+  );
   static const _ios = DarwinNotificationDetails(
     presentAlert: true,
     presentBanner: true,
@@ -122,11 +161,12 @@ class NotificationService {
   );
 
   /// Prayer alerts are scheduled this many days ahead and refreshed whenever
-  /// the app opens. 7 days x 5 prayers = 35; with about 8 Islamic days and the
-  /// Quran reminder that stays under iOS's 64-pending limit.
+  /// the app opens. 7 days x 5 prayers = 35; with about 8 Islamic days, 10 own
+  /// events and the Quran reminder that stays under iOS's 64-pending limit.
   static const _daysAhead = 7;
   static const _quranId = 1;
   static const _eventId = 200; // 200, 201, ...; prayers use 100 to 164
+  static const _myEventId = 300; // 300, 301, ...
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -209,7 +249,12 @@ class NotificationService {
     if (!_supported) return;
     await init();
     await _plugin.cancelAll();
-    if (!s.prayerAlerts && !s.quranReminder && !s.eventAlerts) return;
+    if (!s.prayerAlerts &&
+        !s.quranReminder &&
+        !s.eventAlerts &&
+        !s.myEvents.any((e) => e.remind)) {
+      return;
+    }
     final mode = await _mode();
     final now = DateTime.now();
 
@@ -247,6 +292,21 @@ class NotificationService {
           androidScheduleMode: mode,
         );
       }
+    }
+
+    final own = myEventAlertsFor(s, tz.TZDateTime.now(tz.local));
+    for (var i = 0; i < own.length; i++) {
+      await _plugin.zonedSchedule(
+        id: _myEventId + i,
+        title: own[i].title,
+        body: own[i].body,
+        scheduledDate: own[i].at,
+        notificationDetails: const NotificationDetails(
+          android: _myEventChannel,
+          iOS: _ios,
+        ),
+        androidScheduleMode: mode,
+      );
     }
 
     if (s.quranReminder) {

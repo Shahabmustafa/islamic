@@ -8,6 +8,7 @@ import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:testing_project/features/more/privacy_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
 import 'package:testing_project/features/prayer/location_sheet.dart';
@@ -19,6 +20,7 @@ import 'package:testing_project/features/quran/quran_screen.dart';
 import 'package:testing_project/features/quran/reader_screen.dart';
 import 'package:testing_project/features/shell.dart';
 import 'package:testing_project/features/tools/hijri_screen.dart';
+import 'package:testing_project/features/tools/my_event_sheet.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/qaza_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
@@ -68,6 +70,9 @@ void main() {
     'names': () => const NamesScreen(),
     'hijri': () => const HijriScreen(),
     'settings': () => const SettingsScreen(),
+    'privacy': () => const PrivacyScreen(),
+    'event sheet': () =>
+        sheet((c) => showMyEventSheet(c, year: 1448, month: 6, day: 30)),
     'tasbih': () => const TasbihScreen(),
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
@@ -110,6 +115,8 @@ void main() {
               'lang': lang.code,
               'theme': lang == AppLang.en ? 1 : 2,
               'prayerAlerts': true,
+              'myEvents':
+                  '[{"id":1,"title":"Khandan ki salana dawat aur milad ki mehfil","month":6,"day":30,"remind":true},{"id":2,"title":"Umrah","month":1,"day":2,"year":1448}]',
               'quranReminder': true,
               'showUrdu': true,
               'lastSurah': 3,

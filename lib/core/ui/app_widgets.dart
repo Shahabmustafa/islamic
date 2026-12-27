@@ -289,9 +289,13 @@ class AppRow extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.horizontalPadding = Gap.lg,
+    this.translateTitle = true,
   });
 
   final String title;
+
+  /// False for words the user wrote, which must be shown as they are.
+  final bool translateTitle;
   final String? subtitle;
 
   /// One of [AppIcons].
@@ -335,7 +339,9 @@ class AppRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: text.bodyLarge),
+                    translateTitle
+                        ? Text(title, style: text.bodyLarge)
+                        : w.Text(title, style: text.bodyLarge),
                     if (subtitle != null)
                       Text(subtitle!, style: text.bodyMedium),
                   ],

@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
 import 'l10n.dart';
+import 'my_events.dart';
 
 class AppLocation {
   const AppLocation({
@@ -188,6 +191,7 @@ class AppSettings extends ChangeNotifier {
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
     eventAlerts = _p.getBool('eventAlerts') ?? false;
+    myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
     quranHour = _p.getInt('quranHour') ?? 21;
     quranMinute = _p.getInt('quranMinute') ?? 0;
@@ -231,6 +235,7 @@ class AppSettings extends ChangeNotifier {
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
+  late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
   late int quranHour;
   late int quranMinute;
@@ -333,6 +338,35 @@ class AppSettings extends ChangeNotifier {
     eventAlerts = v;
     _p.setBool('eventAlerts', v);
   }, reschedule: true);
+  static List<MyEvent> _readMyEvents(String? saved) {
+    try {
+      return [
+        for (final e in jsonDecode(saved ?? '[]') as List)
+          if (MyEvent.fromJson(e) case final event?) event,
+      ];
+    } on FormatException {
+      return [];
+    }
+  }
+
+  void _setMyEvents(List<MyEvent> events) => _save(() {
+    myEvents = events;
+    _p.setString('myEvents', jsonEncode([for (final e in events) e.toJson()]));
+  }, reschedule: true);
+
+  /// Adds [event], or replaces the saved one with the same id.
+  void saveMyEvent(MyEvent event) {
+    if (event.id != 0) {
+      _setMyEvents([for (final e in myEvents) e.id == event.id ? event : e]);
+      return;
+    }
+    final last = myEvents.fold(0, (max, e) => e.id > max ? e.id : max);
+    _setMyEvents([...myEvents, event.withId(last + 1)]);
+  }
+
+  void deleteMyEvent(int id) =>
+      _setMyEvents([for (final e in myEvents) if (e.id != id) e]);
+
   void setQuranReminder(bool v) => _save(() {
     quranReminder = v;
     _p.setBool('quranReminder', v);

@@ -135,6 +135,10 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(.+)  •  Ayah (\d+)$'), (m) => '${m[1]}  •  آیت ${m[2]}'),
   (RegExp(r'^(.+) • Ayah (\d+)$'), (m) => '${m[1]} • آیت ${m[2]}'),
   (RegExp(r'^From (.+), ayah (\d+)$'), (m) => '${m[1]} سے، آیت ${m[2]}'),
+  (RegExp(r'^Next on (.+)$'), (m) => 'اگلی بار ${tr(m[1]!)} کو'),
+  (RegExp(r'^On (\d.+)$'), (m) => '${tr(m[1]!)} کو'),
+  (RegExp(r'^(\d+ .+) every year, next (.+)$'), (m) => 'ہر سال ${tr(m[1]!)}، اگلی بار ${tr(m[2]!)}'),
+  (RegExp(r'^Last updated (.+)$'), (m) => 'آخری تبدیلی: ${tr(m[1]!)}'),
   (RegExp(r'^(.+) is today$'), (m) => 'آج ${tr(m[1]!)} ہے'),
   (RegExp(r'^(.+) is tonight$'), (m) => 'آج رات ${tr(m[1]!)} ہے'),
   (
@@ -273,6 +277,15 @@ const _ur = <String, String>{
       'ہجری تاریخیں حساب سے نکالی جاتی ہیں اور مقامی رویتِ ہلال سے ایک دن مختلف ہو سکتی ہیں۔ ترتیبات ← ہجری تاریخ کی تبدیلی میں درست کریں۔',
   'Islamic New Year': 'اسلامی نیا سال', 'Day of Ashura': 'یومِ عاشورہ', 'First of Ramadan': 'آغازِ رمضان', 'Laylat al-Qadr (27th night, traditionally)': 'شبِ قدر (۲۷ویں رات)',
   'Eid ul-Fitr': 'عید الفطر', 'Day of Arafah': 'یومِ عرفہ', 'Eid ul-Adha': 'عید الاضحیٰ',
+  // own events in the Hijri calendar
+  'My events': 'میرے ایونٹس', 'Add event': 'ایونٹ شامل کریں', 'Edit event': 'ایونٹ میں تبدیلی', 'Event name': 'ایونٹ کا نام',
+  'Write a name for the event': 'ایونٹ کا نام لکھیں', 'Month': 'مہینہ', 'Day': 'دن', 'Year': 'سال', 'Every year': 'ہر سال', 'Remind me': 'یاد دہانی',
+  'At 7 in the morning of the day': 'اسی دن صبح 7 بجے', 'Save': 'محفوظ کریں', 'Delete event': 'ایونٹ مٹائیں', 'Delete': 'مٹائیں',
+  'Delete this event?': 'یہ ایونٹ مٹا دیں؟', 'Its reminder is removed too.': 'اس کی یاد دہانی بھی ختم ہو جائے گی۔', 'Passed': 'گزر گیا',
+  'When the month has 29 days, it is shown on day 29.': 'جب مہینہ 29 دن کا ہو تو 29 تاریخ کو دکھایا جائے گا۔',
+  'Tap a day in the calendar to write your own event, such as a family date.': 'اپنا ایونٹ لکھنے کے لیے کیلنڈر میں کسی دن پر ٹیپ کریں، جیسے خاندان کی کوئی تاریخ۔',
+  // privacy
+  'Privacy policy': 'پرائیویسی پالیسی', 'What the app saves and what it sends': 'ایپ کیا محفوظ کرتی ہے اور کیا بھیجتی ہے',
   // tasbih beads
   'History': 'ریکارڈ',
   'Tasbih history': 'تسبیح کا ریکارڈ',
