@@ -49,6 +49,10 @@ void main() {
     };
     final text = privacyPolicy(urdu: false).expand((s) => s.body).join(' ');
     for (final host in hosts) {
+      if (host.endsWith('.supabase.co')) {
+        expect(text, contains('Supabase'));
+        continue;
+      }
       expect(names.keys, contains(host), reason: 'New host: $host');
       expect(text, contains(names[host]!));
     }
@@ -72,6 +76,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy policy'));
     await tester.pumpAndSettle();
-    expect(find.text('Your location'), findsOneWidget);
+    expect(find.text('Your account'), findsOneWidget);
   });
 }

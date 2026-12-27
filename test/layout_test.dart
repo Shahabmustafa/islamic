@@ -7,6 +7,9 @@ import 'package:testing_project/core/qaza_log.dart';
 
 import 'package:testing_project/core/notification_service.dart';
 import 'package:testing_project/core/prayer_alarms.dart';
+import 'package:testing_project/features/account/account_screen.dart';
+import 'package:testing_project/features/account/login_screen.dart';
+import 'package:testing_project/core/auth/account.dart';
 import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
@@ -102,6 +105,9 @@ void main() {
     'names': () => const NamesScreen(),
     'hijri': () => const HijriScreen(),
     'settings': () => const SettingsScreen(),
+    'login': () => const LoginScreen(feature: LoginFeature.masjid),
+    'account': () => const AccountScreen(),
+    'masjid login': () => tab(const MasjidScreen()),
     'privacy': () => const PrivacyScreen(),
     'event sheet': () =>
         sheet((c) => showMyEventSheet(c, year: 1448, month: 6, day: 30)),
@@ -202,6 +208,11 @@ void main() {
                   body: name.endsWith('offline') ? null : note.join(' '),
                   notes: '[1] ${note.join(' ')}\n[2] ${note.first}',
                 ),
+                auth: switch (name) {
+                  'login' || 'masjid login' => FakeAuth(),
+                  'account' || 'settings' => FakeAuth(user: FakeAuth.ali),
+                  _ => null,
+                },
                 textScale: scale,
               ),
             );

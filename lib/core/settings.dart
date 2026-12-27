@@ -173,6 +173,10 @@ const jumuahKey = 'jumuah';
 
 class AppSettings extends ChangeNotifier {
   AppSettings(this._p) {
+    _read();
+  }
+
+  void _read() {
     themeMode = ThemeMode.values[_p.getInt('theme') ?? 0];
     reciterId = _p.getString('reciter') ?? 'alafasy';
     arabicSize = _p.getDouble('arabicSize') ?? 30;
@@ -228,6 +232,9 @@ class AppSettings extends ChangeNotifier {
   }
 
   final SharedPreferences _p;
+
+  /// Reads everything again, after data from the account was saved.
+  void reload() => _save(_read, reschedule: true);
 
   /// Older versions saved "My location (34.17, 71.87)" as the name.
   static String _cleanName(String? saved) =>
