@@ -119,14 +119,14 @@ class NotificationService {
   );
 
   /// iOS keeps at most 64 pending notifications and lets no code run to add
-  /// more, so it gets the next 50 prayers (10 days with all five on). The rest
-  /// is for Islamic days, the Quran reminder and a test. Android has no such
-  /// limit here: see [PrayerAlarms].
-  static const _iosPrayerCount = 50;
+  /// more, so it gets the next 44 prayers (8 days with all five on). The other
+  /// 20: 8 Islamic days, 10 for the user's own Hijri events, the Quran
+  /// reminder and a test. Android has no such limit here: see [PrayerAlarms].
+  static const _iosPrayerCount = 44;
   static const _iosDaysAhead = 60;
   static const _quranId = 1;
   static const _testId = 2;
-  static const _eventId = 200; // 200, 201, ...; iOS prayers use 100 to 149
+  static const _eventId = 200; // 200, 201, ...; iOS prayers use 100 to 143
 
   /// How long after the button a test alert comes: time to lock the phone.
   static const testDelay = Duration(seconds: 10);

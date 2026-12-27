@@ -276,7 +276,7 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
           ),
         ] else
           Text(
-            'Open Noor at least once every 10 days. iPhone does not let an app set more alerts than that.',
+            'Open Noor at least once a week. iPhone does not let an app set more alerts than that.',
             style: text.bodyLarge,
           ),
       ],

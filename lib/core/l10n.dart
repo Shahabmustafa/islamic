@@ -341,7 +341,7 @@ const _ur = <String, String>{
   'The names can differ a little on your model.': 'آپ کے ماڈل پر نام کچھ مختلف ہو سکتے ہیں۔',
   'Do not press Force stop on Noor. It stops every alert until you open the app again.': 'نور پر Force stop نہ دبائیں۔ اس سے ایپ دوبارہ کھولنے تک تمام اطلاعات بند ہو جاتی ہیں۔',
   'Open app settings': 'ایپ کی سیٹنگز کھولیں',
-  'Open Noor at least once every 10 days. iPhone does not let an app set more alerts than that.': 'کم از کم ہر 10 دن میں ایک بار نور کھولیں۔ آئی فون اس سے زیادہ اطلاعات مقرر نہیں کرنے دیتا۔',
+  'Open Noor at least once a week. iPhone does not let an app set more alerts than that.': 'کم از کم ہفتے میں ایک بار نور کھولیں۔ آئی فون اس سے زیادہ اطلاعات مقرر نہیں کرنے دیتا۔',
   'Could not check your phone': 'فون کی جانچ نہیں ہو سکی',
   'Your alerts are not changed. Please try again.': 'آپ کی اطلاعات میں کوئی تبدیلی نہیں ہوئی۔ دوبارہ کوشش کریں۔',
   'Test prayer alert': 'نماز کی آزمائشی اطلاع',
