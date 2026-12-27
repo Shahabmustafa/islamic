@@ -206,7 +206,7 @@ const _ur = <String, String>{
   'Home': 'ہوم', 'Quran': 'قرآن', 'Prayer': 'نماز', 'Qibla': 'قبلہ', 'Masjid': 'مسجد',
   // prayers
   'Fajr': 'فجر', 'Sunrise': 'طلوعِ آفتاب', 'Dhuhr': 'ظہر', 'Asr': 'عصر', 'Maghrib': 'مغرب', 'Isha': 'عشاء',
-  'NEXT PRAYER': 'اگلی نماز', 'NOW': 'ابھی', 'Prayer times': 'اوقاتِ نماز',
+  'in %s': '%s میں', 'NEXT PRAYER': 'اگلی نماز', 'NOW': 'ابھی', 'Prayer times': 'اوقاتِ نماز',
   // home
   'Assalamu Alaikum · Good morning': 'السلام علیکم · صبح بخیر',
   'Assalamu Alaikum · Good afternoon': 'السلام علیکم · دوپہر بخیر',

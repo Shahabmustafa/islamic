@@ -7,7 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 
@@ -23,12 +25,25 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
     private class Entry(val day: Int, val name: String, val time: String, val at: Long)
 
-    private class Data(val entries: List<Entry>, val place: String, val labelNext: String, val labelOpen: String)
+    private class Data(
+        val entries: List<Entry>,
+        val place: String,
+        val countdownFormat: String,
+        val labelOpen: String,
+        val rtl: Boolean,
+    )
+
+    /** What fits in the widget at its current size. [scale] multiplies every text size. */
+    private class Fit(val scale: Float, val showDetail: Boolean, val showRow: Boolean)
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val data = load(context)
-        for (id in ids) manager.updateAppWidget(id, build(context, data))
+        for (id in ids) manager.updateAppWidget(id, build(context, data, fit(context, manager.getAppWidgetOptions(id))))
         schedule(context, data)
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        manager.updateAppWidget(id, build(context, load(context), fit(context, options)))
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -57,12 +72,33 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         return Data(
             entries,
             p.getString("place", "") ?: "",
-            p.getString("label_next", "NEXT PRAYER") ?: "NEXT PRAYER",
-            p.getString("label_open", "Open Noor to load prayer times") ?: "",
+            p.getString("countdown_format", "in %s") ?: "in %s",
+            p.getString("label_open", null) ?: "Open the app to load prayer times",
+            p.getString("rtl", "0") == "1",
         )
     }
 
-    private fun build(context: Context, d: Data): RemoteViews {
+    /**
+     * Follows the phone's font size as far as the widget has room for it. When it is too small
+     * for everything, the place and countdown line goes first, then the row of times.
+     */
+    private fun fit(context: Context, options: Bundle): Fit {
+        // Portrait size. Some launchers report nothing until the first resize.
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 250
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 110
+        val font = context.resources.configuration.fontScale
+        val rowFit = (width - PADDING_X - ROW_GAPS) / ROW_WIDTH
+        val headFit = (width - PADDING_X) / HEADLINE_WIDTH
+        val showRow = rowFit >= ROW_MIN_SCALE
+        val widthFit = if (showRow) minOf(rowFit, headFit) else headFit
+        val rowHeight = if (showRow) ROW_HEIGHT else 0f
+        val fullFit = (height - PADDING_Y) / (HEADLINE_HEIGHT + DETAIL_HEIGHT + rowHeight)
+        val showDetail = fullFit >= ROW_MIN_SCALE
+        val heightFit = if (showDetail) fullFit else (height - PADDING_Y) / (HEADLINE_HEIGHT + rowHeight)
+        return Fit(minOf(font, widthFit, heightFit).coerceAtLeast(MIN_SCALE), showDetail, showRow)
+    }
+
+    private fun build(context: Context, d: Data, fit: Fit): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.prayer_widget)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         if (launch != null) {
@@ -71,40 +107,48 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
             )
         }
-        v.setTextViewText(R.id.lbl_next, d.labelNext)
-        v.setTextViewText(R.id.place, d.place)
+        // The app language decides the direction, not the phone language.
+        v.setInt(R.id.widget_root, "setLayoutDirection", if (d.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
 
         val now = System.currentTimeMillis()
         val next = d.entries.firstOrNull { it.at > now }
-        val names = intArrayOf(R.id.name0, R.id.name1, R.id.name2, R.id.name3, R.id.name4)
-        val times = intArrayOf(R.id.time0, R.id.time1, R.id.time2, R.id.time3, R.id.time4)
-        val cols = intArrayOf(R.id.col0, R.id.col1, R.id.col2, R.id.col3, R.id.col4)
 
+        v.setViewVisibility(R.id.message, if (next == null) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.headline, if (next == null) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.detail, if (next != null && fit.showDetail) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.row, if (next != null && fit.showRow) View.VISIBLE else View.GONE)
         if (next == null) {
-            v.setTextViewText(R.id.next_name, d.labelOpen)
-            v.setTextViewTextSize(R.id.next_name, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
-            v.setTextViewText(R.id.next_time, "")
-            v.setViewVisibility(R.id.countdown, View.GONE)
-            v.setViewVisibility(R.id.row, View.GONE)
+            v.setTextViewText(R.id.message, d.labelOpen)
             return v
         }
 
-        v.setTextViewTextSize(R.id.next_name, android.util.TypedValue.COMPLEX_UNIT_SP, 26f)
-        v.setTextViewText(R.id.next_name, next.name)
-        v.setTextViewText(R.id.next_time, next.time)
-        v.setViewVisibility(R.id.countdown, View.VISIBLE)
-        v.setViewVisibility(R.id.row, View.VISIBLE)
+        v.setText(R.id.next_name, next.name, 28f * fit.scale)
+        v.setText(R.id.next_time, next.time, 20f * fit.scale)
+        v.setText(R.id.place, d.place, 13f * fit.scale)
+        v.setTextViewTextSize(R.id.countdown, TypedValue.COMPLEX_UNIT_DIP, 13f * fit.scale)
         v.setChronometerCountDown(R.id.countdown, true)
-        v.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (next.at - now), null, true)
+        v.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (next.at - now), d.countdownFormat, true)
 
-        val day = d.entries.filter { it.day == next.day }
-        for (i in 0 until 5) {
-            val e = day.getOrNull(i)
-            v.setTextViewText(names[i], e?.name ?: "")
-            v.setTextViewText(times[i], e?.time ?: "")
-            v.setInt(cols[i], "setBackgroundResource", if (e != null && e.at == next.at) R.drawable.widget_chip_active else 0)
+        v.removeAllViews(R.id.row)
+        d.entries.filter { it.day == next.day }.forEachIndexed { i, e ->
+            if (i > 0) v.addView(R.id.row, RemoteViews(context.packageName, R.layout.prayer_widget_gap))
+            val layout = when {
+                e.at == next.at -> R.layout.prayer_widget_cell_next
+                e.at <= now -> R.layout.prayer_widget_cell_past
+                else -> R.layout.prayer_widget_cell
+            }
+            val cell = RemoteViews(context.packageName, layout)
+            cell.setText(R.id.cell_name, e.name, 12f * fit.scale)
+            // The order of the day makes AM and PM clear here; the headline shows them in full.
+            cell.setText(R.id.cell_time, e.time.substringBefore(' '), 14f * fit.scale)
+            v.addView(R.id.row, cell)
         }
         return v
+    }
+
+    private fun RemoteViews.setText(id: Int, text: String, sizeDp: Float) {
+        setTextViewText(id, text)
+        setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, sizeDp)
     }
 
     private fun schedule(context: Context, d: Data) {
@@ -123,5 +167,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val PREFS = "HomeWidgetPreferences"
         private const val ACTION_TICK = "com.example.testing_project.PRAYER_WIDGET_TICK"
+
+        // Space the content of prayer_widget.xml needs at normal font size, in dp.
+        private const val PADDING_X = 32f
+        private const val PADDING_Y = 24f
+        private const val HEADLINE_WIDTH = 190f
+        private const val HEADLINE_HEIGHT = 50f
+        private const val DETAIL_HEIGHT = 25f
+        private const val ROW_WIDTH = 190f
+        private const val ROW_GAPS = 24f
+        private const val ROW_HEIGHT = 36f
+        private const val ROW_MIN_SCALE = 0.85f
+        private const val MIN_SCALE = 0.75f
     }
 }

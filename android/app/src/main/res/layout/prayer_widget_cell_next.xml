@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next prayer. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/cell_name"
+        style="@style/WidgetText.CellName"
+        android:fontFamily="sans-serif"
+        android:textColor="@color/widget_primary"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_time"
+        style="@style/WidgetText.CellTime"
+        android:fontFamily="sans-serif"
+        android:textColor="@color/widget_primary"
+        android:textStyle="bold" />
+</LinearLayout>

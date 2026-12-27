@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as lib/core/ui/app_theme.dart. -->
+<resources>
+    <color name="widget_surface">#1B201C</color>
+    <color name="widget_ink">#ECE8DC</color>
+    <color name="widget_muted">#ABA899</color>
+    <color name="widget_primary">#8CC7AE</color>
+</resources>

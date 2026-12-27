@@ -31,4 +31,12 @@ void main() {
     final names = WidgetService.encode(s, DateTime(2026, 12, 27, 10)).split('\n').take(5).map((l) => l.split('|')[1]).toList();
     expect(names, ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء']);
   });
+
+  test('the countdown text keeps its placeholder in both languages', () {
+    L10n.lang = AppLang.en;
+    expect(tr('in %s'), 'in %s');
+    L10n.lang = AppLang.ur;
+    expect(tr('in %s'), '%s میں');
+    L10n.lang = AppLang.en;
+  });
 }
