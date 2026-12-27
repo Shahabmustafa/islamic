@@ -33,7 +33,6 @@ const reciters = <Reciter>[
     'Mishary Rashid Alafasy',
     'مشاري راشد العفاسي',
     'Alafasy_128kbps',
-    photoCredit: 'quranic.ru, free use',
   ),
   Reciter(
     'sudais',
@@ -62,7 +61,6 @@ const reciters = <Reciter>[
     'Mahmoud Khalil Al-Husary',
     'محمود خليل الحصري',
     'Husary_128kbps',
-    photoCredit: 'Zubairkhan1, public domain',
   ),
   Reciter(
     'minshawi',
@@ -96,8 +94,6 @@ const reciters = <Reciter>[
     'Saad Al-Ghamdi',
     'سعد الغامدي',
     'Ghamadi_40kbps',
-    photoCredit:
-        'الشيخ هيثم الدخين, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)',
   ),
   // Added after checking on everyayah.com that all 6236 files are there, none
   // is cut short and no two ayahs in a row are the same recording.
