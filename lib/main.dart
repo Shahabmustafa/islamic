@@ -55,7 +55,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _settings.onScheduleChanged = _sync;
     nameCurrentPlace(_settings);
-    _sync(); // top up the next 7 days of prayer alerts on every launch
+    _sync(); // renews the saved prayer alerts on every launch
   }
 
   @override

@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'l10n.dart';
+import 'prayer_alarms.dart';
 import 'prayer_service.dart';
 import 'settings.dart';
 
@@ -160,13 +161,26 @@ class NotificationService {
     presentSound: true,
   );
 
-  /// Prayer alerts are scheduled this many days ahead and refreshed whenever
-  /// the app opens. 7 days x 5 prayers = 35; with about 8 Islamic days, 10 own
-  /// events and the Quran reminder that stays under iOS's 64-pending limit.
-  static const _daysAhead = 7;
+  /// iOS keeps at most 64 pending notifications and lets no code run to add
+  /// more, so it gets the next 44 prayers (8 days with all five on). The other
+  /// 20: 8 Islamic days, 10 for the user's own Hijri events, the Quran
+  /// reminder and a test. Android has no such limit here: see [PrayerAlarms].
+  static const _iosPrayerCount = 44;
+  static const _iosDaysAhead = 60;
   static const _quranId = 1;
-  static const _eventId = 200; // 200, 201, ...; prayers use 100 to 164
+  static const _testId = 2;
+  static const _eventId = 200; // 200, 201, ...; iOS prayers use 100 to 143
   static const _myEventId = 300; // 300, 301, ...
+
+  /// How long after the button a test alert comes: time to lock the phone.
+  static const testDelay = Duration(seconds: 10);
+
+  /// What can stop the prayer alerts on this phone. Refreshed by every [sync],
+  /// so also whenever the user comes back from the system settings.
+  final status = ValueNotifier<AlertStatus?>(null);
+
+  /// When a test alert is due, so that [sync] does not drop it.
+  DateTime? _testAt;
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -248,32 +262,42 @@ class NotificationService {
   Future<void> _sync(AppSettings s) async {
     if (!_supported) return;
     await init();
-    await _plugin.cancelAll();
-    if (!s.prayerAlerts &&
-        !s.quranReminder &&
-        !s.eventAlerts &&
-        !s.myEvents.any((e) => e.remind)) {
-      return;
+    // Only what is pending: an alert on screen may still be sounding.
+    await _plugin.cancelAllPendingNotifications();
+    final now = DateTime.now();
+    if (PrayerAlarms.supported) {
+      await PrayerAlarms.save(
+        s.prayerAlerts
+            ? prayerAlertsFor(s, now, PrayerAlarms.daysSaved)
+            : const [],
+      );
     }
     final mode = await _mode();
-    final now = DateTime.now();
 
-    if (s.prayerAlerts) {
-      for (var d = 0; d < _daysAhead; d++) {
-        final day = computePrayerDay(s, now.add(Duration(days: d)));
-        for (var i = 0; i < day.fard.length; i++) {
-          final e = day.fard[i];
-          if (!s.alertPrayers.contains(e.key)) continue;
-          if (!e.instant.isAfter(now)) continue;
+    if (Platform.isIOS) {
+      if (s.prayerAlerts) {
+        final alerts = prayerAlertsFor(
+          s,
+          now,
+          _iosDaysAhead,
+        ).take(_iosPrayerCount).toList();
+        for (var i = 0; i < alerts.length; i++) {
+          final last = i == _iosPrayerCount - 1;
           await _plugin.zonedSchedule(
-            id: 100 + d * 10 + i,
-            title: tr("It's time for ${e.name}"),
-            body: '${L10n.isUr ? e.name : e.urdu} · ${s.location.name}',
-            scheduledDate: tz.TZDateTime.from(e.instant, tz.UTC),
+            id: 100 + i,
+            title: alerts[i].title,
+            // iOS stops here unless the app is opened, so the last one says so.
+            body: last
+                ? tr('Open Noor to keep your prayer alerts on.')
+                : alerts[i].body,
+            scheduledDate: tz.TZDateTime.from(alerts[i].at, tz.UTC),
             notificationDetails: prayerDetails,
             androidScheduleMode: mode,
           );
         }
+      }
+      if (_testAt case final at? when at.isAfter(DateTime.now())) {
+        await _scheduleIosTest(at);
       }
     }
 
@@ -337,5 +361,50 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
+    await refreshStatus();
   }
+
+  /// Looks again at the permissions and settings behind [status].
+  Future<void> refreshStatus() async {
+    if (!_supported) return;
+    if (PrayerAlarms.supported) {
+      status.value = await PrayerAlarms.status();
+      return;
+    }
+    await init();
+    final p = await _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.checkPermissions();
+    status.value = AlertStatus(
+      notifications: p?.isEnabled ?? false,
+      channel: p?.isSoundEnabled ?? false,
+    );
+  }
+
+  /// Sends one prayer alert after [testDelay], the same way as a real one.
+  Future<void> testPrayerAlert() async {
+    if (!_supported) return;
+    if (PrayerAlarms.supported) {
+      await PrayerAlarms.test(
+        testDelay,
+        tr('Test prayer alert'),
+        tr('Your prayer alerts will come like this.'),
+      );
+      return;
+    }
+    await init();
+    final at = _testAt = DateTime.now().add(testDelay);
+    await _scheduleIosTest(at);
+  }
+
+  Future<void> _scheduleIosTest(DateTime at) => _plugin.zonedSchedule(
+    id: _testId,
+    title: tr('Test prayer alert'),
+    body: tr('Your prayer alerts will come like this.'),
+    scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+    notificationDetails: prayerDetails,
+    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+  );
 }

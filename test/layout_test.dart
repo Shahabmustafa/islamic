@@ -4,11 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/qaza_log.dart';
+
+import 'package:testing_project/core/notification_service.dart';
+import 'package:testing_project/core/prayer_alarms.dart';
 import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
 import 'package:testing_project/features/more/privacy_screen.dart';
+
+import 'package:testing_project/features/more/alert_check_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
 import 'package:testing_project/features/prayer/location_sheet.dart';
@@ -41,6 +46,17 @@ void main() {
     File('test/fixtures/overpass_karachi.json').readAsStringSync(),
   );
   setUpAll(loadFonts);
+  // The longest texts: everything is wrong, on a phone with two long steps.
+  setUp(
+    () => NotificationService.instance.status.value = const AlertStatus(
+      notifications: false,
+      channel: false,
+      volume: false,
+      exact: false,
+      battery: false,
+      manufacturer: 'Xiaomi',
+    ),
+  );
   tearDown(() => L10n.lang = AppLang.en);
 
   Widget tab(Widget child) => Scaffold(
@@ -59,6 +75,7 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'shell': () => const AppShell(),
+    'alert check': () => const AlertCheckScreen(),
     'home': () => tab(HomeScreen(onNavigate: (_) {})),
     'prayer': () => tab(const PrayerScreen()),
     'qibla': () => tab(const QiblaScreen()),
