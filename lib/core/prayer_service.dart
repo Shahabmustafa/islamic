@@ -14,7 +14,8 @@ class PrayerEntry {
     required this.wall,
     required this.instant,
     required this.isFard,
-  });
+    DateTime? calculated,
+  }) : calculated = calculated ?? wall;
 
   final String key;
   final String name;
@@ -22,8 +23,12 @@ class PrayerEntry {
   final String arabic;
   final String icon;
 
-  /// Clock time at the chosen location (use .hour/.minute only).
+  /// Clock time at the chosen location (use .hour/.minute only), including the
+  /// minutes the user moved it by.
   final DateTime wall;
+
+  /// [wall] before the user moved it.
+  final DateTime calculated;
 
   /// The real moment in time, safe to compare with DateTime.now().
   final DateTime instant;
@@ -70,15 +75,23 @@ PrayerDay computePrayerDay(AppSettings s, DateTime date) {
     utcOffset: off,
   );
 
+  DateTime? previous;
   PrayerEntry make(
     String key,
     String name,
     String urdu,
     String ar,
     String icon,
-    DateTime t,
+    DateTime calculated,
     bool fard,
   ) {
+    var t = calculated.add(Duration(minutes: s.prayerShift[key] ?? 0));
+    // Moving two prayers toward each other must not swap their order.
+    final before = previous;
+    if (before != null && !t.isAfter(before)) {
+      t = before.add(const Duration(minutes: 1));
+    }
+    previous = t;
     // With a fixed offset adhan returns UTC-labelled wall-clock values.
     final instant = off == null ? t : t.subtract(off);
     return PrayerEntry(
@@ -90,6 +103,7 @@ PrayerDay computePrayerDay(AppSettings s, DateTime date) {
       wall: t,
       instant: instant,
       isFard: fard,
+      calculated: calculated,
     );
   }
 
@@ -132,6 +146,144 @@ PrayerEntry nextPrayerFrom(AppSettings s, DateTime now) {
   final today = computePrayerDay(s, now);
   return today.nextFard(now) ??
       computePrayerDay(s, now.add(const Duration(days: 1))).byKey('fajr');
+}
+
+/// When the prayers of a day end, and when a fast on that day starts and ends.
+/// All are clock times at the chosen location, like [PrayerEntry.wall].
+///
+/// Each prayer ends when the next one begins, Fajr at sunrise and Isha at the
+/// next Fajr. Sources are listed in features/prayer/prayer_ends_sheet.dart.
+///
+/// Moving a prayer to match a masjid does not move the sun. So every limit takes
+/// the safer of the astronomical time and the time shown: prayers and sehri
+/// never end later than the sun says, and iftar is never earlier.
+class PrayerLimits {
+  const PrayerLimits({
+    required this.starts,
+    required this.ends,
+    required this.midnight,
+    required this.iftar,
+  });
+
+  /// Earliest valid time of each obligatory prayer.
+  final Map<String, DateTime> starts;
+  final Map<String, DateTime> ends;
+
+  /// Halfway between sunset and the next Fajr.
+  final DateTime midnight;
+  final DateTime iftar;
+
+  /// The fast begins when the time of Fajr begins.
+  DateTime get sehriEnds => starts['fajr']!;
+}
+
+DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+/// The times the sun gives, without the safety minutes that some methods add
+/// and without the user's own changes.
+PrayerTimes _sunTimes(AppSettings s, DateTime date) {
+  final params = s.method.getParameters()
+    ..madhab = s.hanafi ? Madhab.hanafi : Madhab.shafi
+    ..methodAdjustments = PrayerAdjustments()
+    ..maghribAngle = null;
+  if (params.ishaInterval > 0) {
+    // Umm al-Qura and Qatar put Isha 90 minutes after Maghrib. In Arabia the
+    // twilight, which ends the time of Maghrib, is over before that.
+    params
+      ..ishaInterval = 0
+      ..ishaAngle = 17;
+  }
+  return PrayerTimes(
+    Coordinates(s.location.lat, s.location.lon),
+    DateComponents(date.year, date.month, date.day),
+    params,
+    utcOffset: s.location.utcOffset,
+  );
+}
+
+PrayerLimits computePrayerLimits(AppSettings s, DateTime date) {
+  final tomorrow = DateTime(date.year, date.month, date.day + 1);
+  final sun = _sunTimes(s, date);
+  final sunTomorrow = _sunTimes(s, tomorrow);
+  final day = computePrayerDay(s, date);
+  DateTime shown(String key) => day.byKey(key).wall;
+  final nextFajr = computePrayerDay(s, tomorrow).byKey('fajr').wall;
+
+  return PrayerLimits(
+    starts: {
+      'fajr': _earlier(sun.fajr, shown('fajr')),
+      'dhuhr': _earlier(sun.dhuhr, shown('dhuhr')),
+      'asr': _earlier(sun.asr, shown('asr')),
+      'maghrib': _earlier(sun.maghrib, shown('maghrib')),
+      'isha': _earlier(sun.isha, shown('isha')),
+    },
+    ends: {
+      'fajr': _earlier(sun.sunrise, shown('sunrise')),
+      'dhuhr': _earlier(sun.asr, shown('asr')),
+      'asr': _earlier(sun.maghrib, shown('maghrib')),
+      'maghrib': _earlier(sun.isha, shown('isha')),
+      'isha': _earlier(sunTomorrow.fajr, nextFajr),
+    },
+    midnight: sun.maghrib.add(sunTomorrow.fajr.difference(sun.maghrib) ~/ 2),
+    iftar: _later(sun.maghrib, shown('maghrib')),
+  );
+}
+
+/// A congregation at the user's masjid.
+class JamaatTime {
+  const JamaatTime({
+    required this.wall,
+    required this.isJumuah,
+    required this.fits,
+  });
+
+  final DateTime wall;
+  final bool isJumuah;
+
+  /// False when [wall] is outside the time of its prayer, for example because
+  /// the masjid has changed its timetable since the user typed it in.
+  final bool fits;
+}
+
+/// The jamaat of [key] on [date], or null when the user has not entered one.
+/// On a Friday the Dhuhr jamaat is Jumu'ah.
+JamaatTime? jamaatFor(AppSettings s, DateTime date, String key) {
+  final isJumuah = key == 'dhuhr' && date.weekday == DateTime.friday;
+  return _jamaat(s, date, key, isJumuah: isJumuah);
+}
+
+/// Jumu'ah as it would be on [date], whatever its weekday.
+JamaatTime? jumuahOn(AppSettings s, DateTime date) =>
+    _jamaat(s, date, 'dhuhr', isJumuah: true);
+
+JamaatTime? _jamaat(
+  AppSettings s,
+  DateTime date,
+  String key, {
+  required bool isJumuah,
+}) {
+  final minutes = s.jamaat[isJumuah ? jumuahKey : key];
+  if (minutes == null) return null;
+  final start = computePrayerDay(s, date).byKey(key).wall;
+  final DateTime wall;
+  if (key == 'maghrib') {
+    wall = start.add(Duration(minutes: minutes));
+  } else {
+    // Late Isha in a northern summer can be after midnight.
+    final day = date.day + (key == 'isha' && minutes < 12 * 60 ? 1 : 0);
+    // Same kind of DateTime as the prayer times, so that they can be compared.
+    wall = start.isUtc
+        ? DateTime.utc(date.year, date.month, day, 0, minutes)
+        : DateTime(date.year, date.month, day, 0, minutes);
+  }
+  final limits = computePrayerLimits(s, date);
+  return JamaatTime(
+    wall: wall,
+    isJumuah: isJumuah,
+    fits:
+        !wall.isBefore(limits.starts[key]!) && wall.isBefore(limits.ends[key]!),
+  );
 }
 
 String fmtCountdown(Duration d) {

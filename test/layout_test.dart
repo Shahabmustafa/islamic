@@ -16,7 +16,11 @@ import 'package:testing_project/features/more/privacy_screen.dart';
 import 'package:testing_project/features/more/alert_check_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
+import 'package:testing_project/features/prayer/city_picker.dart';
+import 'package:testing_project/features/prayer/fasting_times_screen.dart';
 import 'package:testing_project/features/prayer/location_sheet.dart';
+import 'package:testing_project/features/prayer/masjid_times_screen.dart';
+import 'package:testing_project/features/prayer/prayer_ends_sheet.dart';
 import 'package:testing_project/features/prayer/prayer_screen.dart';
 import 'package:testing_project/features/qibla/qibla_screen.dart';
 import 'package:testing_project/features/quran/audio_bar.dart';
@@ -95,6 +99,19 @@ void main() {
     'duas': () => const DuaScreen(),
     'qaza': () => const QazaScreen(),
     'onboarding': () => const OnboardingScreen(),
+    'city picker': () => tab(
+      CityPicker(
+        header: const SizedBox(),
+        countryCode: 'PK',
+        selected: null,
+        onCity: (_) {},
+        onGps: (_) {},
+      ),
+    ),
+    'masjid times': () => const MasjidTimesScreen(),
+    'fasting times': () => FastingTimesScreen(month: DateTime(2027, 2)),
+    'prayer ends sheet': () =>
+        sheet((c) => showPrayerEndsSheet(c, DateTime(2026, 12, 27, 23, 24))),
     'location sheet': () => sheet(showLocationSheet),
     'tasbih history': () => TasbihHistoryScreen(
       days: [
@@ -136,6 +153,13 @@ void main() {
                   '[{"id":1,"title":"Khandan ki salana dawat aur milad ki mehfil","month":6,"day":30,"remind":true},{"id":2,"title":"Umrah","month":1,"day":2,"year":1448}]',
               'quranReminder': true,
               'showUrdu': true,
+              'shift_dhuhr': -5,
+              'shift_isha': 10,
+              'jamaat_fajr': 23 * 60, // outside its time
+              'jamaat_dhuhr': 13 * 60 + 30,
+              'jamaat_maghrib': 5,
+              'jamaat_isha': 20 * 60 + 15,
+              'jamaat_jumuah': 13 * 60 + 45,
               'lastSurah': 3,
               for (final q in QazaPrayer.values) 'qaza_${q.name}': 12345,
               'qaza_made_up': 1234,

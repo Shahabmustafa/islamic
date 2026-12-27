@@ -1,16 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
+import '../../core/location_service.dart';
 import '../../core/settings.dart';
 import '../../core/quran_repo.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
+import '../prayer/city_picker.dart';
 
-/// First-launch flow: pick a language, then a country.
+/// First-launch flow: pick a language, a country, then a city.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.locate = detectLocation});
+
+  /// Replaced in tests.
+  final Future<LocationResult> Function() locate;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -19,13 +26,18 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   int _step = 0;
   Country? _country;
+  AppLocation? _city;
   String _query = '';
 
-  void _finish({required bool skip}) {
+  /// [city] is null when the user keeps the capital of their country.
+  void _finish({AppLocation? city, bool fromGps = false}) {
     final s = context.read<AppSettings>();
-    if (!skip && _country != null) s.setCountry(_country!);
+    if (_country case final country?) s.setCountry(country, city: city);
+    if (fromGps) unawaited(nameCurrentPlace(s));
     s.completeOnboarding();
   }
+
+  void _skip() => context.read<AppSettings>().completeOnboarding();
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +58,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           child: KeyedSubtree(
             key: ValueKey(_step),
-            child: _step == 0 ? _language() : _countryStep(),
+            child: switch (_step) {
+              0 => _language(),
+              1 => _countryStep(),
+              _ => _cityStep(_country!),
+            },
           ),
         ),
       ),
@@ -126,7 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Text('Choose your country', style: text.headlineMedium),
                     Text(
-                      'We use it to set prayer times, calculation method and your first city.',
+                      'It sets how prayer times are calculated. You choose your city next.',
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: Gap.lg),
@@ -146,19 +162,71 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _Choice(
                   leading: CountryFlag(c.flagAsset),
                   title: c.name,
-                  subtitle: c.capital,
                   selected: _country?.code == c.code,
-                  onTap: () => setState(() => _country = c),
+                  onTap: () => setState(() {
+                    if (_country?.code != c.code) _city = null;
+                    _country = c;
+                  }),
                 ),
             ],
           ),
         ),
         _BottomBar(
-          primary: 'Get started',
-          onPrimary: _country == null ? null : () => _finish(skip: false),
+          primary: 'Continue',
+          onPrimary: _country == null ? null : () => setState(() => _step = 2),
           secondary: 'Skip for now',
-          onSecondary: () => _finish(skip: true),
+          onSecondary: _skip,
           note: 'You can change these any time in Settings.',
+        ),
+      ],
+    );
+  }
+
+  // ── Step 3: city
+  Widget _cityStep(Country country) {
+    context.watch<AppSettings>();
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: CityPicker(
+            locate: widget.locate,
+            header: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BackButton(onPressed: () => setState(() => _step = 1)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Gap.page,
+                    0,
+                    Gap.page,
+                    Gap.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Choose your city', style: text.headlineMedium),
+                      Text(
+                        'Prayer times change by several minutes from one city to the next.',
+                        style: text.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            countryCode: country.code,
+            selected: _city,
+            onCity: (c) => setState(() => _city = c),
+            onGps: (at) => _finish(city: at, fromGps: true),
+          ),
+        ),
+        _BottomBar(
+          primary: 'Get started',
+          onPrimary: _city == null ? null : () => _finish(city: _city),
+          secondary: 'Use ${country.capital} for now',
+          onSecondary: _finish,
         ),
       ],
     );
@@ -168,13 +236,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.selected,
     required this.onTap,
     this.leading,
   });
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
   final Widget? leading;

@@ -2,8 +2,8 @@ import 'package:adhan/adhan.dart';
 
 import '../core/l10n.dart';
 
-/// A country offered at first launch. Choosing one sets the first city (its capital),
-/// the usual prayer-time calculation method, the Asr school and a suggested language.
+/// A country offered at first launch. Choosing one sets the
+/// usual prayer-time calculation method and the Asr school. The city is asked next.
 class Country {
   const Country({
     required this.code,

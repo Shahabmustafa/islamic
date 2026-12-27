@@ -12,6 +12,7 @@ import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
 import '../../data/reciters.dart';
 import '../prayer/location_sheet.dart';
+import '../prayer/masjid_times_screen.dart';
 import '../quran/now_playing_screen.dart';
 import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
@@ -200,6 +201,14 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => showLocationSheet(context),
                 ),
                 AppRow(
+                  icon: AppIcons.mosque,
+                  title: 'Match my masjid',
+                  subtitle: 'Move prayer times, add jamaat and Jumu’ah',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MasjidTimesScreen()),
+                  ),
+                ),
+                AppRow(
                   icon: AppIcons.calculate,
                   title: 'Calculation method',
                   subtitle: methodLabels[s.method] ?? '',
@@ -218,8 +227,8 @@ class SettingsScreen extends StatelessWidget {
                   icon: AppIcons.calendarMonth,
                   title: 'Hijri adjustment',
                   subtitle: 'Match your local moon sighting',
-                  trailing: _Stepper(
-                    value: s.hijriOffset,
+                  trailing: ValueStepper(
+                    label: signed(s.hijriOffset),
                     onMinus: s.hijriOffset > -2
                         ? () => s.setHijriOffset(s.hijriOffset - 1)
                         : null,
@@ -276,6 +285,10 @@ class SettingsScreen extends StatelessWidget {
               (
                 'Prayer & Qibla',
                 'Calculated offline on your device with the Adhan library.',
+              ),
+              (
+                'City locations',
+                'From GeoNames (geonames.org), licensed under CC BY 4.0.',
               ),
               (
                 'Duas',
@@ -399,52 +412,6 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.value, this.onMinus, this.onPlus});
-  final int value;
-  final VoidCallback? onMinus, onPlus;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final border = AppColors.of(context).controlBorder;
-    Widget button(String label, String icon, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: context.tr(label),
-          constraints: const BoxConstraints.tightFor(
-            width: kTouchTarget,
-            height: kTouchTarget,
-          ),
-          onPressed: onPressed,
-          icon: AppIcon(
-            icon,
-            size: 24,
-            color: onPressed == null ? border : scheme.primary,
-          ),
-        );
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button('Decrease', AppIcons.removeCircleOutline, onMinus),
-          SizedBox(
-            width: 24,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value > 0 ? '+$value' : '$value',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-          ),
-          button('Increase', AppIcons.addCircleOutline, onPlus),
-        ],
-      ),
-    );
-  }
-}
-
 class _PickerSheet extends StatelessWidget {
   const _PickerSheet({required this.title, required this.children});
   final String title;
@@ -475,8 +442,7 @@ class _PickerSheet extends StatelessWidget {
   }
 }
 
-/// Country list with search. The city under each name is where prayer times
-/// start; it can be changed under Location.
+/// Country list with search. A new country is followed by the choice of city.
 class _CountrySheet extends StatefulWidget {
   const _CountrySheet({required this.settings});
   final AppSettings settings;
@@ -527,11 +493,13 @@ class _CountrySheetState extends State<_CountrySheet> {
                   _Option(
                     leading: CountryFlag(c.flagAsset),
                     title: c.name,
-                    subtitle: c.capital,
                     selected: widget.settings.countryCode == c.code,
                     onTap: () {
-                      widget.settings.setCountry(c);
-                      Navigator.pop(context);
+                      final navigator = Navigator.of(context);
+                      final isNew = widget.settings.countryCode != c.code;
+                      if (isNew) widget.settings.setCountry(c);
+                      navigator.pop();
+                      if (isNew) showLocationSheet(navigator.context);
                     },
                   ),
               ],
