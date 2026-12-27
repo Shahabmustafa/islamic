@@ -37,6 +37,8 @@ void main() {
       expect(String.fromCharCodes(ogg.take(4)), 'OggS');
       // The buttons that silence an alert are watched for 7.5 seconds.
       expect(oggSeconds(ogg), inInclusiveRange(1, 7), reason: v.file);
+      // The progress line in the picker runs for this long.
+      expect(oggSeconds(ogg), closeTo(v.seconds, 0.05), reason: v.file);
       final caf = File('ios/Runner/${v.file}.caf').readAsBytesSync();
       expect(String.fromCharCodes(caf.take(4)), 'caff');
       expect(project, contains('/* ${v.file}.caf in Resources */,'));
@@ -101,9 +103,11 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Listen').at(1));
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    await tester.tap(find.byTooltip('Listen').first);
     await tester.pump();
-    expect(calls, ['play allahu_akbar_atlas']);
+    expect(calls, ['play allahu_akbar_aaqib']);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(s.takbirVoice, TakbirVoice.morocco);
     expect(find.byTooltip('Stop'), findsOneWidget);
 
@@ -149,7 +153,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Allahu Akbar voice'), on ? findsOneWidget : findsNothing);
+      expect(
+        find.text('Allahu Akbar voice'),
+        on ? findsOneWidget : findsNothing,
+      );
     }
   });
 }

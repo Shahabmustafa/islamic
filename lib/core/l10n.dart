@@ -508,7 +508,10 @@ const _ur = <String, String>{
   // prayer alert check
   'Allahu Akbar voice': 'اللہ اکبر کی آواز',
   'Allahu Akbar voices': 'اللہ اکبر کی آوازیں',
-  'Tap a voice to hear it and use it for prayer alerts.': 'آواز پر ٹیپ کریں، سنیں اور نماز کی اطلاع کے لیے چن لیں۔',
+  'Tap the play button to listen. Tap a voice to use it for prayer alerts.': 'سننے کے لیے پلے کا بٹن دبائیں۔ نماز کی اطلاع کے لیے چننا ہو تو آواز پر ٹیپ کریں۔',
+  'Recorded up close': 'قریب سے ریکارڈ کی گئی',
+  'Recorded at mosques': 'مساجد سے ریکارڈ کی گئی',
+  'Aaqib Azeez': 'عاقب عزیز',
   'The voice could not be played. Please try again.': 'آواز نہیں چل سکی۔ دوبارہ کوشش کریں۔',
   'Listen': 'سنیں',
   'Atlas Mountains, Morocco': 'کوہِ اطلس، مراکش',
