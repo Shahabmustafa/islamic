@@ -10,6 +10,7 @@ import '../../core/format.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/reciters.dart';
+import 'download_control.dart';
 import 'reader_screen.dart';
 import 'reciter_avatar.dart';
 
@@ -155,7 +156,7 @@ class NowPlayingScreen extends StatelessWidget {
             _AyahSeek(audio: audio),
             const SizedBox(height: Gap.sm),
             Text(
-              '${ay == null ? 0 : ay + 1} / $total',
+              '${audio.completed ? total : (ay ?? -1) + 1} / $total',
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.center,
               style: text.bodySmall,
@@ -211,7 +212,9 @@ class NowPlayingScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: Gap.lg),
+            const SizedBox(height: Gap.xl),
+            DownloadControl(surah: s, reciter: r),
+            const SizedBox(height: Gap.sm),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: Gap.sm,

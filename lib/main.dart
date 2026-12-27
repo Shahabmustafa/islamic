@@ -8,6 +8,7 @@ import 'core/audio_controller.dart';
 import 'core/l10n.dart';
 import 'core/notification_service.dart';
 import 'core/quran_repo.dart';
+import 'core/recitation_downloads.dart';
 import 'core/settings.dart';
 import 'core/widget_service.dart';
 import 'core/location_service.dart';
@@ -73,7 +74,10 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _settings),
-        ChangeNotifierProvider(create: (_) => QuranAudio()),
+        ChangeNotifierProvider(create: (_) => RecitationDownloads()),
+        ChangeNotifierProvider(
+          create: (c) => QuranAudio(c.read<RecitationDownloads>()),
+        ),
         Provider.value(value: repo),
       ],
       child: Consumer<AppSettings>(

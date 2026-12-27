@@ -253,7 +253,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               (
                 'Recitation',
-                'Streams from everyayah.com, so an internet connection is needed to listen.',
+                'Streams from everyayah.com. Downloaded surahs play without internet.',
               ),
               (
                 'Prayer & Qibla',
@@ -274,6 +274,16 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            Text('Reciter photos', style: text.bodyLarge),
+            Text('From Wikimedia Commons, cropped.', style: text.bodyMedium),
+            for (final r in reciters)
+              if (r.photoCredit case final credit?)
+                Text(
+                  '${r.name}: $credit',
+                  textDirection: TextDirection.ltr,
+                  style: text.bodySmall,
+                ),
+            const SizedBox(height: Gap.md),
             Text('Noor · Islamic Companion', style: text.bodySmall),
           ],
         ),
