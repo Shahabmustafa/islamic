@@ -10,6 +10,7 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/magnetic_north.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
@@ -52,6 +53,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final qibla = Qibla(Coordinates(s.location.lat, s.location.lon)).direction;
+    final correction = _hasCompass
+        ? compassCorrection(s.location.lat, s.location.lon)
+        : 0.0;
     final km =
         Geolocator.distanceBetween(
           s.location.lat,
@@ -72,7 +76,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Gap.page),
           child: _hasCompass
-              ? _liveCompass(qibla, km)
+              ? _liveCompass(qibla, km, correction)
               : _staticCompass(
                   qibla,
                   km,
@@ -83,53 +87,55 @@ class _QiblaScreenState extends State<QiblaScreen> {
     );
   }
 
-  Widget _liveCompass(double qibla, double km) => StreamBuilder<CompassEvent>(
-    stream: FlutterCompass.events,
-    builder: (context, snap) {
-      final heading = snap.data?.heading;
-      if (heading == null) {
-        final failed =
-            snap.hasError ||
-            snap.connectionState == ConnectionState.active ||
-            _timedOut;
-        if (failed) {
-          return _staticCompass(
-            qibla,
-            km,
-            'Compass sensor not available on this device.',
+  Widget _liveCompass(double qibla, double km, double correction) =>
+      StreamBuilder<CompassEvent>(
+        stream: FlutterCompass.events,
+        builder: (context, snap) {
+          final sensor = snap.data?.heading;
+          if (sensor == null) {
+            final failed =
+                snap.hasError ||
+                snap.connectionState == ConnectionState.active ||
+                _timedOut;
+            if (failed) {
+              return _staticCompass(
+                qibla,
+                km,
+                'Compass sensor not available on this device.',
+              );
+            }
+            return _QiblaBody(
+              dial: const _Dial(center: CircularProgressIndicator()),
+              qibla: qibla,
+              km: km,
+              note: const _CompassNote(),
+            );
+          }
+          final heading = sensor + correction;
+          final diff = ((qibla - heading + 540) % 360) - 180; // -180..180
+          final aligned = diff.abs() < 3;
+          if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
+          _wasAligned = aligned;
+          return _QiblaBody(
+            dial: _Dial(
+              heading: heading,
+              qibla: qibla,
+              sweep: diff,
+              aligned: aligned,
+              showPointer: true,
+              center: aligned
+                  ? const _AlignedLabel()
+                  : _AngleLabel(
+                      degrees: diff.abs().round(),
+                      caption: diff > 0 ? 'Turn right' : 'Turn left',
+                    ),
+            ),
+            qibla: qibla,
+            km: km,
+            note: _CompassNote(lowAccuracy: (snap.data?.accuracy ?? 0) >= 45),
           );
-        }
-        return _QiblaBody(
-          dial: const _Dial(center: CircularProgressIndicator()),
-          qibla: qibla,
-          km: km,
-          note: const _CompassNote(),
-        );
-      }
-      final diff = ((qibla - heading + 540) % 360) - 180; // -180..180
-      final aligned = diff.abs() < 3;
-      if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
-      _wasAligned = aligned;
-      return _QiblaBody(
-        dial: _Dial(
-          heading: heading,
-          qibla: qibla,
-          sweep: diff,
-          aligned: aligned,
-          showPointer: true,
-          center: aligned
-              ? const _AlignedLabel()
-              : _AngleLabel(
-                  degrees: diff.abs().round(),
-                  caption: diff > 0 ? 'Turn right' : 'Turn left',
-                ),
-        ),
-        qibla: qibla,
-        km: km,
-        note: _CompassNote(lowAccuracy: (snap.data?.accuracy ?? 0) >= 45),
+        },
       );
-    },
-  );
 
   /// North stays at the top; the arc shows the bearing clockwise from it.
   Widget _staticCompass(double qibla, double km, String message) => _QiblaBody(
