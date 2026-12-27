@@ -34,9 +34,10 @@ In Google Cloud, Google Auth Platform, for the final app id:
    reversed client id as a URL scheme in `ios/Runner/Info.plist`
    (`CFBundleURLTypes`).
 
-The app ids are still `com.example.testing_project` (Android) and
-`com.example.testingProject` (iOS). Choose the final ids first: the OAuth
-clients are tied to them.
+The app id is `com.noorvia.app`: the Android package name and the iOS bundle id.
+Before making the clients, check that `android/app/build.gradle.kts` and the
+Xcode project already have it. A client for the old `com.example` id does not
+work with the renamed app.
 
 ## 3. Apple (before the iPhone release)
 
