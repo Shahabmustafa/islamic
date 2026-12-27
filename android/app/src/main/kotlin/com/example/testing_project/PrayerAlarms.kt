@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
@@ -39,6 +40,7 @@ object PrayerAlarms {
     private const val CHANNEL = "prayer_times_takbir"
     private const val QUIET_CHANNEL = "prayer_times_quiet"
     private const val NOTIFICATION_ID = 100
+    private const val TAG = "PrayerAlarms"
 
     /** More than one, so that a single alarm the phone drops does not end the chain. */
     private const val QUEUED = 10
@@ -122,7 +124,10 @@ object PrayerAlarms {
      */
     fun claim(context: Context, at: Long): Boolean {
         val now = System.currentTimeMillis()
-        if (saved(context).any { it.at > at && it.at <= now }) return false
+        if (saved(context).any { it.at > at && it.at <= now }) {
+            Log.i(TAG, "Alert not shown: a later prayer has begun")
+            return false
+        }
         val p = prefs(context)
         if (p.getLong("lastShown", 0) == at) return false
         p.edit().putLong("lastShown", at).commit()
@@ -144,7 +149,10 @@ object PrayerAlarms {
 
     private fun post(context: Context, alert: PrayerAlert, quiet: Boolean) {
         val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return
+        if (!manager.areNotificationsEnabled()) {
+            Log.w(TAG, "Alert not shown: notifications are blocked")
+            return
+        }
         createChannels(context)
         val b = NotificationCompat.Builder(context, if (quiet) QUIET_CHANNEL else CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_noor)

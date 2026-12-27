@@ -113,8 +113,17 @@ class PrayerAlarms {
   }
 
   /// Replaces every saved alert. An empty list turns them off.
-  static Future<void> save(List<PrayerAlert> alerts) =>
-      _channel.invokeMethod('save', encode(alerts));
+  ///
+  /// Android can start the app without its screen, for example when Bluetooth
+  /// looks for media players after a reboot. The channel does not exist then,
+  /// and nothing is lost: the phone keeps the alerts it has.
+  static Future<void> save(List<PrayerAlert> alerts) async {
+    try {
+      await _channel.invokeMethod<void>('save', encode(alerts));
+    } on MissingPluginException {
+      debugPrint('No screen: the saved prayer alerts stay as they are.');
+    }
+  }
 
   static Future<AlertStatus> status() async => AlertStatus.fromMap(
     await _channel.invokeMethod<Map<Object?, Object?>>('status') ?? const {},

@@ -82,6 +82,14 @@ void main() {
     });
   });
 
+  testWidgets('saving without the app screen does not stop the sync', (
+    tester,
+  ) async {
+    // No handler here, as when Bluetooth starts the app in the background. An
+    // error would leave the Quran and Islamic day alerts cancelled.
+    await PrayerAlarms.save(const []);
+  });
+
   test('status reads what Android reports', () {
     final s = AlertStatus.fromMap(const {
       'notifications': true,

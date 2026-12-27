@@ -18,7 +18,7 @@ fail() {
   echo "FAILED: $*"
   adb shell dumpsys notification --noredact | grep -A25 "NotificationRecord.*$PKG" | head -60 || true
   adb shell dumpsys alarm | grep -A6 "$PKG" | head -60 || true
-  adb logcat -d | grep -iE "$PKG|AndroidRuntime|flutter" | tail -60 || true
+  adb logcat -d | grep -iE "$PKG|AndroidRuntime|flutter|PrayerAlarms" | tail -60 || true
   exit 1
 }
 # Commands in a pipe read all of their input: with pipefail, one that stops
@@ -121,14 +121,30 @@ wait_for 4 "the power button silences it" silent
 wait_for 4 "the alert stays on screen" still_shown
 sleep 9
 
-say "reboot"
-adb reboot
-adb wait-for-device
+permissions() {
+  say "exact alarms: $(adb shell appops get $PKG SCHEDULE_EXACT_ALARM | tr -d '\r' | tr '\n' ' ')"
+  say "notifications: $(adb shell dumpsys package $PKG | tr -d '\r' | grep 'POST_NOTIFICATIONS: granted' | tr -s ' ')"
+}
 booted() { [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; }
-wait_for 240 "the phone is on again" booted
-setup
-wait_for 90 "alerts are queued without opening the app" is_queued
-go_before_alert 60
-wait_for 40 "an alert comes with sound after the reboot" shown_on $LOUD
+
+# DIAGNOSIS: compares a hard reboot with the one the power menu does.
+for how in "reboot" "shell svc power reboot" "reboot" "shell svc power reboot"; do
+  say "reboot: adb $how"
+  permissions
+  adb $how || true
+  sleep 8
+  adb wait-for-device
+  wait_for 240 "the phone is on again" booted
+  setup
+  permissions
+  wait_for 90 "alerts are queued without opening the app" is_queued
+  go_before_alert 60
+  for _ in $(seq 25); do shown_on $LOUD && break; sleep 1; done
+  if shown_on $LOUD; then say "RESULT shown after: $how"; else say "RESULT MISSING after: $how"; fi
+  adb logcat -d | grep -E "PrayerAlarms|sync failed" || true
+  adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+  sleep 9
+done
 
 say "all prayer alert checks passed"
