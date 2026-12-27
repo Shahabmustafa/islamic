@@ -58,6 +58,10 @@ List<EventAlert> eventAlertsFor(AppSettings s, tz.TZDateTime now) {
   return out;
 }
 
+/// The logo Android shows in the status bar and on notifications: white on
+/// transparent, in `res/drawable`. Android paints a full-colour icon as a block.
+const notificationIcon = 'ic_stat_noor';
+
 /// Schedules prayer-time, Islamic-day and Quran-reading reminders with the OS alarm
 /// scheduler, so they fire even when the app is in the background or killed
 /// (and, on Android, after a reboot).
@@ -140,7 +144,7 @@ class NotificationService {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(notificationIcon),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
