@@ -183,6 +183,9 @@ class AppSettings extends ChangeNotifier {
     prayed = (_p.getStringList('prayed') ?? []).toSet();
     lastSurah = _p.getInt('lastSurah');
     lastAyah = _p.getInt('lastAyah');
+    mushafPage = _p.getInt('mushafPage');
+    extraTranslations = (_p.getStringList('extraTranslations') ?? []).toList();
+    tafseerKey = _p.getString('tafseer');
     prayerAlerts = _p.getBool('prayerAlerts') ?? false;
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
@@ -228,6 +231,9 @@ class AppSettings extends ChangeNotifier {
   late AppLocation location;
   int? lastSurah;
   int? lastAyah;
+  int? mushafPage;
+  late List<String> extraTranslations; // QuranEnc.com edition keys
+  String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
@@ -272,6 +278,14 @@ class AppSettings extends ChangeNotifier {
   void setTranslationView(bool v) => _save(() {
     translationView = v;
     _p.setBool('translationView', v);
+  });
+  void toggleTranslation(String key) => _save(() {
+    if (!extraTranslations.remove(key)) extraTranslations.add(key);
+    _p.setStringList('extraTranslations', extraTranslations);
+  });
+  void setTafseer(String key) => _save(() {
+    tafseerKey = key;
+    _p.setString('tafseer', key);
   });
   void setMethod(CalculationMethod m) => _save(() {
     method = m;
@@ -363,7 +377,14 @@ class AppSettings extends ChangeNotifier {
     _p.setString('method', c.method.name);
     hanafi = c.hanafi;
     _p.setBool('hanafi', c.hanafi);
-    setLocation(AppLocation(name: c.label, lat: c.lat, lon: c.lon, utcOffsetHours: c.utcOffsetHours));
+    setLocation(
+      AppLocation(
+        name: c.label,
+        lat: c.lat,
+        lon: c.lon,
+        utcOffsetHours: c.utcOffsetHours,
+      ),
+    );
   }
 
   void completeOnboarding() => _save(() {
@@ -409,6 +430,12 @@ class AppSettings extends ChangeNotifier {
     _p.setInt('lastSurah', surah);
     _p.setInt('lastAyah', ayah);
     // No notify: called while scrolling; home refreshes when it is rebuilt.
+  }
+
+  void setMushafPage(int page) {
+    mushafPage = page;
+    _p.setInt('mushafPage', page);
+    // No notify, like setLastRead: an open page must not be rebuilt by it.
   }
 
   bool isBookmarked(int surah, int ayah) => bookmarks.contains('$surah:$ayah');

@@ -12,6 +12,7 @@ import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
 import '../../data/reciters.dart';
 import '../prayer/location_sheet.dart';
+import '../quran/editions_screen.dart';
 import '../quran/now_playing_screen.dart';
 import 'notification_toggle.dart';
 
@@ -87,6 +88,14 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: 'Sahih International',
                   value: s.showEnglish,
                   onChanged: s.setShowEnglish,
+                ),
+                AppRow(
+                  icon: AppIcons.autoStories,
+                  title: 'More translations and tafseer',
+                  subtitle: 'Pashto, Persian and others',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const EditionsScreen()),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -250,6 +259,14 @@ class SettingsScreen extends StatelessWidget {
               (
                 'Quran text',
                 'Uthmani script and translations from the Tanzil project via alquran.cloud.',
+              ),
+              (
+                'Mushaf pages',
+                'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).',
+              ),
+              (
+                'More translations and tafseer',
+                'QuranEnc.com. The version is shown with each text.',
               ),
               (
                 'Recitation',

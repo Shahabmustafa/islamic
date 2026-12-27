@@ -63,7 +63,7 @@ void main() {
   group('Reciters', () {
     test('url format matches everyayah', () {
       expect(reciters.first.ayahUrl(2, 255), 'https://everyayah.com/data/Alafasy_128kbps/002255.mp3');
-      expect(reciters.length, 10);
+      expect(reciters.length, 18);
     });
   });
 

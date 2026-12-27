@@ -154,6 +154,21 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(\d+) masajid within (\d+) km$'), (m) => '${m[2]} کلومیٹر کے اندر ${m[1]} مساجد'),
   (RegExp(r'^No masjid found within (\d+) km$'), (m) => '${m[1]} کلومیٹر کے اندر کوئی مسجد نہیں ملی'),
   (RegExp(r'^Show within (\d+) km$'), (m) => '${m[1]} کلومیٹر تک دکھائیں'),
+  (
+    RegExp(r'^Nothing found for "(.+)"$'),
+    (m) => '"${m[1]}" کے لیے کچھ نہیں ملا',
+  ),
+  (RegExp(r'^1 ayah$'), (m) => '1 آیت'),
+  (RegExp(r'^Page (\d+)$'), (m) => 'صفحہ ${m[1]}'),
+  (
+    RegExp(r'^Enter a page from 1 to (\d+)$'),
+    (m) => '1 سے ${m[1]} تک صفحہ لکھیں',
+  ),
+  (
+    RegExp(r'^(\w+): needs internet to load$'),
+    (m) => '${tr(m[1]!)}: لوڈ کرنے کے لیے انٹرنیٹ چاہیے',
+  ),
+  (RegExp(r'^(\w+): loading$'), (m) => '${tr(m[1]!)}: لوڈ ہو رہا ہے'),
   (RegExp(r'^No surah found for "(.+)"$'), (m) => '"${m[1]}" کے لیے کوئی سورۃ نہیں ملی'),
   (RegExp(r'^(\d+) ayahs, (.+)$'), (m) => '${m[1]} آیات'),
   (RegExp(r'^(.+)\. (Meccan|Medinan), (\d+) ayahs$'), (m) => '${m[2] == 'Meccan' ? 'مکی' : 'مدنی'}، ${m[3]} آیات'),
@@ -252,6 +267,57 @@ const _ur = <String, String>{
   'Could not get your location. Please pick a city instead.': 'آپ کا مقام حاصل نہیں ہو سکا۔ براہ کرم شہر منتخب کریں۔',
   'Could not load the recitation. Please check your internet connection.': 'تلاوت لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کریں۔',
   'Reciter photos': 'قراء کی تصاویر', 'From Wikimedia Commons, cropped.': 'وکی میڈیا کامنز سے، تراشی ہوئی۔',
+  // mushaf, search, tafseer and more translations
+  'Mushaf': 'مصحف',
+  'Mushaf page': 'مصحف کا صفحہ',
+  'Go to page': 'صفحے پر جائیں',
+  'Open': 'کھولیں',
+  'The mushaf could not be opened': 'مصحف نہیں کھل سکا',
+  'You can still read every surah from the Quran tab.':
+      'آپ قرآن ٹیب سے ہر سورۃ پڑھ سکتے ہیں۔',
+  'Search a surah or any words': 'سورۃ یا کوئی بھی الفاظ تلاش کریں',
+  'Searching': 'تلاش جاری ہے',
+  'Search is not working': 'تلاش کام نہیں کر رہی',
+  'Close the app, open it again and try once more.':
+      'ایپ بند کر کے دوبارہ کھولیں اور پھر آزمائیں۔',
+  'Try fewer words, or a number such as 36 or 2:255.':
+      'کم الفاظ لکھیں، یا نمبر جیسے 36 یا 2:255۔',
+  'Tafseer': 'تفسیر',
+  'Loading tafseer': 'تفسیر لوڈ ہو رہی ہے',
+  'Loading': 'لوڈ ہو رہا ہے',
+  'This tafseer has no note on this ayah.':
+      'اس تفسیر میں اس آیت پر کوئی حاشیہ نہیں۔',
+  'Could not load the tafseer': 'تفسیر لوڈ نہیں ہو سکی',
+  'It needs internet the first time. After that it stays on your phone.':
+      'پہلی بار انٹرنیٹ درکار ہے۔ اس کے بعد یہ آپ کے فون میں رہتی ہے۔',
+  'Source': 'ماخذ',
+  'version': 'ورژن',
+  'Pashto': 'پشتو',
+  'Urdu': 'اردو',
+  'English': 'انگریزی',
+  'Persian': 'فارسی',
+  'Abu Zakaria Abdussalam': 'ابو زکریا عبدالسلام',
+  'Rowwad Translation Center': 'رواد ترجمہ سینٹر',
+  'Muhammad Junagarhi': 'محمد جوناگڑھی', 'Hilali and Khan': 'ہلالی اور خان',
+  'Notes in the Muhammad Junagarhi edition': 'محمد جوناگڑھی ایڈیشن کے حواشی',
+  'Al-Mukhtasar, Tafsir Center for Quranic Studies':
+      'المختصر، مرکز تفسیر للدراسات القرآنیہ',
+  'Translations': 'ترجمے',
+  'Translations and tafseer': 'ترجمے اور تفسیر',
+  'More translations and tafseer': 'مزید ترجمے اور تفسیر',
+  'Pashto, Persian and others': 'پشتو، فارسی اور دیگر',
+  'Tap an ayah while reading and choose Tafseer.':
+      'پڑھتے ہوئے کسی آیت پر ٹیپ کریں اور تفسیر چنیں۔',
+  'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.':
+      'QuranEnc.com سے، بغیر کسی تبدیلی کے۔ ہر سورۃ کے لیے پہلی بار انٹرنیٹ چاہیے، پھر وہ آپ کے فون میں رہتی ہے۔',
+  'Read without internet': 'انٹرنیٹ کے بغیر پڑھیں', 'Download': 'ڈاؤن لوڈ کریں',
+  'Downloaded, works without internet':
+      'ڈاؤن لوڈ ہو گئی، انٹرنیٹ کے بغیر چلے گی',
+  'Mushaf pages': 'مصحف کے صفحات',
+  'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).':
+      'کنگ فہد کمپلیکس کے مصحف کی سطریں، quran.ws کے quran-text سے (CC BY 4.0)۔',
+  'QuranEnc.com. The version is shown with each text.':
+      'QuranEnc.com۔ ہر متن کے ساتھ ورژن لکھا ہے۔',
   // downloads
   'Download surah': 'سورۃ ڈاؤن لوڈ کریں', 'Downloading': 'ڈاؤن لوڈ ہو رہی ہے', 'Cancel': 'منسوخ کریں', 'Remove': 'ہٹائیں', 'Keep': 'رہنے دیں',
   'Downloaded, plays without internet': 'ڈاؤن لوڈ ہو گئی، انٹرنیٹ کے بغیر چلے گی',

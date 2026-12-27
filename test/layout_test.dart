@@ -13,9 +13,12 @@ import 'package:testing_project/features/prayer/location_sheet.dart';
 import 'package:testing_project/features/prayer/prayer_screen.dart';
 import 'package:testing_project/features/qibla/qibla_screen.dart';
 import 'package:testing_project/features/quran/audio_bar.dart';
+import 'package:testing_project/features/quran/editions_screen.dart';
+import 'package:testing_project/features/quran/mushaf_screen.dart';
 import 'package:testing_project/features/quran/now_playing_screen.dart';
 import 'package:testing_project/features/quran/quran_screen.dart';
 import 'package:testing_project/features/quran/reader_screen.dart';
+import 'package:testing_project/features/quran/tafseer_screen.dart';
 import 'package:testing_project/features/shell.dart';
 import 'package:testing_project/features/tools/hijri_screen.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
@@ -59,6 +62,13 @@ void main() {
         tab(MasjidScreen(service: MasjidService(client: overpass.client))),
     'quran': () => tab(const QuranScreen()),
     'reader': () => ReaderScreen(surah: repo.surah(2)),
+    'mushaf': () => const MushafScreen(at: (2, 255)),
+    'mushaf opening page': () => const MushafScreen(at: (1, 1)),
+    'mushaf last page': () => const MushafScreen(at: (112, 1)),
+    'tafseer': () => TafseerScreen(surah: repo.surah(2), ayah: 255),
+    'tafseer offline': () => TafseerScreen(surah: repo.surah(2), ayah: 255),
+    'editions': () => const EditionsScreen(),
+    'quran search': () => tab(const QuranScreen()),
     'now playing': () => const NowPlayingScreen(),
     'names': () => const NamesScreen(),
     'hijri': () => const HijriScreen(),
@@ -71,6 +81,15 @@ void main() {
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
+  };
+
+  // Longer than any note on the site, with the notes as the site writes them.
+  final note = List.filled(60, 'یہ آزمائشی متن ہے جو صرف لمبائی دیکھتا ہے۔');
+  final typed = {'quran search': 'patience'};
+  final loadsAssets = {
+    ...typed.keys,
+    for (final n in screens.keys)
+      if (n.startsWith('mushaf')) n,
   };
 
   const variants = <(Size, double)>[
@@ -99,6 +118,7 @@ void main() {
               'lastSurah': 3,
               'lastAyah': 1,
               'translationView': translation,
+              'extraTranslations': ['pashto_zakaria', 'english_rwwad'],
               'locName': 'Dera Ismail Khan, Pakistan',
               'locLat': 31.83,
               'locLon': 70.9,
@@ -109,6 +129,11 @@ void main() {
                 settings: settings,
                 repo: repo,
                 audio: FakeAudio(repo.surah(3)),
+                texts: FakeTexts(
+                  repo,
+                  body: name.endsWith('offline') ? null : note.join(' '),
+                  notes: '[1] ${note.join(' ')}\n[2] ${note.first}',
+                ),
                 textScale: scale,
               ),
             );
@@ -118,8 +143,26 @@ void main() {
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 500));
             }
+            if (typed[name] case final text?) {
+              await tester.enterText(find.byType(TextField), text);
+            }
+            if (loadsAssets.contains(name)) {
+              for (var i = 0; i < 4; i++) {
+                await tester.runAsync(
+                  () => Future<void>.delayed(const Duration(milliseconds: 100)),
+                );
+                await tester.pump(const Duration(milliseconds: 300));
+              }
+            }
             final reason = '$name ${lang.code} $size x$scale';
             expect(tester.takeException(), isNull, reason: reason);
+            if (loadsAssets.contains(name)) {
+              expect(
+                find.byType(CircularProgressIndicator),
+                findsNothing,
+                reason: '$reason is still loading',
+              );
+            }
             final lists = find.byType(Scrollable).evaluate().where((e) {
               final w = e.widget as Scrollable;
               return w.axisDirection == AxisDirection.down;
