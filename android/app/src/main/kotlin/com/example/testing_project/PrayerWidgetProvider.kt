@@ -89,11 +89,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         val font = context.resources.configuration.fontScale
         val rowFit = (width - PADDING_X - ROW_GAPS) / ROW_WIDTH
         val headFit = (width - PADDING_X) / HEADLINE_WIDTH
-        val showRow = rowFit >= MIN_SCALE
+        val showRow = rowFit >= ROW_MIN_SCALE
         val widthFit = if (showRow) minOf(rowFit, headFit) else headFit
         val rowHeight = if (showRow) ROW_HEIGHT else 0f
         val fullFit = (height - PADDING_Y) / (HEADLINE_HEIGHT + DETAIL_HEIGHT + rowHeight)
-        val showDetail = fullFit >= 1f
+        val showDetail = fullFit >= ROW_MIN_SCALE
         val heightFit = if (showDetail) fullFit else (height - PADDING_Y) / (HEADLINE_HEIGHT + rowHeight)
         return Fit(minOf(font, widthFit, heightFit).coerceAtLeast(MIN_SCALE), showDetail, showRow)
     }
@@ -170,13 +170,14 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
         // Space the content of prayer_widget.xml needs at normal font size, in dp.
         private const val PADDING_X = 32f
-        private const val PADDING_Y = 28f
-        private const val HEADLINE_WIDTH = 215f
+        private const val PADDING_Y = 24f
+        private const val HEADLINE_WIDTH = 190f
         private const val HEADLINE_HEIGHT = 50f
-        private const val DETAIL_HEIGHT = 17f
+        private const val DETAIL_HEIGHT = 25f
         private const val ROW_WIDTH = 190f
         private const val ROW_GAPS = 24f
         private const val ROW_HEIGHT = 36f
-        private const val MIN_SCALE = 0.85f
+        private const val ROW_MIN_SCALE = 0.85f
+        private const val MIN_SCALE = 0.75f
     }
 }
