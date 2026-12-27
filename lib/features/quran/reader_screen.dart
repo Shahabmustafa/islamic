@@ -168,7 +168,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                   icon: const AppIcon(AppIcons.playArrowRounded, size: 22),
                   label: Text(
-                    'Listen, ${reciterById(settings.reciterId).name}',
+                    'Listen, ${reciterById(settings.reciterId).label(urdu: L10n.isUr)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -248,11 +248,15 @@ class _SurahHeader extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (surah.hasBismillah)
-            ArabicText(
-              bismillah,
-              size: size,
-              isQuran: true,
-              textAlign: TextAlign.center,
+            // Stays on one line, however large the text is.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ArabicText(
+                bismillah,
+                size: size,
+                isQuran: true,
+                textAlign: TextAlign.center,
+              ),
             ),
           for (final e in editions)
             if (texts.text(e, surah.number) case final loaded?)
@@ -268,7 +272,8 @@ class _SurahHeader extends StatelessWidget {
   }
 }
 
-String _marker(int n) => ' \uFD3F${arabicDigits(n)}\uFD3E ';
+/// The no-break space keeps the number on the line of the last word.
+String _marker(int n) => '\u00A0\uFD3F${arabicDigits(n)}\uFD3E ';
 
 class _ArabicAyah extends StatelessWidget {
   const _ArabicAyah({
@@ -531,7 +536,7 @@ class _ReaderSettingsSheet extends StatelessWidget {
             AppRow(
               horizontalPadding: Gap.page,
               title: 'Reciter',
-              subtitle: reciter.name,
+              subtitle: reciter.label(urdu: L10n.isUr),
               onTap: () => showReciterPicker(context),
             ),
           ],

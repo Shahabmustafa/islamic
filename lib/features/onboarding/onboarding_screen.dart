@@ -98,7 +98,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   for (final l in AppLang.values)
                     _Choice(
                       title: l.native,
-                      subtitle: l.english,
+                      translateTitle: false,
+                      subtitle: l.subtitle,
                       selected: s.lang == l,
                       onTap: () => s.setLang(l),
                     ),
@@ -240,7 +241,9 @@ class _Choice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.leading,
+    this.translateTitle = true,
   });
+  final bool translateTitle;
   final String title;
   final String? subtitle;
   final bool selected;
@@ -252,6 +255,7 @@ class _Choice extends StatelessWidget {
     horizontalPadding: Gap.page,
     leading: leading,
     title: title,
+    translateTitle: translateTitle,
     subtitle: subtitle,
     selected: selected,
     trailing: PrayerCheck(value: selected),

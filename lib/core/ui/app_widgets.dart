@@ -163,7 +163,7 @@ class TabHeader extends StatelessWidget {
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.58,
+              maxWidth: MediaQuery.sizeOf(context).width * 0.5,
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -408,14 +408,48 @@ class ChoiceRow extends StatelessWidget {
   final Set<int> selected;
   final ValueChanged<int> onTap;
 
+  static const double _space = 6;
+  static const double _inset = Gap.xs;
+
+  /// One size for all labels: the largest one at which the longest still fits.
+  double _fontSize(BuildContext context, double cellWidth) {
+    const size = 14.0;
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: context.tr(label), style: _style(context, size)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    // One pixel less keeps rounding from cutting the longest label.
+    final room = cellWidth - 2 * _inset - 1;
+    return widest <= room || room <= 0 ? size : size * room / widest;
+  }
+
+  TextStyle _style(BuildContext context, double size) => DefaultTextStyle.of(
+    context,
+  ).style.copyWith(fontSize: size, fontWeight: FontWeight.w500);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final gaps = _space * (labels.length - 1);
+      final cell = (box.maxWidth - gaps) / labels.length;
+      return _row(context, _fontSize(context, cell));
+    },
+  );
+
+  Widget _row(BuildContext context, double fontSize) {
     final scheme = Theme.of(context).colorScheme;
     final border = AppColors.of(context).controlBorder;
     return Row(
       children: [
         for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
+          if (i > 0) const SizedBox(width: _space),
           Expanded(
             child: Semantics(
               button: true,
@@ -433,23 +467,19 @@ class ChoiceRow extends StatelessWidget {
                 ),
                 child: InkWell(
                   onTap: () => onTap(i),
-                  child: SizedBox(
-                    height: 48,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            labels[i],
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: selected.contains(i)
-                                  ? scheme.onPrimary
-                                  : scheme.onSurface,
-                            ),
-                          ),
+                  child: Container(
+                    height: kTouchTarget,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: _inset),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        labels[i],
+                        maxLines: 1,
+                        style: _style(context, fontSize).copyWith(
+                          color: selected.contains(i)
+                              ? scheme.onPrimary
+                              : scheme.onSurface,
                         ),
                       ),
                     ),
@@ -657,7 +687,7 @@ class ValueStepper extends StatelessWidget {
               child: Text(label, style: Theme.of(context).textTheme.titleSmall),
             ),
           ),
-          button('Increase', AppIcons.addCircleOutline, onPlus),
+          button('Increase', AppIcons.add, onPlus),
         ],
       ),
     );
@@ -935,7 +965,7 @@ class SurahRow extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w500,
@@ -946,7 +976,7 @@ class SurahRow extends StatelessWidget {
                     showMeaning
                         ? '$ayahCount ayahs, ${context.tr(meaning)}'
                         : '$ayahCount ayahs',
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -1071,9 +1101,19 @@ class MiniPlayer extends StatelessWidget {
   final String previousLabel;
   final String nextLabel;
 
+  /// Narrowest title, before the system font scale, that is still readable.
+  static const double _minTitle = 110;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    // On a small phone or with a large font "previous" gives its place to the
+    // title. The full player always has it.
+    final buttons = kTouchTarget * (onClose == null ? 3 : 4);
+    final titleRoom =
+        MediaQuery.sizeOf(context).width - Gap.page - Gap.xs - buttons;
+    final showPrevious =
+        titleRoom >= MediaQuery.textScalerOf(context).scale(_minTitle);
     return Material(
       color: colors.brandCard,
       child: InkWell(
@@ -1126,11 +1166,12 @@ class MiniPlayer extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _PlayerButton(
-                      icon: AppIcons.skipPreviousRounded,
-                      label: previousLabel,
-                      onPressed: onPrevious,
-                    ),
+                    if (showPrevious)
+                      _PlayerButton(
+                        icon: AppIcons.skipPreviousRounded,
+                        label: previousLabel,
+                        onPressed: onPrevious,
+                      ),
                     if (isLoading)
                       const SizedBox.square(
                         dimension: 48,
@@ -1262,7 +1303,7 @@ class StateMessage extends StatelessWidget {
               FilledButton(onPressed: onPrimary, child: Text(primaryLabel!)),
             ],
             if (secondaryLabel != null) ...[
-              const SizedBox(height: Gap.sm),
+              SizedBox(height: primaryLabel == null ? Gap.page : Gap.sm),
               OutlinedButton(
                 onPressed: onSecondary,
                 child: Text(secondaryLabel!),

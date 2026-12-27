@@ -12,6 +12,11 @@ enum AppLang {
   final String english;
 
   Locale get locale => Locale(code);
+
+  /// The name in the language of the app, under [native]. Null for the language
+  /// in use, where it would repeat the title. Never translate [native] itself:
+  /// it is how someone finds their own language.
+  String? get subtitle => this == L10n.lang ? null : tr(english);
   static AppLang fromCode(String? c) => AppLang.values.firstWhere((l) => l.code == c, orElse: () => AppLang.en);
 }
 
@@ -231,7 +236,7 @@ const _ur = <String, String>{
   // shared
   'Current location': 'موجودہ مقام', 'Clear search': 'تلاش صاف کریں', 'Next': 'اگلی', 'Now': 'ابھی', 'Open settings': 'سیٹنگز کھولیں',
   'Previous ayah': 'پچھلی آیت', 'Next ayah': 'اگلی آیت', 'Play': 'چلائیں', 'Pause': 'روکیں', 'Stop recitation': 'تلاوت بند کریں',
-  'Previous name': 'پچھلا نام', 'Next name': 'اگلا نام', 'Listen to all 99 names': 'تمام ۹۹ نام سنیں', 'Or tap a name to hear it': 'یا کسی نام کو چھو کر سنیں',
+  'Previous name': 'پچھلا نام', 'Next name': 'اگلا نام', 'Listen to all 99 names': 'تمام 99 نام سنیں', 'Or tap a name to hear it': 'یا کسی نام کو چھو کر سنیں',
   'Could not play the audio. Please try again.': 'آواز نہیں چل سکی۔ دوبارہ کوشش کریں۔',
   'Previous day': 'پچھلا دن', 'Next day': 'اگلا دن', 'Previous month': 'پچھلا مہینہ', 'Next month': 'اگلا مہینہ', 'Decrease': 'کم کریں', 'Increase': 'بڑھائیں',
   'Assalamu alaikum': 'السلام علیکم', 'Asr: Hanafi': 'عصر: حنفی',
@@ -256,7 +261,7 @@ const _ur = <String, String>{
   'Tahajjud time · Peace be with you': 'تہجد کا وقت · آپ پر سلامتی ہو',
   'Continue reading': 'پڑھنا جاری رکھیں', 'Verse of the day': 'آج کی آیت', 'Tools': 'سہولیات',
   'Masnoon duas': 'مسنون دعائیں', 'Daily supplications': 'روزمرہ کی دعائیں', 'Tasbih': 'تسبیح', 'Dhikr counter': 'ذکر کی گنتی',
-  '99 Names': '۹۹ نام', 'Asma ul-Husna': 'اسماء الحسنیٰ', 'Hijri calendar': 'ہجری کیلنڈر', 'Islamic events': 'اسلامی تقریبات',
+  '99 Names': '99 نام', 'Asma ul-Husna': 'اسماء الحسنیٰ', 'Hijri calendar': 'ہجری کیلنڈر', 'Islamic events': 'اسلامی تقریبات',
   'Zakat calculator': 'زکوٰۃ کیلکولیٹر', 'Nisab and amount due': 'نصاب اور واجب رقم',
   "Today's prayers": 'آج کی نمازیں', 'Tap a prayer when you have prayed it': 'نماز ادا کرنے کے بعد اس پر ٹیپ کریں',
   'All five prayers done. Alhamdulillah!': 'پانچوں نمازیں ادا ہو گئیں۔ الحمدللہ!',
@@ -313,7 +318,7 @@ const _ur = <String, String>{
   'You are facing the Qibla': 'آپ کا رخ قبلے کی طرف ہے', 'Compass sensor not available on this device.': 'اس ڈیوائس میں کمپاس سینسر موجود نہیں۔',
   'A live compass needs a phone with a magnetic sensor.': 'لائیو کمپاس کے لیے مقناطیسی سینسر والا فون درکار ہے۔',
   'Keep the phone flat and away from metal or magnets. If the direction drifts, move the phone in a figure-8 to calibrate the compass.':
-      'فون کو سیدھا رکھیں اور دھات یا مقناطیس سے دور رکھیں۔ سمت بدلنے لگے تو فون کو ۸ کی شکل میں گھمائیں۔',
+      'فون کو سیدھا رکھیں اور دھات یا مقناطیس سے دور رکھیں۔ سمت بدلنے لگے تو فون کو 8 کی شکل میں گھمائیں۔',
   // masjid
   'Near me': 'میرے قریب', 'Finding masajid…': 'مساجد تلاش ہو رہی ہیں…', 'SEARCHING': 'تلاش جاری ہے', 'Try again': 'دوبارہ کوشش کریں',
   'No masjid found here. Try a larger distance.': 'یہاں کوئی مسجد نہیں ملی۔ زیادہ فاصلہ آزمائیں۔', 'Directions': 'راستہ', 'Could not open maps': 'نقشہ نہیں کھل سکا',
@@ -354,6 +359,8 @@ const _ur = <String, String>{
   'Pashto': 'پشتو',
   'Urdu': 'اردو',
   'English': 'انگریزی',
+  'SubhanAllah': 'سبحان اللہ', 'Alhamdulillah': 'الحمد للہ', 'Allahu Akbar': 'اللہ اکبر', 'Astaghfirullah': 'استغفر اللہ',
+  'Durood': 'درود', 'La ilaha illallah': 'لا الٰہ الا اللہ',
   'Persian': 'فارسی',
   'Abu Zakaria Abdussalam': 'ابو زکریا عبدالسلام',
   'Rowwad Translation Center': 'رواد ترجمہ سینٹر',
@@ -383,11 +390,11 @@ const _ur = <String, String>{
   'Download stopped. Check your internet and free storage.': 'ڈاؤن لوڈ رک گئی۔ انٹرنیٹ اور خالی جگہ چیک کریں۔',
   'Remove download?': 'ڈاؤن لوڈ ہٹائیں؟', 'You will need internet to listen to it again.': 'دوبارہ سننے کے لیے انٹرنیٹ درکار ہوگا۔',
   // tools
-  '99 Names of Allah': 'اللہ کے ۹۹ نام', 'Masnoon Duas': 'مسنون دعائیں', 'Search duas': 'دعائیں تلاش کریں', 'All': 'سب', 'No dua found': 'کوئی دعا نہیں ملی',
+  '99 Names of Allah': 'اللہ کے 99 نام', 'Masnoon Duas': 'مسنون دعائیں', 'Search duas': 'دعائیں تلاش کریں', 'All': 'سب', 'No dua found': 'کوئی دعا نہیں ملی',
   'Hijri Calendar': 'ہجری کیلنڈر', 'Upcoming events': 'آنے والی تقریبات',
-  'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings → Hijri adjustment.':
+  'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings, Hijri adjustment.':
       'ہجری تاریخیں حساب سے نکالی جاتی ہیں اور مقامی رویتِ ہلال سے ایک دن مختلف ہو سکتی ہیں۔ ترتیبات ← ہجری تاریخ کی تبدیلی میں درست کریں۔',
-  'Islamic New Year': 'اسلامی نیا سال', 'Day of Ashura': 'یومِ عاشورہ', 'First of Ramadan': 'آغازِ رمضان', 'Laylat al-Qadr (27th night, traditionally)': 'شبِ قدر (۲۷ویں رات)',
+  'Islamic New Year': 'اسلامی نیا سال', 'Day of Ashura': 'یومِ عاشورہ', 'First of Ramadan': 'آغازِ رمضان', 'Laylat al-Qadr (27th night, traditionally)': 'شبِ قدر (27ویں رات)',
   'Eid ul-Fitr': 'عید الفطر', 'Day of Arafah': 'یومِ عرفہ', 'Eid ul-Adha': 'عید الاضحیٰ',
   // own events in the Hijri calendar
   'My events': 'میرے ایونٹس', 'Add event': 'ایونٹ شامل کریں', 'Edit event': 'ایونٹ میں تبدیلی', 'Event name': 'ایونٹ کا نام',
@@ -439,7 +446,7 @@ const _ur = <String, String>{
   'Gold you own': 'آپ کا سونا', 'Silver you own': 'آپ کی چاندی', 'Business stock (market value)': 'کاروباری مال (بازاری قیمت)',
   'Money others owe you (sure to be returned)': 'دوسروں کے ذمے آپ کی رقم (جس کی واپسی یقینی ہو)', 'Debts you owe (due now)': 'آپ کے ذمے قرض (جو ابھی واجب ہو)',
   'per g': 'فی گرام', 'grams': 'گرام', 'Total zakatable wealth': 'کل قابلِ زکوٰۃ مال', 'Less: debts': 'منہا: قرض', 'Net wealth': 'خالص مال', 'Nisab threshold': 'نصاب کی حد',
-  'Zakat due (2.5%)': 'واجب زکوٰۃ (2.5%)', 'Below nisab — zakat is not obligatory.': 'نصاب سے کم — زکوٰۃ فرض نہیں۔',
+  'Zakat due (2.5%)': 'واجب زکوٰۃ (2.5%)', 'Below nisab. Zakat is not obligatory.': 'نصاب سے کم — زکوٰۃ فرض نہیں۔',
   'Zakat is due on wealth held for a full lunar year. This is a guide only; please consult a trusted scholar for your situation.':
       'زکوٰۃ اس مال پر واجب ہے جس پر پورا قمری سال گزر جائے۔ یہ صرف رہنمائی ہے؛ اپنی صورتِ حال کے لیے کسی مستند عالم سے رجوع کریں۔',
   // settings

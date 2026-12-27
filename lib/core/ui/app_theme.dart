@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Spacing scale. Use these values only.
 abstract final class Gap {
@@ -150,6 +151,14 @@ abstract final class AppTheme {
     const Color(0xFF131714),
   );
 
+  /// Status and navigation bar icons that are readable on the page color.
+  /// The tab screens have no AppBar that would set them.
+  static SystemUiOverlayStyle systemBars(Brightness brightness) =>
+      (brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark)
+          .copyWith(statusBarColor: Colors.transparent);
+
   static ThemeData _build(ColorScheme scheme, AppColors c, Color page) {
     final ink = scheme.onSurface;
     TextStyle text(
@@ -175,6 +184,11 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(Corner.control),
     );
     final buttonText = text(15, 20, FontWeight.w600);
+    // Keeps a label of two lines away from the border.
+    const buttonPadding = EdgeInsets.symmetric(
+      horizontal: Gap.lg,
+      vertical: Gap.sm,
+    );
     OutlineInputBorder field(Color color, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(Corner.control),
       borderSide: BorderSide(color: color, width: width),
@@ -236,14 +250,16 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, kTouchTarget),
+          padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, kTouchTarget),
+          padding: buttonPadding,
           shape: buttonShape,
           side: BorderSide(color: c.controlBorder),
           textStyle: buttonText,
@@ -296,6 +312,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         hintStyle: text(16, 22, FontWeight.w400, color: c.muted),
+        labelStyle: text(16, 22, FontWeight.w400, color: c.muted),
         suffixStyle: text(14, 20, FontWeight.w400, color: c.muted),
         errorMaxLines: 2,
         contentPadding: const EdgeInsets.symmetric(

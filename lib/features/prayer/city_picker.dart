@@ -132,8 +132,10 @@ class _CityPickerState extends State<CityPicker> {
             ),
           ),
         ),
-        SliverList.builder(
+        SliverList.separated(
           itemCount: cities.length,
+          separatorBuilder: (_, _) =>
+              const Divider(indent: Gap.page, endIndent: Gap.page),
           itemBuilder: (_, i) {
             final c = cities[i];
             final on = selected?.name == c.name;

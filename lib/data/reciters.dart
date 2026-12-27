@@ -141,6 +141,17 @@ Reciter reciterById(String id) =>
     reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
 extension ReciterLook on Reciter {
+  /// The name for an English or an Urdu line. Two reciters have a second
+  /// recording, which the Arabic name alone would not tell apart.
+  String label({required bool urdu}) => !urdu
+      ? name
+      : switch (id) {
+          'basit' => '$arabic (مرتل)',
+          'basit_mujawwad' => '$arabic (مجود)',
+          'husary_muallim' => '$arabic (سیکھنے کے لیے)',
+          _ => arabic,
+        };
+
   /// Two Arabic initials (first and last word of the name), used as the avatar monogram.
   String get monogram {
     final w = arabic.split(' ').where((x) => x.isNotEmpty).toList();

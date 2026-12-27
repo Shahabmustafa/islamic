@@ -78,9 +78,9 @@ class SettingsScreen extends StatelessWidget {
             RowGroup(
               children: [
                 AppRow(
-                  icon: AppIcons.volunteerActivism,
+                  icon: AppIcons.mic,
                   title: 'Reciter',
-                  subtitle: reciterById(s.reciterId).name,
+                  subtitle: reciterById(s.reciterId).label(urdu: L10n.isUr),
                   onTap: () => showReciterPicker(context),
                 ),
                 _switchRow(
@@ -412,7 +412,8 @@ class SettingsScreen extends StatelessWidget {
           for (final l in AppLang.values)
             _Option(
               title: l.native,
-              subtitle: l.english,
+              translateTitle: false,
+              subtitle: l.subtitle,
               selected: s.lang == l,
               onTap: () {
                 s.setLang(l);
@@ -560,7 +561,9 @@ class _Option extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.leading,
+    this.translateTitle = true,
   });
+  final bool translateTitle;
   final String title;
   final String? subtitle;
   final Widget? leading;
@@ -572,6 +575,7 @@ class _Option extends StatelessWidget {
     horizontalPadding: Gap.page,
     leading: leading,
     title: title,
+    translateTitle: translateTitle,
     subtitle: subtitle,
     selected: selected,
     trailing: selected
