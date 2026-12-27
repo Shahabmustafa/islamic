@@ -13,6 +13,7 @@ import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../prayer/location_sheet.dart';
+import 'distance_selector.dart';
 import 'masjid_service.dart';
 
 class MasjidScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class MasjidScreen extends StatefulWidget {
 class _MasjidScreenState extends State<MasjidScreen> {
   late final MasjidService _service = widget.service ?? MasjidService();
   final _map = MapController();
-  final _radii = const [1000, 2000, 5000, 10000];
+  final _radii = const [1000, 2000, 5000, 10000, 20000, 30000];
   int _radius = 2000;
   List<Masjid> _items = const [];
   Masjid? _selected;
@@ -197,11 +198,11 @@ class _MasjidScreenState extends State<MasjidScreen> {
             onLocationTap: () => showLocationSheet(context),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.md),
-            child: ChoiceRow(
-              labels: [for (final r in _radii) '${r ~/ 1000} km'],
-              selected: {_radii.indexOf(_radius)},
-              onTap: (i) => _setRadius(_radii[i]),
+            padding: const EdgeInsets.only(bottom: Gap.md),
+            child: DistanceSelector(
+              kilometres: [for (final r in _radii) r ~/ 1000],
+              selected: _radius ~/ 1000,
+              onChanged: (km) => _setRadius(km * 1000),
             ),
           ),
           // ── Map

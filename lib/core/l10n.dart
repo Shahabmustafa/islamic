@@ -190,6 +190,7 @@ const _ur = <String, String>{
   'Assalamu alaikum': 'السلام علیکم', 'Asr: Hanafi': 'عصر: حنفی',
   'Check the spelling, or search by number, such as 36.': 'ہجے دیکھیں، یا نمبر سے تلاش کریں، جیسے 36۔',
   'Open Quran': 'قرآن کھولیں', 'Could not load masajid': 'مساجد لوڈ نہیں ہو سکیں', 'Masjid (name not known)': 'مسجد (نام معلوم نہیں)',
+  'Distance in km': 'فاصلہ (کلومیٹر)',
   'Some masajid are not on the map yet.': 'کچھ مساجد ابھی نقشے پر موجود نہیں۔', 'Add a missing masjid': 'مسجد شامل کریں',
   'Distance to Makkah': 'مکہ مکرمہ تک فاصلہ', 'Enter a number, for example 1500.50': 'ایک عدد لکھیں، مثلاً 1500.50',
   'Next prayer with live countdown': 'اگلی نماز اور لائیو کاؤنٹ ڈاؤن', 'Hijri adjustment': 'ہجری تاریخ کی تبدیلی',

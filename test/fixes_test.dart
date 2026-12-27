@@ -179,7 +179,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(server.requests.single, contains('around:2000'));
-      await tester.tap(find.text('5 km'));
+      await tester.tap(find.byKey(const ValueKey('distance-5')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(server.requests.last, contains('around:5000'));
@@ -202,7 +202,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.text('1 km'));
+      await tester.tap(find.byKey(const ValueKey('distance-1')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('No masjid found within 1 km'), findsOneWidget);
