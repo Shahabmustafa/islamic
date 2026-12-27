@@ -132,6 +132,12 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(.+)  •  Ayah (\d+)$'), (m) => '${m[1]}  •  آیت ${m[2]}'),
   (RegExp(r'^(.+) • Ayah (\d+)$'), (m) => '${m[1]} • آیت ${m[2]}'),
   (RegExp(r'^From (.+), ayah (\d+)$'), (m) => '${m[1]} سے، آیت ${m[2]}'),
+  (RegExp(r'^(.+) is today$'), (m) => 'آج ${tr(m[1]!)} ہے'),
+  (RegExp(r'^(.+) is tonight$'), (m) => 'آج رات ${tr(m[1]!)} ہے'),
+  (
+    RegExp(r'^(\d+) (.+) (\d+) AH\. Confirm with your local moon sighting\.$'),
+    (m) => '${m[1]} ${tr(m[2]!)} ${m[3]}ھ۔ مقامی رویتِ ہلال سے تصدیق کر لیں۔'
+  ),
   (RegExp(r"^It's time for (.+)$"), (m) => '${tr(m[1]!)} کا وقت ہو گیا'),
   (RegExp(r'^Continue from Surah (\d+), ayah (\d+)\.$'), (m) => 'سورۃ ${m[1]}، آیت ${m[2]} سے جاری رکھیں۔'),
   (RegExp(r'^Juz (\d+)$'), (m) => 'پارہ ${m[1]}'),
@@ -271,6 +277,7 @@ const _ur = <String, String>{
   'Given with their hadith or Quran references; please verify with a qualified scholar.': 'حدیث یا قرآن کے حوالوں کے ساتھ دی گئی ہیں؛ براہ کرم کسی مستند عالم سے تصدیق کریں۔',
   'In the name of Allah, the Entirely Merciful, the Especially Merciful.': 'شروع اللہ کے نام سے جو نہایت مہربان، بے حد رحم والا ہے۔',
   'Prayer time alerts': 'نماز کے اوقات کی اطلاع', 'Notify when each prayer begins, even if the app is closed': 'ہر نماز کا وقت شروع ہونے پر اطلاع، ایپ بند ہو تب بھی',
+  'Islamic day alerts': 'اسلامی دنوں کی اطلاع', 'Notify on the day itself, such as Eid or the first of Ramadan': 'عید یا یکم رمضان جیسے دن، اسی روز اطلاع',
   'Daily Quran reminder': 'روزانہ قرآن کی یاد دہانی', 'A notification at your chosen time every day': 'آپ کے مقرر کردہ وقت پر روزانہ اطلاع', 'Reminder time': 'یاد دہانی کا وقت',
   'Read a few ayahs of the Quran today.': 'آج قرآن کی چند آیات پڑھیں۔', 'Time for your Quran reading': 'قرآن پڑھنے کا وقت',
   'Noor · Islamic Companion': 'نور · اسلامی ساتھی', 'Language': 'زبان', 'Country': 'ملک', 'Language & region': 'زبان اور ملک', 'Not set': 'مقرر نہیں', 'Open the app to load prayer times': 'نماز کے اوقات لوڈ کرنے کے لیے ایپ کھولیں', 'Home screen widget': 'ہوم اسکرین ویجٹ',

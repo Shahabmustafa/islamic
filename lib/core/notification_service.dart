@@ -10,7 +10,55 @@ import 'l10n.dart';
 import 'prayer_service.dart';
 import 'settings.dart';
 
-/// Schedules prayer-time and Quran-reading reminders with the OS alarm
+/// A notification for one Islamic day, before it is handed to the OS.
+class EventAlert {
+  const EventAlert({required this.at, required this.title, required this.body});
+
+  /// Absolute moment at which it fires.
+  final tz.TZDateTime at;
+  final String title;
+  final String body;
+}
+
+/// Alerts for the Islamic days of the coming year, using the same dates as the
+/// Hijri calendar (including the user's Hijri adjustment).
+///
+/// A day is announced at 7 in the morning. A night, such as Laylat al-Qadr,
+/// is announced at the Maghrib it begins with, on the evening before its date.
+List<EventAlert> eventAlertsFor(AppSettings s, tz.TZDateTime now) {
+  final out = <EventAlert>[];
+  for (final u in upcomingEvents(
+    DateTime(now.year, now.month, now.day),
+    s.hijriOffset,
+    count: islamicEvents.length + 1,
+  )) {
+    final d = u.date;
+    final at = u.event.isNight
+        ? tz.TZDateTime.from(
+            computePrayerDay(
+              s,
+              DateTime(d.year, d.month, d.day - 1),
+            ).byKey('maghrib').instant,
+            now.location,
+          )
+        : tz.TZDateTime(now.location, d.year, d.month, d.day, 7);
+    if (!at.isAfter(now)) continue;
+    final h = hijriFor(d, s.hijriOffset);
+    out.add(
+      EventAlert(
+        at: at,
+        title: tr('${u.event.name} is ${u.event.isNight ? 'tonight' : 'today'}'),
+        body: tr(
+          '${h.hDay} ${hijriMonthsEn[h.hMonth - 1]} ${h.hYear} AH. '
+          'Confirm with your local moon sighting.',
+        ),
+      ),
+    );
+  }
+  return out;
+}
+
+/// Schedules prayer-time, Islamic-day and Quran-reading reminders with the OS alarm
 /// scheduler, so they fire even when the app is in the background or killed
 /// (and, on Android, after a reboot).
 class NotificationService {
@@ -33,6 +81,14 @@ class NotificationService {
     priority: Priority.high,
     category: AndroidNotificationCategory.reminder,
   );
+  static const _eventChannel = AndroidNotificationDetails(
+    'islamic_events',
+    'Islamic days',
+    channelDescription: 'Alerts on days such as Ramadan, Eid and Ashura',
+    importance: Importance.high,
+    priority: Priority.high,
+    category: AndroidNotificationCategory.reminder,
+  );
   static const _ios = DarwinNotificationDetails(
     presentAlert: true,
     presentBanner: true,
@@ -40,9 +96,11 @@ class NotificationService {
   );
 
   /// Prayer alerts are scheduled this many days ahead and refreshed whenever
-  /// the app opens. 7 days x 5 prayers = 35, under iOS's 64-pending limit.
+  /// the app opens. 7 days x 5 prayers = 35; with about 8 Islamic days and the
+  /// Quran reminder that stays under iOS's 64-pending limit.
   static const _daysAhead = 7;
   static const _quranId = 1;
+  static const _eventId = 200; // 200, 201, ...; prayers use 100 to 164
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -71,16 +129,17 @@ class NotificationService {
     _ready = true;
   }
 
-  /// Asks the user for notification (and exact-alarm) permission.
+  /// Asks the user for notification permission and, when [exact] times matter,
+  /// for exact alarms.
   /// Returns true when notifications are allowed.
-  Future<bool> requestPermission() async {
+  Future<bool> requestPermission({bool exact = true}) async {
     if (!_supported) return false;
     await init();
     if (Platform.isAndroid) {
       final a = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       final ok = await a?.requestNotificationsPermission() ?? false;
-      if (ok && !(await a?.canScheduleExactNotifications() ?? true)) {
+      if (ok && exact && !(await a?.canScheduleExactNotifications() ?? true)) {
         await a?.requestExactAlarmsPermission();
       }
       return ok;
@@ -117,7 +176,7 @@ class NotificationService {
     if (!_supported) return;
     await init();
     await _plugin.cancelAll();
-    if (!s.prayerAlerts && !s.quranReminder) return;
+    if (!s.prayerAlerts && !s.quranReminder && !s.eventAlerts) return;
     final mode = await _mode();
     final now = DateTime.now();
 
@@ -140,6 +199,23 @@ class NotificationService {
             androidScheduleMode: mode,
           );
         }
+      }
+    }
+
+    if (s.eventAlerts) {
+      final alerts = eventAlertsFor(s, tz.TZDateTime.now(tz.local));
+      for (var i = 0; i < alerts.length; i++) {
+        await _plugin.zonedSchedule(
+          id: _eventId + i,
+          title: alerts[i].title,
+          body: alerts[i].body,
+          scheduledDate: alerts[i].at,
+          notificationDetails: const NotificationDetails(
+            android: _eventChannel,
+            iOS: _ios,
+          ),
+          androidScheduleMode: mode,
+        );
       }
     }
 

@@ -187,6 +187,7 @@ class AppSettings extends ChangeNotifier {
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
+    eventAlerts = _p.getBool('eventAlerts') ?? false;
     quranReminder = _p.getBool('quranReminder') ?? false;
     quranHour = _p.getInt('quranHour') ?? 21;
     quranMinute = _p.getInt('quranMinute') ?? 0;
@@ -229,6 +230,7 @@ class AppSettings extends ChangeNotifier {
   int? lastAyah;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
+  late bool eventAlerts; // Islamic days such as Eid ul-Fitr
   late bool quranReminder;
   late int quranHour;
   late int quranMinute;
@@ -282,7 +284,7 @@ class AppSettings extends ChangeNotifier {
   void setHijriOffset(int v) => _save(() {
     hijriOffset = v.clamp(-2, 2);
     _p.setInt('hijriOffset', hijriOffset);
-  });
+  }, reschedule: true);
 
   void setLocation(AppLocation l) => _save(() {
     location = l;
@@ -326,6 +328,10 @@ class AppSettings extends ChangeNotifier {
   void toggleAlertPrayer(String key) => _save(() {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
+  }, reschedule: true);
+  void setEventAlerts(bool v) => _save(() {
+    eventAlerts = v;
+    _p.setBool('eventAlerts', v);
   }, reschedule: true);
   void setQuranReminder(bool v) => _save(() {
     quranReminder = v;
