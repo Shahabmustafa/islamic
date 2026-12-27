@@ -21,6 +21,8 @@ fail() {
   adb logcat -d | grep -iE "$PKG|AndroidRuntime|flutter" | tail -60 || true
   exit 1
 }
+# Commands in a pipe read all of their input: with pipefail, one that stops
+# early makes the whole pipe fail.
 # wait_for SECONDS DESCRIPTION COMMAND...
 wait_for() {
   local end=$((SECONDS + $1)) what=$2
@@ -37,7 +39,7 @@ channel() {
     grep "NotificationRecord.*$PKG" | grep -o 'channel=[a-z_]*' | cut -d= -f2
 }
 on_channel() { [ "$(channel)" = "$1" ]; }
-sounding() { adb shell dumpsys notification | tr -d '\r' | grep "mSoundNotificationKey=" | grep -q "$PKG"; }
+sounding() { adb shell dumpsys notification | tr -d '\r' | grep -c "mSoundNotificationKey=.*$PKG"; }
 silent() { ! sounding; }
 saved_times() { adb shell cat $SAVED | tr -d '\r' | grep -oE '[0-9]{13}\|' | tr -d '|'; }
 year_saved() { [ "$(saved_times | wc -l)" -ge 1800 ]; }
@@ -48,9 +50,8 @@ app_dead() { ! adb shell pidof $PKG; }
 go_before_alert() {
   local from at
   from=$(($(now) + $1))
-  at=$(saved_times | awk -v f="$from" '$1 / 1000 > f { print int($1 / 1000); exit }')
+  at=$(saved_times | awk -v f="$from" '!done && $1 / 1000 > f { print int($1 / 1000); done = 1 }')
   [ -n "$at" ] || fail "no saved alert after $from"
-  adb shell cmd notification snooze > /dev/null 2>&1 || true
   adb shell "date @$((at - 12))" > /dev/null
   ALERT_AT=$at
 }
