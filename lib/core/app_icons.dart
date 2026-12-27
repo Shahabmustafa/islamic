@@ -54,6 +54,7 @@ class AppIcons {
   static const phoneAndroid = 'assets/icons/phone_android.svg';
   static const place = 'assets/icons/place.svg';
   static const playArrowRounded = 'assets/icons/play_arrow_rounded.svg';
+  static const stopCircleFill = 'assets/icons/stop_circle_fill.svg';
   static const playCircleFill = 'assets/icons/play_circle_fill.svg';
   static const prayerMat = 'assets/icons/prayer_mat.svg';
   static const removeCircleOutline = 'assets/icons/remove_circle_outline.svg';

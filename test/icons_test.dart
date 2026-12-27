@@ -9,7 +9,7 @@ void main() {
   final files = Directory('assets/icons').listSync().whereType<File>().where((f) => f.path.endsWith('.svg')).toList();
 
   test('every icon file is a real SVG with a shape', () {
-    expect(files.length, 70);
+    expect(files.length, 71);
     for (final f in files) {
       final s = f.readAsStringSync();
       expect(s.startsWith('<svg'), true, reason: f.path);

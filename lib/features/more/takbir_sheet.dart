@@ -88,11 +88,10 @@ class _TakbirSheetState extends State<_TakbirSheet> {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final text = Theme.of(context).textTheme;
-    final primary = Theme.of(context).colorScheme.primary;
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -115,46 +114,104 @@ class _TakbirSheetState extends State<_TakbirSheet> {
                       child: Text(
                         _failed
                             ? 'The voice could not be played. Please try again.'
-                            : 'Tap a voice to hear it and use it for prayer alerts.',
+                            : 'Tap the play button to listen. Tap a voice to use it for prayer alerts.',
                         style: text.bodyMedium,
                       ),
                     ),
                   ),
-                  for (final v in TakbirVoice.values)
-                    Semantics(
-                      selected: s.takbirVoice == v,
-                      child: AppRow(
-                        horizontalPadding: Gap.page,
-                        leading: IconButton(
-                          // The icon on the page margin, inside a full touch target.
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                          tooltip: context.tr(
-                            _playing == v ? 'Stop' : 'Listen',
-                          ),
-                          onPressed: () => _playing == v ? _stop() : _play(v),
-                          icon: AppIcon(
-                            _playing == v
-                                ? AppIcons.pauseCircleFilled
-                                : AppIcons.playCircleFill,
-                            color: primary,
-                          ),
-                        ),
-                        title: v.title,
-                        subtitle: v.detail,
-                        selected: s.takbirVoice == v,
-                        trailing: s.takbirVoice == v
-                            ? AppIcon(AppIcons.checkCircle, color: primary)
-                            : const SizedBox.shrink(),
-                        onTap: () => _choose(v),
+                  for (final closeUp in [true, false]) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                      child: SectionTitle(
+                        closeUp ? 'Recorded up close' : 'Recorded at mosques',
                       ),
                     ),
+                    for (final v in TakbirVoice.values)
+                      if (v.closeUp == closeUp)
+                        _VoiceRow(
+                          voice: v,
+                          chosen: s.takbirVoice == v,
+                          playing: _playing == v,
+                          onListen: () => _playing == v ? _stop() : _play(v),
+                          onChoose: () => _choose(v),
+                        ),
+                  ],
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _VoiceRow extends StatelessWidget {
+  const _VoiceRow({
+    required this.voice,
+    required this.chosen,
+    required this.playing,
+    required this.onListen,
+    required this.onChoose,
+  });
+
+  final TakbirVoice voice;
+  final bool chosen;
+  final bool playing;
+  final VoidCallback onListen;
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Stack(
+      children: [
+        Semantics(
+          selected: chosen,
+          child: AppRow(
+            horizontalPadding: Gap.page,
+            leading: IconButton(
+              // The icon on the page margin, inside a full touch target.
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              alignment: AlignmentDirectional.centerStart,
+              tooltip: context.tr(playing ? 'Stop' : 'Listen'),
+              onPressed: onListen,
+              icon: AppIcon(
+                playing ? AppIcons.stopCircleFill : AppIcons.playCircleFill,
+                color: primary,
+              ),
+            ),
+            title: voice.title,
+            subtitle: voice.detail,
+            selected: chosen,
+            trailing: chosen
+                ? AppIcon(AppIcons.checkCircle, color: primary)
+                : const SizedBox.shrink(),
+            onTap: onChoose,
+          ),
+        ),
+        if (playing)
+          PositionedDirectional(
+            start: Gap.page,
+            end: Gap.page,
+            bottom: 0,
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(
+                  milliseconds: (voice.seconds * 1000).round(),
+                ),
+                builder: (_, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 2,
+                  color: primary,
+                  backgroundColor: AppColors.of(context).hairline,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
