@@ -52,6 +52,12 @@ class WidgetService {
         'label_next',
         trUpper('NEXT PRAYER'),
       );
+      // Android only: the text around the live countdown, and the reading direction.
+      await HomeWidget.saveWidgetData<String>(
+        'countdown_format',
+        tr('in %s'),
+      );
+      await HomeWidget.saveWidgetData<String>('rtl', L10n.isUr ? '1' : '0');
       await HomeWidget.saveWidgetData<String>(
         'label_open',
         tr('Open the app to load prayer times'),
