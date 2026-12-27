@@ -82,9 +82,8 @@ void main() {
     });
   });
 
-  testWidgets('saving without the app screen does not stop the sync', (
-    tester,
-  ) async {
+  test('saving without the app screen does not stop the sync', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     // No handler here, as when Bluetooth starts the app in the background. An
     // error would leave the Quran and Islamic day alerts cancelled.
     await PrayerAlarms.save(const []);

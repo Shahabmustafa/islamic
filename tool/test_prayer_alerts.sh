@@ -63,8 +63,13 @@ go_before_alert() {
 }
 
 setup() {
-  adb root > /dev/null
-  adb wait-for-device
+  # Just after a start, adb can lose the emulator for a moment.
+  local tries=0
+  until timeout 30 adb root > /dev/null 2>&1 && [ "$(adb shell id -u | tr -d '\r')" = 0 ]; do
+    tries=$((tries + 1))
+    ((tries < 10)) || fail "adb root"
+    sleep 3
+  done
   adb shell settings put global auto_time 0
   adb shell settings put system screen_off_timeout 1800000
 }
@@ -127,23 +132,22 @@ permissions() {
 }
 booted() { [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; }
 
-# DIAGNOSIS: compares a hard reboot with the one the power menu does.
-for how in "reboot" "shell svc power reboot" "reboot" "shell svc power reboot"; do
-  say "reboot: adb $how"
-  permissions
-  adb $how || true
+# Twice, because what a phone starts after a reboot can hold an alert up. The
+# restart is the one of the power menu: "adb reboot" skips saving, and loses the
+# permission that this test gave a moment ago. The clock goes back to the real
+# time, so each round goes to another day: an alert is never shown twice.
+for day in 1 2; do
+  say "reboot $day"
+  adb shell svc power reboot || true
   sleep 8
   adb wait-for-device
   wait_for 240 "the phone is on again" booted
   setup
   permissions
   wait_for 90 "alerts are queued without opening the app" is_queued
-  go_before_alert 60
-  for _ in $(seq 25); do shown_on $LOUD && break; sleep 1; done
-  if shown_on $LOUD; then say "RESULT shown after: $how"; else say "RESULT MISSING after: $how"; fi
-  adb logcat -d | grep -E "PrayerAlarms|sync failed" || true
-  adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow
-  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
+  go_before_alert $((day * 24 * 3600))
+  wait_for 40 "an alert comes with sound after the reboot" shown_on $LOUD
+  adb logcat -d | grep -E "PrayerAlarms:|Notification sync failed" || true
   sleep 9
 done
 

@@ -108,6 +108,8 @@ object PrayerAlarms {
     private fun intent(context: Context, request: Int, alert: PrayerAlert, test: Boolean): PendingIntent {
         val i = Intent(context, PrayerAlarmReceiver::class.java)
             .setAction(ACTION_ALERT)
+            // Goes ahead of background work, such as everything a phone starts after a reboot.
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             .putExtra(EXTRA_AT, alert.at)
             .putExtra(EXTRA_TITLE, alert.title)
             .putExtra(EXTRA_BODY, alert.body)
@@ -129,7 +131,10 @@ object PrayerAlarms {
             return false
         }
         val p = prefs(context)
-        if (p.getLong("lastShown", 0) == at) return false
+        if (p.getLong("lastShown", 0) == at) {
+            Log.i(TAG, "Alert not shown: it was shown before")
+            return false
+        }
         p.edit().putLong("lastShown", at).commit()
         return true
     }

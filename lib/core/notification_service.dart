@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -361,7 +362,11 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
-    await refreshStatus();
+    try {
+      await refreshStatus();
+    } on MissingPluginException {
+      // Started without its screen: nobody is there to see the status.
+    }
   }
 
   /// Looks again at the permissions and settings behind [status].
