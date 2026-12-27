@@ -1,8 +1,10 @@
-name: Check and build APK
+name: Build APK
 
-# Every push is only checked: analyze and tests.
+# Builds an APK, and only when it is asked for. Nothing else runs here: run
+# analyze and the tests on your own machine before you push. The workflow is
+# kept disabled in the repository's Actions settings between builds.
 #
-# An APK is built only when it is asked for: write [apk] in the message of the
+# To ask for an APK, enable the workflow and write [apk] in the message of the
 # last commit of a push, or use "Run workflow" (GitHub shows that button once
 # this file is on the default branch). The APK goes to the Releases page, where
 # a phone can download it directly. The main app is under the "test-apk" tag;
@@ -17,27 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    concurrency:
-      # A later push stops an older check, but not one that an APK waits for.
-      group: check-${{ github.ref }}${{ contains(github.event.head_commit.message, '[apk]') && '-apk' || '' }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
-        with:
-          channel: stable
-          flutter-version: 3.35.3
-
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-
   build:
-    needs: check
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
