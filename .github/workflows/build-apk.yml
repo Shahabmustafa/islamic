@@ -31,7 +31,6 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.35.3
-          cache: true
 
       - run: flutter pub get
       - run: flutter analyze
@@ -54,12 +53,13 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.35.3
-          cache: true
 
       - run: flutter pub get
 
       # The release build is signed with the debug key. Keeping one key between
       # builds lets a new APK install over the previous one.
+      # Flutter itself is not cached: its 1.5 GB for each branch filled the 10 GB
+      # that GitHub allows, and GitHub then deleted this key.
       - uses: actions/cache@v6
         with:
           path: ~/.android/debug.keystore
