@@ -519,7 +519,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                   ),
                 for (final c in list)
                   _Option(
-                    leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
+                    leading: CountryFlag(c.flagAsset),
                     title: c.name,
                     subtitle: c.capital,
                     selected: widget.settings.countryCode == c.code,

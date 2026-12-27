@@ -82,6 +82,7 @@ flutter:
   assets:
     - assets/data/quran.json
     - assets/icons/
+    - assets/flags/
 
   fonts:
     - family: Amiri
