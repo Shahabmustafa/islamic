@@ -31,7 +31,10 @@ void main() {
         (_) async => http.Response.bytes([0x49, 0x44, 0x33, 1, 2], 200),
       ),
     );
-    audio = QuranAudio(downloads);
+    audio = QuranAudio(downloads, const [
+      Duration(milliseconds: 10),
+      Duration(milliseconds: 10),
+    ]);
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
@@ -68,16 +71,77 @@ void main() {
     expect(platform.loads.last.every(local), true);
   });
 
-  test('internet lost without a download shows the error', () async {
+  test('a short loss of signal carries on from the same ayah', () async {
+    await audio.play(ikhlas, 0, reciter);
+    await _settle();
+    platform.players.last.emit(ProcessingStateMessage.ready, 3); // ayah 3
+    await _settle();
+    platform.players.last.emit(ProcessingStateMessage.idle, 3, error: 1);
+    await _settle();
+    expect(audio.error, isNull);
+    expect(audio.ayahIndex, 2);
+    expect(audio.playing, true);
+    expect(platform.loads.last, [
+      for (var i = 3; i <= 4; i++) reciter.ayahUrl(112, i),
+    ]);
+  });
+
+  test('internet lost for good shows the error after the attempts', () async {
     await audio.play(ikhlas, 0, reciter);
     await _settle();
     final loads = platform.loads.length;
+    platform.failing = true;
     platform.players.last.emit(ProcessingStateMessage.idle, 1, error: 1);
     await _settle();
     expect(audio.error, isNotNull);
     expect(audio.playing, false);
-    expect(platform.loads.length, loads);
+    expect(platform.loads.length, loads + 2);
+
+    // Play again picks up the same ayah once there is internet.
+    platform.failing = false;
+    await audio.toggle();
+    await _settle();
+    expect(audio.error, isNull);
+    expect(audio.playing, true);
+    expect(platform.loads.last.length, 5);
   });
+
+  test('stop ends the attempts', () async {
+    audio = QuranAudio(downloads, const [Duration(milliseconds: 100)]);
+    await audio.play(ikhlas, 0, reciter);
+    await _settle();
+    final loads = platform.loads.length;
+    platform.players.last.emit(ProcessingStateMessage.idle, 1, error: 1);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await audio.stop();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(platform.loads.length, loads);
+    expect(audio.surah, isNull);
+  });
+
+  test('a recitation that never started shows the error at once', () async {
+    platform.failing = true;
+    await audio.play(ikhlas, 0, reciter);
+    await _settle();
+    expect(audio.error, isNotNull);
+  });
+
+  test(
+    'the longest surah is queued whole, in order, without repeats',
+    () async {
+      final baqarah = loadRepo().surah(2);
+      await audio.play(baqarah, 0, reciter);
+      expect(platform.loads.last, [
+        reciter.ayahUrl(1, 1),
+        for (var i = 1; i <= 286; i++) reciter.ayahUrl(2, i),
+      ]);
+      for (var i = 1; i <= 286; i++) {
+        platform.players.last.emit(ProcessingStateMessage.ready, i);
+        await Future<void>.delayed(Duration.zero);
+        expect(audio.ayahIndex, i - 1);
+      }
+    },
+  );
 
   test('the end of the surah is reported', () async {
     await audio.play(ikhlas, 0, reciter);

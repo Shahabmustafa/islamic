@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 
 /// Records what the app asks the phone's player to load.
@@ -10,9 +11,12 @@ class FakePlayerPlatform extends JustAudioPlatform {
   /// Queue positions the app asked for, by seeking or as the first item.
   final starts = <int?>[];
 
+  /// No internet: every load fails.
+  bool failing = false;
+
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async {
-    final p = FakePlayer(request.id, loads, starts);
+    final p = FakePlayer(request.id, this);
     players.add(p);
     return p;
   }
@@ -23,9 +27,8 @@ class FakePlayerPlatform extends JustAudioPlatform {
 }
 
 class FakePlayer extends AudioPlayerPlatform {
-  FakePlayer(super.id, this.loads, this.starts);
-  final List<List<String>> loads;
-  final List<int?> starts;
+  FakePlayer(super.id, this.platform);
+  final FakePlayerPlatform platform;
   final _events = StreamController<PlaybackEventMessage>.broadcast();
 
   @override
@@ -50,10 +53,13 @@ class FakePlayer extends AudioPlayerPlatform {
   @override
   Future<LoadResponse> load(LoadRequest request) async {
     final list = request.audioSourceMessage as ConcatenatingAudioSourceMessage;
-    loads.add([
+    platform.loads.add([
       for (final c in list.children) (c as UriAudioSourceMessage).uri,
     ]);
-    starts.add(request.initialIndex);
+    if (platform.failing) {
+      throw PlatformException(code: '0', message: 'Source error');
+    }
+    platform.starts.add(request.initialIndex);
     emit(ProcessingStateMessage.ready, request.initialIndex ?? 0);
     return LoadResponse(duration: const Duration(seconds: 5));
   }
@@ -88,7 +94,7 @@ class FakePlayer extends AudioPlayerPlatform {
   ) async => SetShuffleOrderResponse();
   @override
   Future<SeekResponse> seek(SeekRequest r) async {
-    starts.add(r.index);
+    platform.starts.add(r.index);
     emit(ProcessingStateMessage.ready, r.index ?? 0);
     return SeekResponse();
   }

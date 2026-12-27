@@ -8,16 +8,20 @@ import '../../core/app_icons.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
+import '../../core/qaza_log.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/duas.dart';
 import '../dua/dua_screen.dart';
+import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
+import '../prayer/fasting_times_screen.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
+import '../tools/qaza_screen.dart';
 import '../tools/tasbih_screen.dart';
 import '../tools/zakat_screen.dart';
 
@@ -53,6 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
+    final qaza = context.select<QazaLog, int>((q) => q.total);
     final repo = context.read<QuranRepo>();
     final text = Theme.of(context).textTheme;
     final colors = AppColors.of(context);
@@ -104,13 +109,28 @@ class _HomeScreenState extends State<HomeScreen> {
           next: next,
           now: _now,
           place: s.location.name.split(',').first,
+          jamaat: jamaatFor(s, next.wall, next.key),
           alertOn: s.prayerAlerts && s.alertPrayers.contains(next.key),
           onTap: () => widget.onNavigate(2),
           onAlertTap: () => _push(const SettingsScreen()),
         ),
 
+        if (s.prayerAlerts) const AlertProblemNotice(),
         _Tracker(day: today, now: _now, next: next, settings: s),
         const SizedBox(height: Gap.sm),
+        const Divider(),
+
+        ..._fastingRow(s),
+
+        // ── Qaza
+        AppRow(
+          horizontalPadding: 0,
+          title: 'Qaza prayers',
+          subtitle: qaza == 0
+              ? 'Count the prayers you have to make up'
+              : '${fmtCount(qaza)} left to make up',
+          onTap: () => _push(const QazaScreen()),
+        ),
         const Divider(),
 
         // ── Friday
@@ -210,6 +230,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Sehri and iftar on a day of Ramadan. After iftar it shows the next day, so
+  /// the first sehri is there on the evening before Ramadan.
+  List<Widget> _fastingRow(AppSettings s) {
+    final iftarPassed = !computePrayerDay(
+      s,
+      _now,
+    ).byKey('maghrib').instant.isAfter(_now);
+    final day = DateTime(_now.year, _now.month, _now.day + (iftarPassed ? 1 : 0));
+    if (hijriFor(day, s.hijriOffset).hMonth != 9) return const [];
+    final limits = computePrayerLimits(s, day);
+    return [
+      AppRow(
+        horizontalPadding: 0,
+        title: iftarPassed ? 'Tomorrow’s fast' : 'Today’s fast',
+        subtitle:
+            'Sehri ends ${fmtTime(limits.sehriEnds)}, iftar ${fmtTime(limits.iftar)}',
+        onTap: () => _push(FastingTimesScreen(month: day)),
+      ),
+      const Divider(),
+    ];
+  }
+
   Widget _tool(String icon, String title, String subtitle, Widget page) =>
       AppRow(
         horizontalPadding: 0,
@@ -225,6 +267,7 @@ class _NextPrayer extends StatelessWidget {
     required this.next,
     required this.now,
     required this.place,
+    required this.jamaat,
     required this.alertOn,
     required this.onTap,
     required this.onAlertTap,
@@ -232,6 +275,7 @@ class _NextPrayer extends StatelessWidget {
   final PrayerEntry next;
   final DateTime now;
   final String place;
+  final JamaatTime? jamaat;
   final bool alertOn;
   final VoidCallback onTap;
   final VoidCallback onAlertTap;
@@ -319,6 +363,13 @@ class _NextPrayer extends StatelessWidget {
                 fmtUntil(next.instant.difference(now)),
                 style: text.bodyMedium?.copyWith(color: colors.goldOnBrandCard),
               ),
+              if (jamaat case final j? when j.fits)
+                Text(
+                  '${j.isJumuah ? 'Jumu’ah' : 'Jamaat'} ${fmtTime(j.wall)}',
+                  style: text.bodyMedium?.copyWith(
+                    color: colors.onBrandCardMuted,
+                  ),
+                ),
             ],
           ),
         ),

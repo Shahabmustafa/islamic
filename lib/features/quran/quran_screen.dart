@@ -5,10 +5,13 @@ import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
+import '../../core/quran_search.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../shell.dart';
+import 'mushaf_screen.dart';
+import 'search_results.dart';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
@@ -22,6 +25,18 @@ class _QuranScreenState extends State<QuranScreen> {
   int _tab = 0;
   String _query = '';
 
+  /// Built the first time someone searches, then kept.
+  Future<QuranSearch>? _index;
+
+  Future<QuranSearch> _loadIndex() async {
+    try {
+      return await (_index ??= QuranSearch.load(context.read<QuranRepo>()));
+    } catch (_) {
+      _index = null; // the next search tries again
+      rethrow;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final repo = context.read<QuranRepo>();
@@ -29,7 +44,18 @@ class _QuranScreenState extends State<QuranScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TabHeader(title: 'Quran'),
+        TabHeader(
+          title: 'Quran',
+          action: TextButton.icon(
+            onPressed: () => openMushaf(context),
+            icon: const AppIcon(AppIcons.menuBookOutlined, size: 20),
+            label: const Text(
+              'Mushaf',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
         TextTabs(
           labels: const ['Surah', 'Juz', 'Bookmarks'],
           index: _tab,
@@ -48,13 +74,20 @@ class _QuranScreenState extends State<QuranScreen> {
             ),
             child: SearchField(
               key: _search,
-              hint: 'Search by name or number',
+              hint: 'Search a surah or any words',
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
         Expanded(
           child: switch (_tab) {
-            0 => _surahs(repo.search(_query)),
+            0 when _query.trim().isNotEmpty => QuranSearchResults(
+              repo: repo,
+              index: _loadIndex,
+              query: _query,
+              surahRow: _surahRow,
+              onClear: () => _search.currentState?.clear(),
+            ),
+            0 => _surahs(repo.surahs),
             1 => _JuzList(repo: repo),
             _ => _BookmarkList(
               repo: repo,
@@ -67,34 +100,22 @@ class _QuranScreenState extends State<QuranScreen> {
     );
   }
 
-  Widget _surahs(List<Surah> surahs) {
-    if (surahs.isEmpty) {
-      return StateMessage(
-        icon: AppIcons.search,
-        title: 'No surah found for "${_query.trim()}"',
-        message: 'Check the spelling, or search by number, such as 36.',
-        secondaryLabel: 'Clear search',
-        onSecondary: () => _search.currentState?.clear(),
-      );
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
-      itemCount: surahs.length,
-      separatorBuilder: (_, _) =>
-          const Divider(indent: Gap.page, endIndent: Gap.page),
-      itemBuilder: (context, i) {
-        final s = surahs[i];
-        return SurahRow(
-          numberBadge: NumberMark(s.number),
-          name: s.englishName,
-          meaning: s.meaning,
-          ayahCount: s.ayahs.length,
-          arabicName: s.shortArabicName,
-          onTap: () => openSurah(context, s),
-        );
-      },
-    );
-  }
+  Widget _surahs(List<Surah> surahs) => ListView.separated(
+    padding: const EdgeInsets.only(bottom: Gap.lg),
+    itemCount: surahs.length,
+    separatorBuilder: (_, _) =>
+        const Divider(indent: Gap.page, endIndent: Gap.page),
+    itemBuilder: (_, i) => _surahRow(surahs[i]),
+  );
+
+  Widget _surahRow(Surah s) => SurahRow(
+    numberBadge: NumberMark(s.number),
+    name: s.englishName,
+    meaning: s.meaning,
+    ayahCount: s.ayahs.length,
+    arabicName: s.shortArabicName,
+    onTap: () => openSurah(context, s),
+  );
 }
 
 class _JuzList extends StatelessWidget {

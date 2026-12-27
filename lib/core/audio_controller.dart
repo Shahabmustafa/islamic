@@ -15,8 +15,25 @@ import 'recitation_downloads.dart';
 /// Also plays the 99 names, because just_audio_background allows the app only
 /// one player: starting one recitation ends the other.
 class QuranAudio extends ChangeNotifier {
-  QuranAudio([this._downloads]);
+  QuranAudio([this._downloads, this.retryDelays = _defaultRetries]);
   final RecitationDownloads? _downloads;
+
+  /// Pauses before each new attempt when the connection drops in mid-surah.
+  final List<Duration> retryDelays;
+  static const _defaultRetries = [
+    Duration(seconds: 2),
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+    Duration(seconds: 20),
+  ];
+  Timer? _retry;
+  int _attempts = 0;
+
+  /// The ayah that the attempts are for.
+  int? _attemptsFor;
+
+  /// True once some of the current recitation has been heard.
+  bool _heard = false;
 
   AudioPlayer? _player;
   final List<StreamSubscription<dynamic>> _subs = [];
@@ -81,7 +98,11 @@ class QuranAudio extends ChangeNotifier {
             st.processingState != ProcessingState.idle;
         loading =
             st.processingState == ProcessingState.loading ||
-            st.processingState == ProcessingState.buffering;
+            st.processingState == ProcessingState.buffering ||
+            _retry != null;
+        if (playing && st.processingState == ProcessingState.ready) {
+          _heard = true;
+        }
         completed = st.processingState == ProcessingState.completed;
         if (completed) {
           ayahIndex = null;
@@ -106,7 +127,33 @@ class QuranAudio extends ChangeNotifier {
       unawaited(_reload());
       return;
     }
+    if (_retryLater()) return;
     _showError();
+  }
+
+  /// A short loss of signal should not end a long recitation: the same ayah is
+  /// loaded again. Returns false when it is time to show the error instead.
+  bool _retryLater() {
+    if (!_heard) return false; // never started, so tell the listener at once
+    if (_retry != null) return true;
+    if (_attemptsFor != ayahIndex) {
+      _attemptsFor = ayahIndex;
+      _attempts = 0;
+    }
+    if (_attempts >= retryDelays.length) return false;
+    _retry = Timer(retryDelays[_attempts++], () {
+      _retry = null;
+      if (surah != null) unawaited(_reload());
+    });
+    loading = true;
+    playing = false;
+    notifyListeners();
+    return true;
+  }
+
+  void _cancelRetry() {
+    _retry?.cancel();
+    _retry = null;
   }
 
   /// Whether the current ayah was downloaded or removed since it was queued.
@@ -125,10 +172,18 @@ class QuranAudio extends ChangeNotifier {
   /// Carries on from the same ayah with the files that exist now.
   Future<void> _reload() async {
     _reloading = true;
+    final heard = _heard;
+    var failed = false;
     try {
-      await play(surah!, ayahIndex ?? 0, reciter!);
+      await _start(surah!, ayahIndex ?? 0, reciter!);
+    } catch (_) {
+      failed = true;
     } finally {
       _reloading = false;
+    }
+    if (failed && !namesActive) {
+      _heard = heard;
+      if (!_retryLater()) _showError();
     }
   }
 
@@ -145,6 +200,18 @@ class QuranAudio extends ChangeNotifier {
   /// Plays [s] starting at ayah [startIndex] and continues to the end of the surah.
   Future<void> play(Surah s, int startIndex, Reciter r) async {
     _leaveNames();
+    _cancelRetry();
+    _attempts = 0;
+    _heard = false;
+    try {
+      await _start(s, startIndex, r);
+    } catch (e) {
+      if (namesActive) return; // the names were started before it had loaded
+      _fail(e);
+    }
+  }
+
+  Future<void> _start(Surah s, int startIndex, Reciter r) async {
     error = null;
     surah = s;
     reciter = r;
@@ -153,6 +220,7 @@ class QuranAudio extends ChangeNotifier {
     completed = false;
     notifyListeners();
     await _downloads?.ready;
+    if (surah != s) return; // something else was started meanwhile
 
     // The MediaItem tag drives the lock-screen / notification controls while the app is closed.
     MediaItem tag(String id, String title) => MediaItem(
@@ -183,18 +251,17 @@ class QuranAudio extends ChangeNotifier {
       sources.add(
         AudioSource.uri(
           source(s.number, i + 1),
-          tag: tag('${r.id}-${s.number}-${i + 1}', '${s.englishName} • Ayah ${i + 1}'),
+          tag: tag(
+            '${r.id}-${s.number}-${i + 1}',
+            '${s.englishName} • Ayah ${i + 1}',
+          ),
         ),
       );
       _map.add(i);
     }
-    try {
-      final p = _p;
-      await p.setAudioSources(sources);
-      unawaited(p.play());
-    } catch (e) {
-      _reloading ? _showError() : _fail(e);
-    }
+    final p = _p;
+    await p.setAudioSources(sources);
+    unawaited(p.play());
   }
 
   /// Recites the names from [start] to the end of the list.
@@ -213,6 +280,8 @@ class QuranAudio extends ChangeNotifier {
 
   Future<void> _playNames(List<int> names, int start) async {
     final load = ++_nameLoad;
+    _cancelRetry();
+    _heard = false;
     surah = null;
     reciter = null;
     ayahIndex = null;
@@ -290,6 +359,12 @@ class QuranAudio extends ChangeNotifier {
     final p = _player;
     if (p == null) return;
     final s = surah, r = reciter;
+    if (_retry != null) {
+      // Waiting for the connection: stop trying, and offer Play again.
+      _cancelRetry();
+      _showError();
+      return;
+    }
     if (error != null && s != null && r != null) {
       // The queue never loaded (usually no internet), so load it again.
       return play(s, ayahIndex ?? 0, r);
@@ -317,6 +392,7 @@ class QuranAudio extends ChangeNotifier {
 
   Future<void> stop() async {
     _leaveNames();
+    _cancelRetry();
     error = null;
     await _player?.stop();
     surah = null;
@@ -329,6 +405,7 @@ class QuranAudio extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cancelRetry();
     for (final s in _subs) {
       s.cancel();
     }

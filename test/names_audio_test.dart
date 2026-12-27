@@ -137,6 +137,22 @@ void main() {
     });
   });
 
+  test('names started while a surah reconnects end the retry', () async {
+    final platform = JustAudioPlatform.instance = FakePlayerPlatform();
+    final audio = QuranAudio(null, const [Duration(milliseconds: 80)]);
+    await audio.play(repo.surah(112), 0, reciters.first);
+    await _settle();
+    platform.players.last.emit(ProcessingStateMessage.idle, 1, error: 1);
+    await _settle();
+    await audio.playName(4);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(audio.namesActive, true);
+    expect(audio.nameIndex, 4);
+    expect(audio.surah, isNull);
+    expect(audio.error, isNull);
+    expect(platform.loads.last.single, endsWith('005.mp3'));
+  });
+
   testWidgets('the name being recited is marked and scrolled into view', (
     tester,
   ) async {

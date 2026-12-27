@@ -72,6 +72,9 @@ class QuranRepo {
 
   Surah surah(int n) => surahs[n - 1];
 
+  Surah surahOf(Ayah a) =>
+      surahs.lastWhere((s) => s.ayahs.first.global <= a.global);
+
   /// The Bismillah exactly as the source text has it (Al-Fatihah, ayah 1).
   String get bismillah => surahs.first.ayahs.first.arabic;
 
@@ -105,6 +108,7 @@ class QuranRepo {
 
 List<Surah> parseQuran(String raw) {
   final list = jsonDecode(raw) as List;
+  final bismillah = list.first['ay'][0]['a'] as String;
   return [
     for (final s in list)
       Surah(
@@ -119,11 +123,29 @@ List<Surah> parseQuran(String raw) {
               global: s['ay'][i]['g'] as int,
               number: i + 1,
               juz: s['ay'][i]['p'] as int,
-              arabic: s['ay'][i]['a'] as String,
+              arabic: i == 0 && s['n'] != 1
+                  ? _withoutBismillah(s['ay'][i]['a'] as String, bismillah)
+                  : s['ay'][i]['a'] as String,
               urdu: s['ay'][i]['u'] as String,
               english: s['ay'][i]['e'] as String,
             ),
         ],
       ),
   ];
+}
+
+/// Tanzil writes the Bismillah in front of the first ayah of a surah. The data
+/// file still has it in surahs 95 and 97, spelled with a shaddah, so the app
+/// showed it twice there. The ayah itself is not changed.
+String _withoutBismillah(String ayah, String bismillah) {
+  final marks = RegExp('[\u064B-\u065F\u0670]');
+  final words = ayah.split(' ');
+  final opening = bismillah.split(' ');
+  if (words.length <= opening.length) return ayah;
+  for (var i = 0; i < opening.length; i++) {
+    if (words[i].replaceAll(marks, '') != opening[i].replaceAll(marks, '')) {
+      return ayah;
+    }
+  }
+  return words.sublist(opening.length).join(' ');
 }

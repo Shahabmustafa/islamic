@@ -1,23 +1,26 @@
 name: Build APK
 
-# Checks the code, builds an Android APK and publishes it on the Releases page
-# where a phone can download it directly. The main app is under the "test-apk"
-# tag; every other branch has its own "test-apk-<branch>" tag, so that branches
-# do not replace each other's build.
+# Builds an APK, and only when it is asked for. Nothing else runs here: run
+# analyze and the tests on your own machine before you push. The workflow is
+# kept disabled in the repository's Actions settings between builds.
+#
+# To ask for an APK, enable the workflow and write [apk] in the message of the
+# last commit of a push, or use "Run workflow" (GitHub shows that button once
+# this file is on the default branch). The APK goes to the Releases page, where
+# a phone can download it directly. The main app is under the "test-apk" tag;
+# every other branch has its own "test-apk-<branch>" tag, so that branches do
+# not replace each other's build.
 on:
   push:
     branches: [main, 'claude/**']
   workflow_dispatch:
-
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -32,11 +35,8 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.35.3
-          cache: true
 
       - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
 
       # The release build is signed with the debug key. Keeping one key between
       # builds lets a new APK install over the previous one.
@@ -56,9 +56,21 @@ jobs:
           fi
 
       - name: Build the APK
+        env:
+          # Gradle looks for the debug key here. Without this it uses another
+          # folder on GitHub's machines and makes a new key for every build.
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
           flutter build apk --release --build-number=$((GITHUB_RUN_NUMBER + 1))
           cp build/app/outputs/flutter-apk/app-release.apk islamic-app.apk
+
+      - name: Check that the APK is signed with the test key
+        run: |
+          key=$(keytool -exportcert -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs islamic-app.apk | tee certs.txt
+          grep -q "$key" certs.txt
 
       - uses: actions/upload-artifact@v7
         with:

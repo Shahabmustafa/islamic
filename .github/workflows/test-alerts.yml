@@ -1,0 +1,64 @@
+name: Test prayer alerts
+
+# Runs the real app on an Android emulator and moves its clock, to check that
+# prayer alerts come on time, go on without opening the app, can be silenced
+# and survive a reboot. Only when something behind the alerts changes.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - android/app/src/main/**
+      - lib/core/notification_service.dart
+      - lib/core/prayer_alarms.dart
+      - lib/core/prayer_service.dart
+      - tool/test_prayer_alerts.sh
+      - .github/workflows/test-alerts.yml
+  workflow_dispatch:
+
+concurrency:
+  group: test-alerts-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          channel: stable
+          flutter-version: 3.35.3
+          cache: true
+
+      - run: flutter build apk --release --target-platform android-x64
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: tool/test_prayer_alerts.sh build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: alert-test
+          path: alert-*.png
+          if-no-files-found: ignore

@@ -3,25 +3,44 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/core/qaza_log.dart';
+
+import 'package:testing_project/core/notification_service.dart';
+import 'package:testing_project/core/prayer_alarms.dart';
 import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:testing_project/features/more/privacy_screen.dart';
+
+import 'package:testing_project/features/more/alert_check_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/onboarding/onboarding_screen.dart';
+import 'package:testing_project/features/prayer/city_picker.dart';
+import 'package:testing_project/features/prayer/fasting_times_screen.dart';
 import 'package:testing_project/features/prayer/location_sheet.dart';
+import 'package:testing_project/features/prayer/masjid_times_screen.dart';
+import 'package:testing_project/features/prayer/prayer_ends_sheet.dart';
 import 'package:testing_project/features/prayer/prayer_screen.dart';
 import 'package:testing_project/features/qibla/qibla_screen.dart';
 import 'package:testing_project/features/quran/audio_bar.dart';
+import 'package:testing_project/features/quran/editions_screen.dart';
+import 'package:testing_project/features/quran/mushaf_screen.dart';
 import 'package:testing_project/features/quran/now_playing_screen.dart';
 import 'package:testing_project/features/quran/quran_screen.dart';
 import 'package:testing_project/features/quran/reader_screen.dart';
+import 'package:testing_project/features/quran/tafseer_screen.dart';
 import 'package:testing_project/features/shell.dart';
 import 'package:testing_project/features/tools/hijri_screen.dart';
+import 'package:testing_project/features/tools/my_event_sheet.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
+import 'package:testing_project/features/tools/qaza_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:testing_project/features/tools/tasbih_history_screen.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
+import 'package:testing_project/features/tools/tasbih_store.dart';
+import 'package:testing_project/features/tools/tasbih_target_sheet.dart';
 import 'package:testing_project/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
@@ -34,6 +53,17 @@ void main() {
     File('test/fixtures/overpass_karachi.json').readAsStringSync(),
   );
   setUpAll(loadFonts);
+  // The longest texts: everything is wrong, on a phone with two long steps.
+  setUp(
+    () => NotificationService.instance.status.value = const AlertStatus(
+      notifications: false,
+      channel: false,
+      volume: false,
+      exact: false,
+      battery: false,
+      manufacturer: 'Xiaomi',
+    ),
+  );
   tearDown(() => L10n.lang = AppLang.en);
 
   Widget tab(Widget child) => Scaffold(
@@ -52,6 +82,7 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'shell': () => const AppShell(),
+    'alert check': () => const AlertCheckScreen(),
     'home': () => tab(HomeScreen(onNavigate: (_) {})),
     'prayer': () => tab(const PrayerScreen()),
     'qibla': () => tab(const QiblaScreen()),
@@ -59,18 +90,61 @@ void main() {
         tab(MasjidScreen(service: MasjidService(client: overpass.client))),
     'quran': () => tab(const QuranScreen()),
     'reader': () => ReaderScreen(surah: repo.surah(2)),
+    'mushaf': () => const MushafScreen(at: (2, 255)),
+    'mushaf opening page': () => const MushafScreen(at: (1, 1)),
+    'mushaf last page': () => const MushafScreen(at: (112, 1)),
+    'tafseer': () => TafseerScreen(surah: repo.surah(2), ayah: 255),
+    'tafseer offline': () => TafseerScreen(surah: repo.surah(2), ayah: 255),
+    'editions': () => const EditionsScreen(),
+    'quran search': () => tab(const QuranScreen()),
     'now playing': () => const NowPlayingScreen(),
     'names': () => const NamesScreen(),
     'hijri': () => const HijriScreen(),
     'settings': () => const SettingsScreen(),
+    'privacy': () => const PrivacyScreen(),
+    'event sheet': () =>
+        sheet((c) => showMyEventSheet(c, year: 1448, month: 6, day: 30)),
     'tasbih': () => const TasbihScreen(),
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
+    'qaza': () => const QazaScreen(),
     'onboarding': () => const OnboardingScreen(),
+    'city picker': () => tab(
+      CityPicker(
+        header: const SizedBox(),
+        countryCode: 'PK',
+        selected: null,
+        onCity: (_) {},
+        onGps: (_) {},
+      ),
+    ),
+    'masjid times': () => const MasjidTimesScreen(),
+    'fasting times': () => FastingTimesScreen(month: DateTime(2027, 2)),
+    'prayer ends sheet': () =>
+        sheet((c) => showPrayerEndsSheet(c, DateTime(2026, 12, 27, 23, 24))),
     'location sheet': () => sheet(showLocationSheet),
+    'tasbih history': () => TasbihHistoryScreen(
+      days: [
+        for (var i = 0; i < 9; i++)
+          TasbihDay(DateTime(2026, 12, 27 - i), [
+            for (final d in dhikrs) (d, 99999),
+          ]),
+      ],
+    ),
+    'empty tasbih history': () => const TasbihHistoryScreen(days: []),
+    'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
+  };
+
+  // Longer than any note on the site, with the notes as the site writes them.
+  final note = List.filled(60, 'یہ آزمائشی متن ہے جو صرف لمبائی دیکھتا ہے۔');
+  final typed = {'quran search': 'patience'};
+  final loadsAssets = {
+    ...typed.keys,
+    for (final n in screens.keys)
+      if (n.startsWith('mushaf')) n,
   };
 
   const variants = <(Size, double)>[
@@ -94,11 +168,23 @@ void main() {
               'lang': lang.code,
               'theme': lang == AppLang.en ? 1 : 2,
               'prayerAlerts': true,
+              'myEvents':
+                  '[{"id":1,"title":"Khandan ki salana dawat aur milad ki mehfil","month":6,"day":30,"remind":true},{"id":2,"title":"Umrah","month":1,"day":2,"year":1448}]',
               'quranReminder': true,
               'showUrdu': true,
+              'shift_dhuhr': -5,
+              'shift_isha': 10,
+              'jamaat_fajr': 23 * 60, // outside its time
+              'jamaat_dhuhr': 13 * 60 + 30,
+              'jamaat_maghrib': 5,
+              'jamaat_isha': 20 * 60 + 15,
+              'jamaat_jumuah': 13 * 60 + 45,
               'lastSurah': 3,
+              for (final q in QazaPrayer.values) 'qaza_${q.name}': 12345,
+              'qaza_made_up': 1234,
               'lastAyah': 1,
               'translationView': translation,
+              'extraTranslations': ['pashto_zakaria', 'english_rwwad'],
               'locName': 'Dera Ismail Khan, Pakistan',
               'locLat': 31.83,
               'locLon': 70.9,
@@ -109,6 +195,11 @@ void main() {
                 settings: settings,
                 repo: repo,
                 audio: FakeAudio(repo.surah(3)),
+                texts: FakeTexts(
+                  repo,
+                  body: name.endsWith('offline') ? null : note.join(' '),
+                  notes: '[1] ${note.join(' ')}\n[2] ${note.first}',
+                ),
                 textScale: scale,
               ),
             );
@@ -118,8 +209,26 @@ void main() {
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 500));
             }
+            if (typed[name] case final text?) {
+              await tester.enterText(find.byType(TextField), text);
+            }
+            if (loadsAssets.contains(name)) {
+              for (var i = 0; i < 4; i++) {
+                await tester.runAsync(
+                  () => Future<void>.delayed(const Duration(milliseconds: 100)),
+                );
+                await tester.pump(const Duration(milliseconds: 300));
+              }
+            }
             final reason = '$name ${lang.code} $size x$scale';
             expect(tester.takeException(), isNull, reason: reason);
+            if (loadsAssets.contains(name)) {
+              expect(
+                find.byType(CircularProgressIndicator),
+                findsNothing,
+                reason: '$reason is still loading',
+              );
+            }
             final lists = find.byType(Scrollable).evaluate().where((e) {
               final w = e.widget as Scrollable;
               return w.axisDirection == AxisDirection.down;

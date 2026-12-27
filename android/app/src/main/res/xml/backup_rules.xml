@@ -3,4 +3,5 @@
      the app over the 25 MB backup limit. -->
 <full-backup-content>
     <exclude domain="file" path="recitations/"/>
+    <exclude domain="file" path="quranenc/"/>
 </full-backup-content>

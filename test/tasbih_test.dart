@@ -5,7 +5,9 @@ import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_renderer.dart';
 import 'package:testing_project/features/tools/tasbih_bead_strand.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:testing_project/features/tools/tasbih_history_screen.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
+import 'package:testing_project/features/tools/tasbih_store.dart';
 
 import 'support/harness.dart';
 
@@ -77,6 +79,76 @@ void main() {
     await tester.tap(find.byTooltip('Reset'));
     await tester.pumpAndSettle();
     expect(prefs.getInt('tasbih_subhanallah'), 0);
+  });
+
+  testWidgets('a target can be picked, and the count is kept', (tester) async {
+    final prefs = await open(tester, {'tasbih_subhanallah': 83});
+    expect(find.text('17'), findsOneWidget); // 83 - 2 x 33
+    await tester.tap(find.text('of 33'));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_subhanallah'), 83); // The button is no bead.
+    await tester.tap(find.widgetWithText(ChoiceChip, '100'));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_target_subhanallah'), 100);
+    expect(find.text('of 100'), findsOneWidget);
+    expect(find.text('83'), findsNWidgets(2)); // Number and total
+    // Other wazifas keep their own target.
+    await tester.tap(find.text('Alhamdulillah'));
+    await tester.pumpAndSettle();
+    expect(find.text('of 33'), findsOneWidget);
+  });
+
+  testWidgets('a target can be typed, and zero is refused', (tester) async {
+    final prefs = await open(tester);
+    await tester.tap(find.text('of 33'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a number from 1 to 99999'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '70');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_target_subhanallah'), 70);
+    expect(find.text('of 70'), findsOneWidget);
+  });
+
+  testWidgets('history shows what was read, also after a reset', (
+    tester,
+  ) async {
+    await open(tester, {
+      'tasbih_day_2026-01-05': '{"durood":100,"kalima":7}',
+      'tasbih_day_2026-01-06': 'damaged',
+    });
+    for (var i = 0; i < 3; i++) {
+      await tester.tapAt(side(tester, left: true));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byTooltip('Reset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('History'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TasbihHistoryScreen), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Total 3'), findsOneWidget);
+    expect(find.text('5 Jan 2026'), findsOneWidget);
+    expect(find.text('Total 107'), findsOneWidget);
+    expect(find.text('6 Jan 2026'), findsNothing);
+  });
+
+  test('counts go to the day on which they were read', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = TasbihStore(await SharedPreferences.getInstance());
+    store.addOne(dhikrs[0], 1, DateTime(2026, 12, 27, 23, 59));
+    store.addOne(dhikrs[0], 2, DateTime(2026, 12, 28, 0, 1));
+    store.addOne(dhikrs[4], 1, DateTime(2026, 12, 28, 0, 2));
+    final days = store.history();
+    expect(days.map((d) => d.date.day), [28, 27]);
+    expect(days.first.counts.map((c) => (c.$1.id, c.$2)), [
+      ('subhanallah', 1),
+      ('durood', 1),
+    ]);
+    expect(store.count(dhikrs[0]), 2);
   });
 
   testWidgets('the chosen beads are saved and shown', (tester) async {
