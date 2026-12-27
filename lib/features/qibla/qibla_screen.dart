@@ -10,8 +10,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../prayer/location_sheet.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
@@ -33,7 +33,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
-    final cs = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final qibla = Qibla(Coordinates(s.location.lat, s.location.lon)).direction;
     final km =
         Geolocator.distanceBetween(
@@ -45,150 +45,134 @@ class _QiblaScreenState extends State<QiblaScreen> {
         1000;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      padding: const EdgeInsets.only(bottom: Gap.xl),
       children: [
-        Transform.translate(
-          offset: const Offset(-24, 0),
-          child: PageTitle(
-            'Qibla',
-            trailing: TextButton.icon(
-              onPressed: () => showLocationSheet(context),
-              icon: AppIcon(AppIcons.place, size: 16, color: cs.primary),
-              label: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 120),
-                child: Text(
-                  s.location.name.split(',').first,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: cs.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+        TabHeader(
+          title: 'Qibla',
+          locationName: s.location.name.split(',').first,
+          onLocationTap: () => showLocationSheet(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_hasCompass)
+                _liveCompass(qibla)
+              else
+                _StaticQibla(
+                  qibla: qibla,
+                  message:
+                      'A live compass needs a phone with a magnetic sensor.',
+                ),
+              const SizedBox(height: Gap.xl),
+              const Divider(),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kTouchTarget),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('Distance to Makkah', style: text.bodyLarge),
+                    ),
+                    const SizedBox(width: Gap.md),
+                    Text(
+                      '${_grouped(km.round())} km',
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (_hasCompass)
-          StreamBuilder<CompassEvent>(
-            stream: FlutterCompass.events,
-            builder: (context, snap) {
-              final heading = snap.data?.heading;
-              if (snap.hasError ||
-                  (snap.connectionState == ConnectionState.active &&
-                      heading == null)) {
-                return _StaticQibla(
-                  qibla: qibla,
-                  message: 'Compass sensor not available on this device.',
-                );
-              }
-              if (heading == null)
-                return const SizedBox(
-                  height: 320,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              final diff = ((qibla - heading + 540) % 360) - 180; // -180..180
-              final aligned = diff.abs() < 3;
-              if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
-              _wasAligned = aligned;
-              return Column(
-                children: [
-                  _Dial(heading: heading, qibla: qibla, aligned: aligned),
-                  const SizedBox(height: 8),
-                  Text(
-                    aligned
-                        ? 'You are facing the Qibla'
-                        : (diff > 0
-                              ? 'Turn right ${diff.abs().round()}°'
-                              : 'Turn left ${diff.abs().round()}°'),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: aligned ? cs.primary : cs.onSurface,
-                    ),
-                  ),
-                ],
-              );
-            },
-          )
-        else
-          _StaticQibla(
-            qibla: qibla,
-            message: 'A live compass needs a phone with a magnetic sensor.',
-          ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: _Stat(
-                label: 'Qibla bearing',
-                value: '${qibla.toStringAsFixed(1)}°',
-                sub: 'from true north',
+              const Divider(),
+              const SizedBox(height: Gap.md),
+              Text(
+                'Keep the phone flat and away from metal or magnets. If the needle drifts, move the phone in a figure-8 to calibrate the compass.',
+                style: text.bodyMedium,
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Stat(
-                label: 'Distance to Kaaba',
-                value: '${km.round()} km',
-                sub: 'Makkah',
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Keep the phone flat and away from metal or magnets. If the needle drifts, move the phone in a figure-8 to calibrate the compass.',
-          style: TextStyle(
-            color: cs.onSurface.withValues(alpha: 0.55),
-            fontSize: 12.5,
-            height: 1.5,
+            ],
           ),
         ),
       ],
     );
   }
+
+  static String _grouped(int n) => n.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]},',
+  );
+
+  Widget _liveCompass(double qibla) => StreamBuilder<CompassEvent>(
+    stream: FlutterCompass.events,
+    builder: (context, snap) {
+      final heading = snap.data?.heading;
+      if (snap.hasError ||
+          (snap.connectionState == ConnectionState.active && heading == null)) {
+        return _StaticQibla(
+          qibla: qibla,
+          message: 'Compass sensor not available on this device.',
+        );
+      }
+      if (heading == null) {
+        return const SizedBox(
+          height: _Dial.maxSize,
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      final diff = ((qibla - heading + 540) % 360) - 180; // -180..180
+      final aligned = diff.abs() < 3;
+      if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
+      _wasAligned = aligned;
+      return Column(
+        children: [
+          _Dial(heading: heading, qibla: qibla, aligned: aligned),
+          const SizedBox(height: Gap.md),
+          _Readout(
+            title: aligned
+                ? 'You are facing the Qibla'
+                : diff > 0
+                ? 'Turn right ${diff.abs().round()}°'
+                : 'Turn left ${diff.abs().round()}°',
+            detail: 'Qibla is ${qibla.round()}° from true north',
+            highlight: aligned,
+          ),
+        ],
+      );
+    },
+  );
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, required this.sub});
-  final String label, value, sub;
+class _Readout extends StatelessWidget {
+  const _Readout({
+    required this.title,
+    required this.detail,
+    this.highlight = false,
+  });
+  final String title;
+  final String detail;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.6),
-                fontSize: 12.5,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: cs.primary,
-              ),
-            ),
-            Text(
-              sub,
-              style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.5),
-                fontSize: 12,
-              ),
-            ),
-          ],
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 22,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+            color: highlight ? theme.colorScheme.primary : null,
+          ),
         ),
-      ),
+        Text(
+          detail,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium,
+        ),
+      ],
     );
   }
 }
@@ -199,20 +183,16 @@ class _StaticQibla extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _Dial(heading: 0, qibla: qibla, aligned: false),
-        const SizedBox(height: 8),
-        Text(
-          'Qibla is ${qibla.toStringAsFixed(0)}° clockwise from North',
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 4),
-        Text(message, textAlign: TextAlign.center),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    children: [
+      _Dial(heading: 0, qibla: qibla, aligned: false),
+      const SizedBox(height: Gap.md),
+      _Readout(
+        title: 'Qibla is ${qibla.round()}° clockwise from North',
+        detail: message,
+      ),
+    ],
+  );
 }
 
 /// Compass dial: the card rotates against the phone heading; the Kaaba marker sits at the Qibla bearing.
@@ -226,43 +206,51 @@ class _Dial extends StatelessWidget {
   final double qibla;
   final bool aligned;
 
+  static const double maxSize = 320;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final accent = aligned ? cs.primary : Brand.gold;
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Transform.rotate(
-            angle: -heading * math.pi / 180,
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _DialPainter(
-                qibla: qibla,
-                ring: cs.outlineVariant,
-                text: cs.onSurface,
-                accent: accent,
-                fill: Theme.of(context).cardTheme.color ?? cs.surface,
+    final colors = AppColors.of(context);
+    final accent = aligned ? cs.primary : colors.gold;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: maxSize),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Transform.rotate(
+              angle: -heading * math.pi / 180,
+              child: CustomPaint(
+                size: Size.infinite,
+                painter: _DialPainter(
+                  qibla: qibla,
+                  ring: colors.controlBorder,
+                  text: cs.onSurface,
+                  accent: accent,
+                  north: cs.primary,
+                  band: colors.goldOnBrandCard,
+                  fill: cs.surface,
+                ),
               ),
             ),
-          ),
-          // Fixed pointer at the top (the direction the phone points).
-          Positioned(
-            top: 0,
-            child: AppIcon(
-              AppIcons.arrowDropDownRounded,
-              size: 44,
-              color: aligned ? cs.primary : cs.onSurface,
+            // Fixed pointer at the top (the direction the phone points).
+            Positioned(
+              top: 0,
+              child: AppIcon(
+                AppIcons.arrowDropDownRounded,
+                size: 44,
+                color: aligned ? cs.primary : cs.onSurface,
+              ),
             ),
-          ),
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
-          ),
-        ],
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -275,9 +263,11 @@ class _DialPainter extends CustomPainter {
     required this.text,
     required this.accent,
     required this.fill,
+    required this.north,
+    required this.band,
   });
   final double qibla;
-  final Color ring, text, accent, fill;
+  final Color ring, text, accent, fill, north, band;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -312,9 +302,10 @@ class _DialPainter extends CustomPainter {
         text: TextSpan(
           text: t,
           style: TextStyle(
+            fontFamily: AppTheme.uiFont,
             color: col,
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -326,7 +317,7 @@ class _DialPainter extends CustomPainter {
       tp.paint(canvas, o);
     }
 
-    label('N', 0, Colors.redAccent);
+    label('N', 0, north);
     label('E', 90, text);
     label('S', 180, text);
     label('W', 270, text);
@@ -350,9 +341,19 @@ class _DialPainter extends CustomPainter {
       ),
       Paint()..color = const Color(0xFF111111),
     );
+    // Keeps the black Kaaba visible on the dark theme.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: kaaba, width: 30, height: 30),
+        const Radius.circular(6),
+      ),
+      Paint()
+        ..color = accent
+        ..style = PaintingStyle.stroke,
+    );
     canvas.drawRect(
       Rect.fromCenter(center: kaaba.translate(0, -6), width: 30, height: 4),
-      Paint()..color = Brand.gold,
+      Paint()..color = band,
     );
   }
 

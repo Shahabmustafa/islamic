@@ -41,7 +41,7 @@ const countries = <Country>[
   Country(code: 'AF', name: 'Afghanistan', flag: '🇦🇫', capital: 'Kabul', lat: 34.5553, lon: 69.2075, method: CalculationMethod.karachi, utcOffsetHours: 4.5, hanafi: true),
   Country(code: 'LK', name: 'Sri Lanka', flag: '🇱🇰', capital: 'Colombo', lat: 6.9271, lon: 79.8612, method: CalculationMethod.karachi, utcOffsetHours: 5.5),
   Country(code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', capital: 'Riyadh', lat: 24.7136, lon: 46.6753, method: CalculationMethod.umm_al_qura, utcOffsetHours: 3),
-  Country(code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', capital: 'Dubai', lat: 25.2048, lon: 55.2708, method: CalculationMethod.dubai, utcOffsetHours: 4),
+  Country(code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', capital: 'Abu Dhabi', lat: 24.4539, lon: 54.3773, method: CalculationMethod.dubai, utcOffsetHours: 4),
   Country(code: 'QA', name: 'Qatar', flag: '🇶🇦', capital: 'Doha', lat: 25.2854, lon: 51.5310, method: CalculationMethod.qatar, utcOffsetHours: 3),
   Country(code: 'KW', name: 'Kuwait', flag: '🇰🇼', capital: 'Kuwait City', lat: 29.3759, lon: 47.9774, method: CalculationMethod.kuwait, utcOffsetHours: 3),
   Country(code: 'BH', name: 'Bahrain', flag: '🇧🇭', capital: 'Manama', lat: 26.2285, lon: 50.5860, method: CalculationMethod.umm_al_qura, utcOffsetHours: 3),
@@ -71,4 +71,17 @@ Country? countryByCode(String? code) {
     if (c.code == code) return c;
   }
   return null;
+}
+
+/// Matches the English or translated name, or the city.
+List<Country> searchCountries(String query) {
+  final q = query.trim().toLowerCase();
+  return [
+    for (final c in countries)
+      if (q.isEmpty ||
+          c.name.toLowerCase().contains(q) ||
+          tr(c.name).contains(q) ||
+          c.capital.toLowerCase().contains(q))
+        c,
+  ];
 }

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
-import '../../core/app_icons.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/quran_repo.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
 
 /// First-launch flow: pick a language, then a country.
@@ -30,7 +29,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
     return Scaffold(
       body: SafeArea(
         child: AnimatedSwitcher(
@@ -38,129 +36,122 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           switchInCurve: Curves.easeOutCubic,
           transitionBuilder: (c, a) => FadeTransition(
             opacity: a,
-            child: SlideTransition(position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(a), child: c),
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0.06, 0),
+                end: Offset.zero,
+              ).animate(a),
+              child: c,
+            ),
           ),
-          child: KeyedSubtree(key: ValueKey(_step), child: _step == 0 ? _language(p) : _countryStep(p)),
+          child: KeyedSubtree(
+            key: ValueKey(_step),
+            child: _step == 0 ? _language() : _countryStep(),
+          ),
         ),
       ),
     );
   }
 
   // ── Step 1: language
-  Widget _language(Pal p) {
+  Widget _language() {
     final s = context.watch<AppSettings>();
+    final text = Theme.of(context).textTheme;
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+            padding: const EdgeInsets.all(Gap.page),
             children: [
-              FadeIn(
-                child: Column(children: [
-                  Container(
-                    width: 92,
-                    height: 92,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.dark ? const [Color(0xFF1E4A3B), Color(0xFF0F2B22)] : const [Color(0xFF2A7059), Color(0xFF163F32)]),
-                      boxShadow: [BoxShadow(color: p.accent.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))],
+              ArabicText(
+                context.read<QuranRepo>().bismillah,
+                size: 26,
+                isQuran: true,
+              ),
+              const SizedBox(height: Gap.xl),
+              Text('Welcome', style: text.headlineMedium),
+              const SizedBox(height: Gap.sm),
+              Text('Choose your language', style: text.bodyLarge),
+              Text(
+                'The whole app and the Quran translation will use it.',
+                style: text.bodyMedium,
+              ),
+              const SizedBox(height: Gap.lg),
+              RowGroup(
+                children: [
+                  for (final l in AppLang.values)
+                    _Choice(
+                      title: l.native,
+                      subtitle: l.english,
+                      selected: s.lang == l,
+                      onTap: () => s.setLang(l),
                     ),
-                    alignment: Alignment.center,
-                    child: const AppIcon(AppIcons.mosqueDome, size: 48, color: Colors.white),
-                  ),
-                  const SizedBox(height: 18),
-                  Text('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', textDirection: TextDirection.rtl, style: TextStyle(fontFamily: kArabicFont, fontSize: 26, height: 1.8, color: p.gold)),
-                  const SizedBox(height: 10),
-                  Text('Welcome', style: TextStyle(fontFamily: kSerif, fontSize: 40, fontWeight: FontWeight.w700, height: 1.1, color: p.ink)),
-                ]),
+                ],
               ),
-              const Ornament(padding: EdgeInsets.symmetric(vertical: 18)),
-              FadeIn(
-                index: 1,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Choose your language', style: TextStyle(fontFamily: kSerif, fontSize: 26, fontWeight: FontWeight.w700, color: p.ink)),
-                  const SizedBox(height: 6),
-                  Text('The whole app and the Quran translation will use it.', style: TextStyle(fontSize: 14.5, height: 1.45, color: p.muted)),
-                ]),
-              ),
-              const SizedBox(height: 18),
-              for (final l in AppLang.values)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _ChoiceCard(
-                    selected: s.lang == l,
-                    onTap: () => s.setLang(l),
-                    leading: Text(l.native, style: TextStyle(fontFamily: l == AppLang.ur ? kUrduFont : kSerif, fontSize: l == AppLang.ur ? 24 : 26, height: l == AppLang.ur ? 1.9 : 1.2, fontWeight: FontWeight.w700, color: p.ink)),
-                    sub: l.english,
-                  ),
-                ),
             ],
           ),
         ),
-        _BottomBar(primary: 'Continue', onPrimary: () => setState(() => _step = 1)),
+        _BottomBar(
+          primary: 'Continue',
+          onPrimary: () => setState(() => _step = 1),
+        ),
       ],
     );
   }
 
   // ── Step 2: country
-  Widget _countryStep(Pal p) {
+  Widget _countryStep() {
     context.watch<AppSettings>();
-    final q = _query.trim().toLowerCase();
-    final list = [
-      for (final c in countries)
-        if (q.isEmpty || c.name.toLowerCase().contains(q) || tr(c.name).contains(q) || c.capital.toLowerCase().contains(q)) c,
-    ];
+    final text = Theme.of(context).textTheme;
+    final list = searchCountries(_query);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 24, 0),
-          child: Row(children: [
-            IconButton(onPressed: () => setState(() => _step = 0), tooltip: tr('Back'), icon: AppIcon(chevStart(context), size: 28, color: p.ink)),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Choose your country', style: TextStyle(fontFamily: kSerif, fontSize: 30, fontWeight: FontWeight.w700, color: p.ink)),
-              const SizedBox(height: 6),
-              Text('We use it to set prayer times, calculation method and your first city.', style: TextStyle(fontSize: 14.5, height: 1.45, color: p.muted)),
-            ]),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 6, 24, 8),
-          child: TextField(
-            onChanged: (v) => setState(() => _query = v),
-            decoration: InputDecoration(
-              hintText: tr('Search country'),
-              prefixIcon: Padding(padding: const EdgeInsets.all(12), child: AppIcon(AppIcons.search, size: 20, color: p.muted)),
-              prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            ),
-          ),
-        ),
         Expanded(
-          child: list.isEmpty
-              ? Center(child: Text('No country found', style: TextStyle(color: p.muted)))
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
-                  itemCount: list.length,
-                  itemBuilder: (_, i) {
-                    final c = list[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _ChoiceCard(
-                        selected: _country?.code == c.code,
-                        onTap: () => setState(() => _country = c),
-                        compact: true,
-                        flag: c.flag,
-                        leading: Text(c.name, style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: p.ink)),
-                        sub: c.capital,
-                      ),
-                    );
-                  },
+          child: ListView(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BackButton(onPressed: () => setState(() => _step = 0)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.page,
+                  0,
+                  Gap.page,
+                  Gap.md,
                 ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Choose your country', style: text.headlineMedium),
+                    Text(
+                      'We use it to set prayer times, calculation method and your first city.',
+                      style: text.bodyMedium,
+                    ),
+                    const SizedBox(height: Gap.lg),
+                    SearchField(
+                      hint: 'Search country',
+                      onChanged: (v) => setState(() => _query = v),
+                    ),
+                  ],
+                ),
+              ),
+              if (list.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(Gap.page),
+                  child: Text('No country found', style: text.bodyMedium),
+                ),
+              for (final c in list)
+                _Choice(
+                  leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
+                  title: c.name,
+                  subtitle: c.capital,
+                  selected: _country?.code == c.code,
+                  onTap: () => setState(() => _country = c),
+                ),
+            ],
+          ),
         ),
         _BottomBar(
           primary: 'Get started',
@@ -174,56 +165,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _ChoiceCard extends StatelessWidget {
-  const _ChoiceCard({required this.selected, required this.onTap, required this.leading, required this.sub, this.flag, this.compact = false});
-  final bool selected, compact;
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+    this.leading,
+  });
+  final String title;
+  final String subtitle;
+  final bool selected;
   final VoidCallback onTap;
-  final Widget leading;
-  final String sub;
-  final String? flag;
+  final Widget? leading;
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      decoration: BoxDecoration(
-        color: selected ? p.accent.withValues(alpha: p.dark ? 0.16 : 0.08) : p.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: selected ? p.accent : p.line, width: selected ? 1.6 : 1),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 12 : 16),
-            child: Row(children: [
-              if (flag != null) ...[Text(flag!, style: const TextStyle(fontSize: 28)), const SizedBox(width: 14)],
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  leading,
-                  const SizedBox(height: 2),
-                  Text(sub, style: TextStyle(fontSize: 13, color: p.muted)),
-                ]),
-              ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: selected
-                    ? AppIcon(AppIcons.checkCircle, key: const ValueKey('on'), size: 26, color: p.accent)
-                    : Container(key: const ValueKey('off'), width: 22, height: 22, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: p.line, width: 1.6))),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppRow(
+    horizontalPadding: Gap.page,
+    leading: leading,
+    title: title,
+    subtitle: subtitle,
+    selected: selected,
+    trailing: PrayerCheck(value: selected),
+    onTap: onTap,
+  );
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.primary, required this.onPrimary, this.secondary, this.onSecondary, this.note});
+  const _BottomBar({
+    required this.primary,
+    required this.onPrimary,
+    this.secondary,
+    this.onSecondary,
+    this.note,
+  });
   final String primary;
   final VoidCallback? onPrimary;
   final String? secondary;
@@ -232,15 +207,26 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 14),
-      decoration: BoxDecoration(color: p.bg, border: Border(top: BorderSide(color: p.line))),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(width: double.infinity, child: FilledButton(onPressed: onPrimary, child: Text(primary))),
-        if (secondary != null) TextButton(onPressed: onSecondary, child: Text(secondary!, style: TextStyle(color: p.muted, fontWeight: FontWeight.w600))),
-        if (note != null) Text(note!, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: p.muted)),
-      ]),
+      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.md, Gap.page, Gap.md),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.of(context).hairline)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(onPressed: onPrimary, child: Text(primary)),
+          if (secondary != null)
+            TextButton(onPressed: onSecondary, child: Text(secondary!)),
+          if (note != null)
+            Text(
+              note!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+        ],
+      ),
     );
   }
 }

@@ -13,6 +13,9 @@ class AppLocation {
     this.utcOffsetHours,
   });
 
+  /// Shown until the city name of a GPS location is known.
+  static const unnamed = 'Current location';
+
   final String name;
   final double lat;
   final double lon;
@@ -191,7 +194,7 @@ class AppSettings extends ChangeNotifier {
     location = lat == null
         ? cityList.first
         : AppLocation(
-            name: _p.getString('locName') ?? 'My location',
+            name: _cleanName(_p.getString('locName')),
             lat: lat,
             lon: _p.getDouble('locLon') ?? 0,
             utcOffsetHours: _p.getDouble('locOffset'),
@@ -199,6 +202,12 @@ class AppSettings extends ChangeNotifier {
   }
 
   final SharedPreferences _p;
+
+  /// Older versions saved "My location (34.17, 71.87)" as the name.
+  static String _cleanName(String? saved) =>
+      saved == null || saved.startsWith('My location')
+      ? AppLocation.unnamed
+      : saved;
 
   late ThemeMode themeMode;
   late String reciterId;
@@ -286,6 +295,29 @@ class AppSettings extends ChangeNotifier {
       _p.setDouble('locOffset', l.utcOffsetHours!);
     }
   }, reschedule: true);
+
+  /// Names a GPS [at] once its city is known. Does nothing if the user has
+  /// chosen another location in the meantime.
+  void namePlace(AppLocation at, {String? city, String? country}) {
+    if (location.lat != at.lat || location.lon != at.lon) return;
+    // Only fills in the label; method and Asr school stay as chosen.
+    if (countryCode == null && countryByCode(country) != null) {
+      countryCode = country;
+      _p.setString('country', country!);
+    }
+    if (city == null) {
+      notifyListeners();
+      return;
+    }
+    setLocation(
+      AppLocation(
+        name: city,
+        lat: at.lat,
+        lon: at.lon,
+        utcOffsetHours: at.utcOffsetHours,
+      ),
+    );
+  }
 
   void setPrayerAlerts(bool v) => _save(() {
     prayerAlerts = v;

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart' hide Text;
-import '../../core/l10n.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
+import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../shell.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -18,6 +18,7 @@ class QuranScreen extends StatefulWidget {
 }
 
 class _QuranScreenState extends State<QuranScreen> {
+  final _search = GlobalKey<SearchFieldState>();
   int _tab = 0;
   String _query = '';
 
@@ -25,85 +26,71 @@ class _QuranScreenState extends State<QuranScreen> {
   Widget build(BuildContext context) {
     final repo = context.read<QuranRepo>();
     final s = context.watch<AppSettings>();
-    final p = context.pal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PageTitle('Quran', arabic: 'القرآن الكريم'),
+        const TabHeader(title: 'Quran'),
         TextTabs(
           labels: const ['Surah', 'Juz', 'Bookmarks'],
           index: _tab,
-          onChanged: (i) => setState(() => _tab = i),
+          onChanged: (i) => setState(() {
+            _tab = i;
+            _query = '';
+          }),
         ),
         if (_tab == 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-            child: TextField(
+            padding: const EdgeInsets.fromLTRB(
+              Gap.page,
+              Gap.md,
+              Gap.page,
+              Gap.xs,
+            ),
+            child: SearchField(
+              key: _search,
+              hint: 'Search by name or number',
               onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: context.tr('Search by name or number'),
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: AppIcon(AppIcons.search, size: 20, color: p.muted),
-                ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 30),
-              ),
             ),
           ),
         Expanded(
           child: switch (_tab) {
-            0 => _SurahList(surahs: repo.search(_query)),
+            0 => _surahs(repo.search(_query)),
             1 => _JuzList(repo: repo),
-            _ => _BookmarkList(repo: repo, settings: s),
+            _ => _BookmarkList(
+              repo: repo,
+              settings: s,
+              onOpenQuran: () => setState(() => _tab = 0),
+            ),
           },
         ),
       ],
     );
   }
-}
 
-class _SurahList extends StatelessWidget {
-  const _SurahList({required this.surahs});
-  final List<Surah> surahs;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    if (surahs.isEmpty)
-      return Center(
-        child: Text('No surah found', style: TextStyle(color: p.muted)),
+  Widget _surahs(List<Surah> surahs) {
+    if (surahs.isEmpty) {
+      return StateMessage(
+        icon: AppIcons.search,
+        title: 'No surah found for "${_query.trim()}"',
+        message: 'Check the spelling, or search by number, such as 36.',
+        secondaryLabel: 'Clear search',
+        onSecondary: () => _search.currentState?.clear(),
       );
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 16),
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: Gap.lg),
       itemCount: surahs.length,
-      itemBuilder: (_, i) {
+      separatorBuilder: (_, _) =>
+          const Divider(indent: Gap.page, endIndent: Gap.page),
+      itemBuilder: (context, i) {
         final s = surahs[i];
-        return Row1(
+        return SurahRow(
+          numberBadge: NumberMark(s.number),
+          name: s.englishName,
+          meaning: s.meaning,
+          ayahCount: s.ayahs.length,
+          arabicName: s.shortArabicName,
           onTap: () => openSurah(context, s),
-          leading: NumberMark(s.number),
-          title: Text(
-            s.englishName,
-            style: TextStyle(
-              fontFamily: kSerif,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: p.ink,
-            ),
-          ),
-          subtitle: Text(
-            '${s.meaning}  ·  ${s.ayahs.length} ayahs',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, color: p.muted),
-          ),
-          trailing: Text(
-            s.arabicName,
-            style: TextStyle(
-              fontFamily: kArabicFont,
-              fontSize: 25,
-              color: p.accent,
-            ),
-          ),
         );
       },
     );
@@ -116,36 +103,20 @@ class _JuzList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 16),
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: Gap.lg),
       itemCount: repo.juzStarts.length,
-      itemBuilder: (_, i) {
+      separatorBuilder: (_, _) =>
+          const Divider(indent: Gap.page, endIndent: Gap.page),
+      itemBuilder: (context, i) {
         final j = repo.juzStarts[i];
-        return Row1(
-          onTap: () => openSurah(context, j.surah, ayah: j.ayah),
+        return AppRow(
+          horizontalPadding: Gap.page,
           leading: NumberMark(j.juz),
-          title: Text(
-            'Juz ${j.juz}',
-            style: TextStyle(
-              fontFamily: kSerif,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: p.ink,
-            ),
-          ),
-          subtitle: Text(
-            'From ${j.surah.englishName}, ayah ${j.ayah}',
-            style: TextStyle(fontSize: 12.5, color: p.muted),
-          ),
-          trailing: Text(
-            j.surah.arabicName,
-            style: TextStyle(
-              fontFamily: kArabicFont,
-              fontSize: 22,
-              color: p.accent,
-            ),
-          ),
+          title: 'Juz ${j.juz}',
+          subtitle: 'From ${j.surah.englishName}, ayah ${j.ayah}',
+          trailing: RowArabic(j.surah.shortArabicName),
+          onTap: () => openSurah(context, j.surah, ayah: j.ayah),
         );
       },
     );
@@ -153,70 +124,78 @@ class _JuzList extends StatelessWidget {
 }
 
 class _BookmarkList extends StatelessWidget {
-  const _BookmarkList({required this.repo, required this.settings});
+  const _BookmarkList({
+    required this.repo,
+    required this.settings,
+    required this.onOpenQuran,
+  });
   final QuranRepo repo;
   final AppSettings settings;
+  final VoidCallback onOpenQuran;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
     if (settings.bookmarks.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppIcon(AppIcons.bookmarkAddOutlined, size: 34, color: p.gold),
-              const SizedBox(height: 12),
-              Text(
-                'Nothing saved yet',
-                style: TextStyle(
-                  fontFamily: kSerif,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: p.ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Tap any ayah while reading and choose Bookmark.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: p.muted),
-              ),
-            ],
-          ),
-        ),
+      return StateMessage(
+        icon: AppIcons.bookmarkAddOutlined,
+        title: 'Nothing saved yet',
+        message: 'Tap any ayah while reading and choose Bookmark.',
+        primaryLabel: 'Open Quran',
+        onPrimary: onOpenQuran,
       );
     }
-    return ListView.builder(
+    final text = Theme.of(context).textTheme;
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: Gap.lg),
       itemCount: settings.bookmarks.length,
-      itemBuilder: (_, i) {
+      separatorBuilder: (_, _) =>
+          const Divider(indent: Gap.page, endIndent: Gap.page),
+      itemBuilder: (context, i) {
         final parts = settings.bookmarks[i].split(':');
         final sur = repo.surah(int.parse(parts[0]));
         final n = int.parse(parts[1]);
         final ay = sur.ayahs[n - 1];
-        return Row1(
+        return InkWell(
           onTap: () => openSurah(context, sur, ayah: n),
-          leading: NumberMark(n),
-          title: Text(
-            sur.englishName,
-            style: TextStyle(
-              fontFamily: kSerif,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: p.ink,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              Gap.page,
+              Gap.sm,
+              Gap.sm,
+              Gap.sm,
             ),
-          ),
-          subtitle: Text(
-            L10n.isUr ? ay.urdu : ay.english,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, color: p.muted),
-          ),
-          trailing: IconButton(
-            icon: AppIcon(AppIcons.deleteOutline, color: p.muted),
-            onPressed: () => settings.toggleBookmark(sur.number, n),
+            child: Row(
+              children: [
+                NumberMark(n),
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(sur.englishName, style: text.bodyLarge),
+                      Text(
+                        L10n.isUr ? ay.urdu : ay.english,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.tr('Remove bookmark'),
+                  constraints: const BoxConstraints.tightFor(
+                    width: kTouchTarget,
+                    height: kTouchTarget,
+                  ),
+                  icon: AppIcon(
+                    AppIcons.deleteOutline,
+                    color: AppColors.of(context).muted,
+                  ),
+                  onPressed: () => settings.toggleBookmark(sur.number, n),
+                ),
+              ],
+            ),
           ),
         );
       },

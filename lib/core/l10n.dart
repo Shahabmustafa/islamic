@@ -27,7 +27,7 @@ String trUpper(String s) => L10n.isUr ? tr(s) : s.toUpperCase();
 /// Translate a UI string. English is the source text, so anything unknown is returned unchanged.
 String tr(String s) {
   if (L10n.lang == AppLang.en) return s;
-  final exact = _ur[s];
+  final exact = _ur[s] ?? _tok[s];
   if (exact != null) return exact;
   for (final p in _patterns) {
     final m = p.$1.firstMatch(s);
@@ -124,7 +124,6 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^Turn right (\d+)°$'), (m) => 'دائیں مڑیں ${m[1]}°'),
   (RegExp(r'^Turn left (\d+)°$'), (m) => 'بائیں مڑیں ${m[1]}°'),
   (RegExp(r'^Qibla is (\d+)° clockwise from North$'), (m) => 'قبلہ شمال سے ${m[1]}° گھڑی کی سمت میں ہے'),
-  (RegExp(r'^(\d+) km$'), (m) => '${m[1]} کلومیٹر'),
   (RegExp(r'^(\d+(?:\.\d+)?) m$'), (m) => '${m[1]} میٹر'),
   (RegExp(r'^(\d+) d$'), (m) => '${m[1]} دن'),
   (RegExp(r'^In (\d+) days$'), (m) => '${m[1]} دن بعد'),
@@ -136,6 +135,25 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r"^It's time for (.+)$"), (m) => '${tr(m[1]!)} کا وقت ہو گیا'),
   (RegExp(r'^Continue from Surah (\d+), ayah (\d+)\.$'), (m) => 'سورۃ ${m[1]}، آیت ${m[2]} سے جاری رکھیں۔'),
   (RegExp(r'^Juz (\d+)$'), (m) => 'پارہ ${m[1]}'),
+  (RegExp(r'^in less than a minute$'), (m) => 'ایک منٹ سے کم میں'),
+  (RegExp(r'^in (\d+) hours?$'), (m) => '${m[1]} گھنٹے میں'),
+  (RegExp(r'^in (\d+) minutes?$'), (m) => '${m[1]} منٹ میں'),
+  (RegExp(r'^in (\d+) hours? (\d+) minutes?$'), (m) => '${m[1]} گھنٹے ${m[2]} منٹ میں'),
+  (RegExp(r'^Next prayer in (.+)$'), (m) => 'اگلی نماز · ${tr(m[1]!)}'),
+  (RegExp(r'^(\d+) of 5 prayed$'), (m) => '5 میں سے ${m[1]} ادا کیں'),
+  (RegExp(r'^(\d+) days$'), (m) => '${m[1]} دن'),
+  (RegExp(r'^(.+), in (\d+) days$'), (m) => '${tr(m[1]!)}، ${m[2]} دن بعد'),
+  (RegExp(r'^Night of (.+) to (.+)$'), (m) => '${m[1]} اور ${m[2]} کی درمیانی رات'),
+  (RegExp(r'^(\d+) masajid within (\d+) km$'), (m) => '${m[2]} کلومیٹر کے اندر ${m[1]} مساجد'),
+  (RegExp(r'^No masjid found within (\d+) km$'), (m) => '${m[1]} کلومیٹر کے اندر کوئی مسجد نہیں ملی'),
+  (RegExp(r'^Show within (\d+) km$'), (m) => '${m[1]} کلومیٹر تک دکھائیں'),
+  (RegExp(r'^No surah found for "(.+)"$'), (m) => '"${m[1]}" کے لیے کوئی سورۃ نہیں ملی'),
+  (RegExp(r'^(\d+) ayahs, (.+)$'), (m) => '${m[1]} آیات'),
+  (RegExp(r'^(.+)\. (Meccan|Medinan), (\d+) ayahs$'), (m) => '${m[2] == 'Meccan' ? 'مکی' : 'مدنی'}، ${m[3]} آیات'),
+  (RegExp(r'^(.+), ayah (\d+)$'), (m) => '${m[1]}، آیت ${m[2]}'),
+  (RegExp(r'^Listen, (.+)$'), (m) => 'سنیں، ${m[1]}'),
+  (RegExp(r'^Qibla is (\d+)° from true north$'), (m) => 'قبلہ حقیقی شمال سے ${m[1]}° پر ہے'),
+  (RegExp(r'^([\d,.]+) km$'), (m) => '${m[1]} کلومیٹر'),
   (RegExp(r'^(\d+) ayahs$'), (m) => '${m[1]} آیات'),
   (RegExp(r'^(.+)  ·  (\d+) ayahs$'), (m) => '${m[2]} آیات'),
   (RegExp(r'^(.+)  ·  (Meccan|Medinan)  ·  (\d+) ayahs$'), (m) => '${m[2] == 'Meccan' ? 'مکی' : 'مدنی'}  ·  ${m[3]} آیات'),
@@ -145,7 +163,7 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(\d+)-day streak$'), (m) => '${m[1]} دن کا تسلسل'),
   (RegExp(r'^Enter the (silver|gold) price to see the nisab\.$'), (m) => 'نصاب دیکھنے کے لیے ${m[1] == 'silver' ? 'چاندی' : 'سونے'} کی قیمت درج کریں۔'),
   (
-    RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in More → Settings\. Times can differ from your local masjid by a few minutes\.$'),
+    RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in Settings\. Times can differ from your local masjid by a few minutes\.$'),
     (m) => '${m[1]} · ${m[2] == 'Hanafi' ? 'حنفی' : 'معیاری'} عصر۔ ترتیبات میں تبدیل کریں۔ اوقات آپ کی مقامی مسجد سے چند منٹ مختلف ہو سکتے ہیں۔'
   ),
 ];
@@ -165,6 +183,18 @@ const _tok = <String, String>{
 final _tokenRe = RegExp('\\b(${(_tok.keys.toList()..sort((a, b) => b.length.compareTo(a.length))).map(RegExp.escape).join('|')})\\b');
 
 const _ur = <String, String>{
+  // shared
+  'Current location': 'موجودہ مقام', 'Clear search': 'تلاش صاف کریں', 'Next': 'اگلی', 'Now': 'ابھی', 'Open settings': 'سیٹنگز کھولیں',
+  'Previous ayah': 'پچھلی آیت', 'Next ayah': 'اگلی آیت', 'Play': 'چلائیں', 'Pause': 'روکیں', 'Stop recitation': 'تلاوت بند کریں',
+  'Previous day': 'پچھلا دن', 'Next day': 'اگلا دن', 'Previous month': 'پچھلا مہینہ', 'Next month': 'اگلا مہینہ', 'Decrease': 'کم کریں', 'Increase': 'بڑھائیں',
+  'Assalamu alaikum': 'السلام علیکم', 'Asr: Hanafi': 'عصر: حنفی',
+  'Check the spelling, or search by number, such as 36.': 'ہجے دیکھیں، یا نمبر سے تلاش کریں، جیسے 36۔',
+  'Open Quran': 'قرآن کھولیں', 'Could not load masajid': 'مساجد لوڈ نہیں ہو سکیں', 'Masjid (name not known)': 'مسجد (نام معلوم نہیں)',
+  'Some masajid are not on the map yet.': 'کچھ مساجد ابھی نقشے پر موجود نہیں۔', 'Add a missing masjid': 'مسجد شامل کریں',
+  'Distance to Makkah': 'مکہ مکرمہ تک فاصلہ', 'Enter a number, for example 1500.50': 'ایک عدد لکھیں، مثلاً 1500.50',
+  'Next prayer with live countdown': 'اگلی نماز اور لائیو کاؤنٹ ڈاؤن', 'Hijri adjustment': 'ہجری تاریخ کی تبدیلی',
+  'Try another word, or clear the search.': 'کوئی اور لفظ آزمائیں، یا تلاش صاف کریں۔',
+  'Search city': 'شہر تلاش کریں', 'No city found': 'کوئی شہر نہیں ملا',
   // navigation
   'Home': 'ہوم', 'Quran': 'قرآن', 'Prayer': 'نماز', 'Qibla': 'قبلہ', 'Masjid': 'مسجد',
   // prayers
@@ -215,7 +245,7 @@ const _ur = <String, String>{
   // tools
   '99 Names of Allah': 'اللہ کے ۹۹ نام', 'Masnoon Duas': 'مسنون دعائیں', 'Search duas': 'دعائیں تلاش کریں', 'All': 'سب', 'No dua found': 'کوئی دعا نہیں ملی',
   'Hijri Calendar': 'ہجری کیلنڈر', 'Upcoming events': 'آنے والی تقریبات',
-  'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in More → Settings → Hijri date adjustment.':
+  'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings → Hijri adjustment.':
       'ہجری تاریخیں حساب سے نکالی جاتی ہیں اور مقامی رویتِ ہلال سے ایک دن مختلف ہو سکتی ہیں۔ ترتیبات ← ہجری تاریخ کی تبدیلی میں درست کریں۔',
   'Islamic New Year': 'اسلامی نیا سال', 'Day of Ashura': 'یومِ عاشورہ', 'First of Ramadan': 'آغازِ رمضان', 'Laylat al-Qadr (27th night, traditionally)': 'شبِ قدر (۲۷ویں رات)',
   'Eid ul-Fitr': 'عید الفطر', 'Day of Arafah': 'یومِ عرفہ', 'Eid ul-Adha': 'عید الاضحیٰ',

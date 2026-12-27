@@ -6,7 +6,7 @@ import 'package:home_widget/home_widget.dart';
 import 'l10n.dart';
 import 'prayer_service.dart';
 import 'settings.dart';
-import 'theme.dart';
+import 'format.dart';
 
 /// Feeds the home-screen prayer-times widget.
 ///
@@ -70,8 +70,9 @@ class WidgetService {
   static Future<bool> requestPin() async {
     if (!supported || !Platform.isAndroid) return false;
     try {
-      if (!(await HomeWidget.isRequestPinWidgetSupported() ?? false))
+      if (!(await HomeWidget.isRequestPinWidgetSupported() ?? false)) {
         return false;
+      }
       await HomeWidget.requestPinWidget(qualifiedAndroidName: androidProvider);
       return true;
     } catch (e) {

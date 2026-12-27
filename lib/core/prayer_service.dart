@@ -47,13 +47,14 @@ class PrayerDay {
     return null;
   }
 
-  /// The prayer whose time we are currently in (null before Fajr).
+  /// The prayer whose time we are currently in. Null before Fajr, and between
+  /// sunrise and Dhuhr: sunrise ends Fajr and is not a prayer itself.
   PrayerEntry? current(DateTime now) {
     PrayerEntry? cur;
     for (final e in entries) {
       if (!e.instant.isAfter(now)) cur = e;
     }
-    return cur;
+    return cur != null && cur.isFard ? cur : null;
   }
 }
 
@@ -177,11 +178,20 @@ HijriCalendar hijriFor(DateTime d, int offsetDays) => HijriCalendar.fromDate(
 );
 
 class IslamicEvent {
-  const IslamicEvent(this.name, this.urdu, this.month, this.day);
+  const IslamicEvent(
+    this.name,
+    this.urdu,
+    this.month,
+    this.day, {
+    this.isNight = false,
+  });
   final String name;
   final String urdu;
   final int month;
   final int day;
+
+  /// Observed in the night that begins at the Maghrib before the date.
+  final bool isNight;
 }
 
 const islamicEvents = <IslamicEvent>[
@@ -193,6 +203,7 @@ const islamicEvents = <IslamicEvent>[
     'شبِ قدر (۲۷ویں رات)',
     9,
     27,
+    isNight: true,
   ),
   IslamicEvent('Eid ul-Fitr', 'عید الفطر', 10, 1),
   IslamicEvent('Day of Arafah', 'یومِ عرفہ', 12, 9),
@@ -218,8 +229,9 @@ List<UpcomingEvent> upcomingEvents(
     final day = start.add(Duration(days: i));
     final h = hijriFor(day, offsetDays);
     for (final e in islamicEvents) {
-      if (e.month == h.hMonth && e.day == h.hDay)
+      if (e.month == h.hMonth && e.day == h.hDay) {
         out.add(UpcomingEvent(e, day, i));
+      }
     }
   }
   return out;

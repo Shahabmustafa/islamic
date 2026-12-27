@@ -38,6 +38,9 @@ class Surah {
   final bool meccan;
   final List<Ayah> ayahs;
 
+  /// The name without the leading word "Surah", for lists.
+  String get shortArabicName => arabicName.replaceFirst(RegExp(r'^\S+ '), '');
+
   /// Every surah except Al-Fatihah (where it is ayah 1) and At-Tawbah starts with Bismillah.
   bool get hasBismillah => number != 1 && number != 9;
 }
@@ -68,6 +71,9 @@ class QuranRepo {
   }
 
   Surah surah(int n) => surahs[n - 1];
+
+  /// The Bismillah exactly as the source text has it (Al-Fatihah, ayah 1).
+  String get bismillah => surahs.first.ayahs.first.arabic;
 
   int get totalAyahs => surahs.fold(0, (a, s) => a + s.ayahs.length);
 

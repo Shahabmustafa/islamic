@@ -10,7 +10,8 @@ import 'core/notification_service.dart';
 import 'core/quran_repo.dart';
 import 'core/settings.dart';
 import 'core/widget_service.dart';
-import 'core/theme.dart';
+import 'core/location_service.dart';
+import 'core/ui/app_theme.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell.dart';
 
@@ -50,6 +51,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _settings.onScheduleChanged = _sync;
+    nameCurrentPlace(_settings);
     _sync(); // top up the next 7 days of prayer alerts on every launch
   }
 
@@ -78,8 +80,8 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
         builder: (context, s, _) => MaterialApp(
           title: 'Noor – Islamic Companion',
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(Brightness.light),
-          darkTheme: buildTheme(Brightness.dark),
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
           themeMode: s.themeMode,
           locale: s.lang.locale,
           supportedLocales: [for (final l in AppLang.values) l.locale],

@@ -5,11 +5,11 @@ import '../../core/l10n.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
-import '../../core/app_icons.dart';
 import '../../core/prayer_service.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/format.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import 'location_sheet.dart';
 
 class PrayerScreen extends StatefulWidget {
@@ -43,93 +43,61 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _day.month == _now.month &&
       _day.day == _now.day;
 
-  static const _wd = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-  static const _mo = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
-    final p = context.pal;
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
     final day = computePrayerDay(s, _day);
     final next = nextPrayerFrom(s, _now);
     final current = _isToday ? day.current(_now) : null;
     final h = hijriFor(_day, s.hijriOffset);
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 28),
+      padding: const EdgeInsets.only(bottom: Gap.xl),
       children: [
-        PageTitle(
-          'Prayer times',
-          trailing: TextButton.icon(
-            onPressed: () => showLocationSheet(context),
-            icon: AppIcon(AppIcons.place, size: 16, color: p.accent),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
-              child: Text(
-                s.location.name.split(',').first,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: p.accent, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
+        TabHeader(
+          title: 'Prayer times',
+          locationName: s.location.name.split(',').first,
+          onLocationTap: () => showLocationSheet(context),
         ),
         if (_isToday)
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 6, 24, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.page,
+              vertical: Gap.sm,
+            ),
+            child: Wrap(
+              spacing: Gap.sm,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(
                   fmtCountdown(next.instant.difference(_now)),
                   style: TextStyle(
-                    fontFamily: kSerif,
-                    fontSize: 52,
-                    height: 1.1,
-                    fontWeight: FontWeight.w700,
-                    color: p.accent,
+                    fontSize: 34,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.primary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  'until ${next.name}',
-                  style: TextStyle(fontSize: 16, color: p.muted),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Gap.xs),
+                  child: Text('until ${next.name}', style: text.bodyMedium),
                 ),
               ],
             ),
           ),
-        const Ornament(padding: EdgeInsets.fromLTRB(24, 14, 24, 4)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+          padding: const EdgeInsets.symmetric(vertical: Gap.sm),
           child: Row(
             children: [
-              IconButton(
+              _DayButton(
+                label: 'Previous day',
+                icon: chevStart(context),
                 onPressed: () => setState(
-                  () => _day = _day.subtract(const Duration(days: 1)),
+                  () => _day = DateTime(_day.year, _day.month, _day.day - 1),
                 ),
-                icon: AppIcon(chevStart(context), color: p.ink),
               ),
               Expanded(
                 child: InkWell(
@@ -137,47 +105,57 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   child: Column(
                     children: [
                       Text(
-                        '${_wd[_day.weekday - 1]}, ${_day.day} ${_mo[_day.month - 1]} ${_day.year}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
+                        '${weekdayNames[_day.weekday - 1]}, ${fmtDate(_day)}',
+                        textAlign: TextAlign.center,
+                        style: text.titleSmall,
                       ),
                       Text(
                         '${h.hDay} ${hijriMonthsEn[h.hMonth - 1]} ${h.hYear} AH',
-                        style: TextStyle(
-                          fontFamily: kSerif,
-                          fontSize: 15,
-                          color: p.gold,
-                        ),
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium,
                       ),
                     ],
                   ),
                 ),
               ),
-              IconButton(
-                onPressed: () =>
-                    setState(() => _day = _day.add(const Duration(days: 1))),
-                icon: AppIcon(chevEnd(context), color: p.ink),
+              _DayButton(
+                label: 'Next day',
+                icon: chevEnd(context),
+                onPressed: () => setState(
+                  () => _day = DateTime(_day.year, _day.month, _day.day + 1),
+                ),
               ),
             ],
           ),
         ),
-        for (var i = 0; i < day.entries.length; i++)
-          _PrayerRow(
-            entry: day.entries[i],
-            isCurrent: current?.key == day.entries[i].key,
-            isNext:
-                _isToday &&
-                next.key == day.entries[i].key &&
-                next.instant.day == day.entries[i].instant.day,
-            last: i == day.entries.length - 1,
-          ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+          padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+          child: PrayerTimesList(
+            entries: [
+              for (final e in day.entries)
+                PrayerRowData(
+                  name: e.name,
+                  time: fmtTime(e.wall),
+                  arabicName: L10n.isUr || !e.isFard ? null : e.arabic,
+                  isPrayer: e.isFard,
+                  isCurrent: current?.key == e.key,
+                  isPast:
+                      _isToday &&
+                      !e.instant.isAfter(_now) &&
+                      current?.key != e.key,
+                  isNext:
+                      _isToday &&
+                      next.key == e.key &&
+                      next.instant.isAtSameMomentAs(e.instant),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
           child: Text(
-            '${methodLabels[s.method]} · ${s.hanafi ? 'Hanafi' : 'Standard'} Asr. Change in More → Settings. Times can differ from your local masjid by a few minutes.',
-            style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.5),
+            '${methodLabels[s.method]} · ${s.hanafi ? 'Hanafi' : 'Standard'} Asr. Change in Settings. Times can differ from your local masjid by a few minutes.',
+            style: text.bodySmall,
           ),
         ),
       ],
@@ -185,99 +163,27 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 }
 
-class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({
-    required this.entry,
-    required this.isCurrent,
-    required this.isNext,
-    required this.last,
+class _DayButton extends StatelessWidget {
+  const _DayButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
   });
-  final PrayerEntry entry;
-  final bool isCurrent;
-  final bool isNext;
-  final bool last;
+  final String label;
+  final String icon;
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    final fard = entry.isFard;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        decoration: BoxDecoration(
-          color: isNext
-              ? p.accent.withValues(alpha: p.dark ? 0.16 : 0.08)
-              : p.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isNext ? p.accent.withValues(alpha: 0.6) : p.line,
-            width: isNext ? 1.4 : 1,
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 15, 18, 15),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 26,
-              child: AppIcon(
-                entry.icon,
-                size: 22,
-                color: fard ? p.accent : p.muted,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    entry.name,
-                    style: TextStyle(
-                      fontFamily: kSerif,
-                      fontSize: 23,
-                      fontWeight: fard ? FontWeight.w700 : FontWeight.w400,
-                      color: fard ? p.ink : p.muted,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  if (!L10n.isUr)
-                  Text(
-                    entry.arabic,
-                    style: TextStyle(
-                      fontFamily: kArabicFont,
-                      fontSize: 17,
-                      color: p.gold,
-                    ),
-                  ),
-                  if (isCurrent) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      'NOW',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        letterSpacing: 1.4,
-                        fontWeight: FontWeight.w800,
-                        color: p.accent,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Text(
-              fmtTime(entry.wall),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: fard ? p.ink : p.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+    child: IconButton(
+      tooltip: context.tr(label),
+      constraints: const BoxConstraints.tightFor(
+        width: kTouchTarget,
+        height: kTouchTarget,
       ),
-    );
-  }
+      onPressed: onPressed,
+      icon: AppIcon(icon),
+    ),
+  );
 }

@@ -1,0 +1,90 @@
+name: Build APK
+
+# Checks the code, builds an Android APK and publishes it on the Releases page
+# under the "test-apk" tag, where a phone can download it directly.
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          channel: stable
+          flutter-version: 3.35.3
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # The release build is signed with the debug key. Keeping one key between
+      # builds lets a new APK install over the previous one.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: test-signing-key-v1
+
+      - name: Create the test signing key
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build the APK
+        run: |
+          flutter build apk --release --build-number=$((GITHUB_RUN_NUMBER + 1))
+          cp build/app/outputs/flutter-apk/app-release.apk islamic-app.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: islamic-app
+          path: islamic-app.apk
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Only one run at a time may replace the shared release.
+    concurrency:
+      group: publish-test-apk
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: islamic-app
+
+      - name: Replace the test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh release delete test-apk --cleanup-tag --yes || true
+          gh release create test-apk islamic-app.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Test APK (build $GITHUB_RUN_NUMBER)" \
+            --notes "Test build from \`$BRANCH\` at $GITHUB_SHA. Not a store release."

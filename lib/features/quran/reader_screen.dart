@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:flutter/services.dart';
@@ -8,12 +7,13 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../core/audio_controller.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/format.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
+import '../../core/ui/quran_text.dart';
 import '../../data/reciters.dart';
 import 'audio_bar.dart';
 import 'now_playing_screen.dart';
-import 'reciter_avatar.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 
@@ -86,17 +86,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                '${s.englishName} • Ayah ${a.number}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                ),
-              ),
-            ),
+            SheetHeader('${s.englishName} • Ayah ${a.number}'),
             ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
               leading: const AppIcon(AppIcons.playArrowRounded),
               title: const Text('Play from this ayah'),
               onTap: () {
@@ -105,6 +97,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               },
             ),
             ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
               leading: AppIcon(
                 settings.isBookmarked(s.number, a.number)
                     ? AppIcons.bookmarkRemove
@@ -121,6 +114,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               },
             ),
             ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
               leading: const AppIcon(AppIcons.copy),
               title: const Text('Copy ayah with translation'),
               onTap: () {
@@ -155,7 +149,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettings>();
     final audio = context.watch<QuranAudio>();
-    final p = context.pal;
     final playingHere = audio.surah?.number == s.number;
     final translation = settings.translationView;
     final initial = (widget.startAyah ?? 0).clamp(0, s.ayahs.length);
@@ -166,15 +159,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
         title: Text(s.englishName),
         actions: [
           IconButton(
-            icon: AppIcon(AppIcons.textFields, color: p.ink),
+            icon: const AppIcon(AppIcons.textFields),
             tooltip: context.tr('Display settings'),
             onPressed: _showTextSettings,
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(46),
+          preferredSize: const Size.fromHeight(kTouchTarget + 1),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextTabs(
               labels: const ['Arabic', 'Translation'],
               index: translation ? 1 : 0,
@@ -188,9 +181,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
         itemPositionsListener: _positions,
         initialScrollIndex: initial,
         itemCount: s.ayahs.length + 1,
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: Gap.xl),
         itemBuilder: (context, i) {
-          if (i == 0) return _SurahHeader(surah: s);
+          if (i == 0) {
+            return _SurahHeader(
+              surah: s,
+              bismillah: context.read<QuranRepo>().bismillah,
+              size: settings.arabicSize,
+            );
+          }
           final a = s.ayahs[i - 1];
           final isPlaying = playingHere && audio.ayahIndex == i - 1;
           if (translation) {
@@ -212,22 +211,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
         },
       ),
       bottomNavigationBar: playingHere
-          ? const AudioBar(openOnTap: false)
+          ? const AudioBar(addBottomInset: true)
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Gap.page,
+                  vertical: Gap.sm,
+                ),
                 child: FilledButton.icon(
                   onPressed: () => _audio.play(
                     s,
                     ((widget.startAyah ?? 1) - 1).clamp(0, s.ayahs.length - 1),
                     reciterById(settings.reciterId),
                   ),
-                  icon: ReciterAvatar(reciterById(settings.reciterId), size: 34),
+                  icon: const AppIcon(AppIcons.playArrowRounded, size: 22),
                   label: Text(
-                    'Listen • ${reciterById(settings.reciterId).name}',
-                  ),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
+                    'Listen, ${reciterById(settings.reciterId).name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -237,48 +238,35 @@ class _ReaderScreenState extends State<ReaderScreen> {
 }
 
 class _SurahHeader extends StatelessWidget {
-  const _SurahHeader({required this.surah});
+  const _SurahHeader({
+    required this.surah,
+    required this.bismillah,
+    required this.size,
+  });
   final Surah surah;
+  final String bismillah;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
       child: Column(
         children: [
           Text(
-            surah.arabicName,
-            style: TextStyle(
-              fontFamily: kArabicFont,
-              fontSize: 44,
-              height: 1.5,
-              color: p.accent,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${surah.meaning}  ·  ${surah.meccan ? 'Meccan' : 'Medinan'}  ·  ${surah.ayahs.length} ayahs'
-                .toUpperCase(),
+            '${surah.meaning}. ${surah.meccan ? 'Meccan' : 'Medinan'}, ${surah.ayahs.length} ayahs',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-              color: p.muted,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const Ornament(padding: EdgeInsets.symmetric(vertical: 16)),
           if (surah.hasBismillah)
-            Text(
-              'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-              style: TextStyle(
-                fontFamily: kArabicFont,
-                fontSize: 30,
-                height: 1.9,
-                color: p.ink,
-              ),
+            ArabicText(
+              bismillah,
+              size: size,
+              isQuran: true,
+              textAlign: TextAlign.center,
             ),
+          const SizedBox(height: Gap.sm),
+          const Divider(),
         ],
       ),
     );
@@ -287,7 +275,7 @@ class _SurahHeader extends StatelessWidget {
 
 String _marker(int n) => ' \uFD3F${arabicDigits(n)}\uFD3E ';
 
-class _ArabicAyah extends StatefulWidget {
+class _ArabicAyah extends StatelessWidget {
   const _ArabicAyah({
     required this.ayah,
     required this.size,
@@ -302,57 +290,40 @@ class _ArabicAyah extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_ArabicAyah> createState() => _ArabicAyahState();
-}
-
-class _ArabicAyahState extends State<_ArabicAyah> {
-  late final TapGestureRecognizer _rec = TapGestureRecognizer()
-    ..onTap = () => widget.onTap();
-
-  @override
-  void dispose() {
-    _rec.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: widget.highlighted
-            ? cs.primary.withValues(alpha: 0.14)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text.rich(
-        TextSpan(
-          recognizer: _rec,
-          children: [
-            TextSpan(text: widget.ayah.arabic),
+    final colors = AppColors.of(context);
+    return Material(
+      color: highlighted ? colors.selectedRow : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.page,
+            vertical: Gap.xs,
+          ),
+          child: Text.rich(
             TextSpan(
-              text: _marker(widget.ayah.number),
-              style: TextStyle(
-                color: context.pal.gold,
-                fontSize: widget.size * 0.8,
-              ),
+              children: [
+                TextSpan(text: QuranText.forDisplay(ayah.arabic)),
+                TextSpan(
+                  text: _marker(ayah.number),
+                  style: TextStyle(color: colors.gold, fontSize: size * 0.8),
+                ),
+                if (bookmarked)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: AppIcon(
+                      AppIcons.bookmark,
+                      size: 18,
+                      color: colors.gold,
+                    ),
+                  ),
+              ],
             ),
-            if (widget.bookmarked)
-              const WidgetSpan(
-                child: AppIcon(AppIcons.bookmark, size: 16, color: Brand.gold),
-              ),
-          ],
-        ),
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.rtl,
-        style: TextStyle(
-          fontFamily: kArabicFont,
-          fontSize: widget.size,
-          height: 2.15,
-          color: cs.onSurface,
+            textAlign: TextAlign.start,
+            textDirection: TextDirection.rtl,
+            style: ArabicText.style(context, size: size),
+          ),
         ),
       ),
     );
@@ -375,72 +346,60 @@ class _TranslationAyah extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 18, 24, 18),
-        decoration: BoxDecoration(
-          color: highlighted
-              ? p.accent.withValues(alpha: p.dark ? 0.14 : 0.08)
-              : null,
-          border: Border(
-            bottom: BorderSide(color: p.line),
-            left: BorderSide(
-              color: highlighted ? p.accent : Colors.transparent,
-              width: 4,
-            ),
-          ),
-        ),
+    final colors = AppColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: highlighted ? colors.selectedRow : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                NumberMark(ayah.number, size: 32),
-                const Spacer(),
-                if (bookmarked)
-                  AppIcon(AppIcons.bookmark, size: 18, color: p.gold),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              ayah.arabic,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: kArabicFont,
-                fontSize: settings.arabicSize,
-                height: 2.1,
-                color: p.ink,
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Gap.page,
+                vertical: Gap.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      NumberMark(ayah.number, size: 32),
+                      const Spacer(),
+                      if (bookmarked)
+                        AppIcon(
+                          AppIcons.bookmark,
+                          size: 18,
+                          color: colors.gold,
+                        ),
+                    ],
+                  ),
+                  ArabicText(
+                    ayah.arabic,
+                    size: settings.arabicSize,
+                    isQuran: true,
+                  ),
+                  if (settings.showUrdu) ...[
+                    const SizedBox(height: Gap.md),
+                    UrduText(ayah.urdu, size: settings.transSize),
+                  ],
+                  if (settings.showEnglish) ...[
+                    const SizedBox(height: Gap.md),
+                    Text(
+                      ayah.english,
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontSize: settings.transSize,
+                        height: 1.5,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            if (settings.showUrdu) ...[
-              const SizedBox(height: 10),
-              Text(
-                ayah.urdu,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: kUrduFont,
-                  fontSize: settings.transSize,
-                  height: 2.3,
-                  color: p.ink.withValues(alpha: 0.88),
-                ),
-              ),
-            ],
-            if (settings.showEnglish) ...[
-              const SizedBox(height: 10),
-              Text(
-                ayah.english,
-                style: TextStyle(
-                  fontFamily: kSerif,
-                  fontSize: settings.transSize + 1,
-                  height: 1.45,
-                  color: p.muted,
-                ),
-              ),
-            ],
+            const Divider(),
           ],
         ),
       ),
@@ -454,59 +413,57 @@ class _ReaderSettingsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
+    final reciter = reciterById(s.reciterId);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.only(bottom: Gap.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Display & recitation',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 12),
-            const Text('Arabic text size'),
-            Slider(
-              value: s.arabicSize,
-              min: 22,
-              max: 48,
-              divisions: 13,
-              label: s.arabicSize.round().toString(),
-              onChanged: s.setArabicSize,
-            ),
-            const Text('Translation text size'),
-            Slider(
-              value: s.transSize,
-              min: 13,
-              max: 26,
-              divisions: 13,
-              label: s.transSize.round().toString(),
-              onChanged: s.setTransSize,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Urdu translation (Fateh Muhammad Jalandhry)'),
-              value: s.showUrdu,
-              onChanged: s.setShowUrdu,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('English translation (Sahih International)'),
-              value: s.showEnglish,
-              onChanged: s.setShowEnglish,
-            ),
-            const SizedBox(height: 8),
-            const Text('Reciter'),
-            const SizedBox(height: 6),
-            Row1(
-              onTap: () => showReciterPicker(context),
-              leading: ReciterAvatar(reciterById(s.reciterId), size: 44),
-              title: Text(
-                reciterById(s.reciterId).name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            const SheetHeader('Display & recitation'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+              child: Column(
+                children: [
+                  FontSizeSlider(
+                    label: 'Arabic text size',
+                    value: s.arabicSize,
+                    min: 22,
+                    max: 48,
+                    onChanged: s.setArabicSize,
+                  ),
+                  FontSizeSlider(
+                    label: 'Translation text size',
+                    value: s.transSize,
+                    min: 13,
+                    max: 26,
+                    onChanged: s.setTransSize,
+                  ),
+                ],
               ),
-              subtitle: Text(reciterById(s.reciterId).arabic),
-              trailing: const Chev(),
+            ),
+            AppRow(
+              horizontalPadding: Gap.page,
+              title: 'Urdu translation',
+              subtitle: 'Fateh Muhammad Jalandhry',
+              trailing: Switch(value: s.showUrdu, onChanged: s.setShowUrdu),
+              onTap: () => s.setShowUrdu(!s.showUrdu),
+            ),
+            AppRow(
+              horizontalPadding: Gap.page,
+              title: 'English translation',
+              subtitle: 'Sahih International',
+              trailing: Switch(
+                value: s.showEnglish,
+                onChanged: s.setShowEnglish,
+              ),
+              onTap: () => s.setShowEnglish(!s.showEnglish),
+            ),
+            AppRow(
+              horizontalPadding: Gap.page,
+              title: 'Reciter',
+              subtitle: reciter.name,
+              onTap: () => showReciterPicker(context),
             ),
           ],
         ),

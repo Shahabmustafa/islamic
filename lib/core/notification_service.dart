@@ -103,7 +103,17 @@ class NotificationService {
 
   /// Rebuilds every pending notification from the saved settings. Call on app
   /// start, on resume, and whenever a notification setting changes.
-  Future<void> sync(AppSettings s) async {
+  ///
+  /// Runs one at a time: with two at once, the older one could re-add alerts
+  /// that the newer one had just cancelled.
+  Future<void> sync(AppSettings s) =>
+      _queue = _queue.then((_) => _sync(s)).catchError((Object e) {
+        debugPrint('Notification sync failed: $e');
+      });
+
+  Future<void> _queue = Future.value();
+
+  Future<void> _sync(AppSettings s) async {
     if (!_supported) return;
     await init();
     await _plugin.cancelAll();

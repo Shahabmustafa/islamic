@@ -22,7 +22,7 @@ void main() {
       expect(list[i].distanceM >= list[i - 1].distanceM, true);
     }
     expect(list.last.distanceM, lessThan(2100));
-    expect(list.every((m) => m.name.isNotEmpty), true);
+    expect(list.every((m) => m.displayName.isNotEmpty), true);
     expect(list.first.distanceLabel, matches(RegExp(r'^\d+ m$|^\d\.\d km$')));
   });
 }

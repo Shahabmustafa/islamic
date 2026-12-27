@@ -111,6 +111,11 @@ class QuranAudio extends ChangeNotifier {
   Future<void> toggle() async {
     final p = _player;
     if (p == null) return;
+    final s = surah, r = reciter;
+    if (error != null && s != null && r != null) {
+      // The queue never loaded (usually no internet), so load it again.
+      return play(s, ayahIndex ?? 0, r);
+    }
     if (p.playing) {
       await p.pause();
     } else {

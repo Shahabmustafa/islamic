@@ -6,8 +6,9 @@ import '../../core/app_icons.dart';
 import '../../core/audio_controller.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
-import '../../core/ui.dart';
+import '../../core/format.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../../data/reciters.dart';
 import 'reader_screen.dart';
 import 'reciter_avatar.dart';
@@ -21,34 +22,32 @@ Future<void> showReciterPicker(BuildContext context) {
     isScrollControlled: true,
     showDragHandle: true,
     builder: (ctx) {
-      final p = ctx.pal;
+      final scheme = Theme.of(ctx).colorScheme;
       return DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.7,
         maxChildSize: 0.92,
-        builder: (_, sc) => Column(
+        builder: (_, controller) => Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  'Choose reciter',
-                  style: TextStyle(
-                    fontFamily: kSerif,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: p.ink,
-                  ),
-                ),
-              ),
-            ),
+            const SheetHeader('Choose reciter'),
             Expanded(
               child: ListView(
-                controller: sc,
+                controller: controller,
+                // Keeps the last reciter above the gesture bar.
+                padding: EdgeInsets.only(
+                  bottom: Gap.lg + MediaQuery.viewPaddingOf(ctx).bottom,
+                ),
                 children: [
                   for (final r in reciters)
-                    Row1(
+                    AppRow(
+                      horizontalPadding: Gap.page,
+                      leading: ReciterAvatar(r),
+                      title: r.name,
+                      subtitle: r.arabic,
+                      selected: r.id == settings.reciterId,
+                      trailing: r.id == settings.reciterId
+                          ? AppIcon(AppIcons.checkCircle, color: scheme.primary)
+                          : const SizedBox.shrink(),
                       onTap: () {
                         settings.setReciter(r.id);
                         final cur = audio.surah;
@@ -57,29 +56,6 @@ Future<void> showReciterPicker(BuildContext context) {
                         }
                         Navigator.pop(ctx);
                       },
-                      leading: ReciterAvatar(
-                        r,
-                        size: 48,
-                        playing: r.id == settings.reciterId,
-                      ),
-                      title: Text(
-                        r.name,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: p.ink,
-                        ),
-                      ),
-                      subtitle: Text(
-                        r.arabic,
-                        style: TextStyle(
-                          fontFamily: kArabicFont,
-                          fontSize: 17,
-                          color: p.muted,
-                        ),
-                      ),
-                      trailing: r.id == settings.reciterId
-                          ? AppIcon(AppIcons.checkCircle, color: p.accent)
-                          : null,
                     ),
                 ],
               ),
@@ -100,11 +76,15 @@ class NowPlayingScreen extends StatelessWidget {
     final audio = context.watch<QuranAudio>();
     final s = audio.surah;
     final r = audio.reciter;
-    final p = context.pal;
+    final scheme = Theme.of(context).colorScheme;
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
     if (s == null || r == null) {
       // Playback was stopped while this page was open.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted && Navigator.canPop(context)) Navigator.pop(context);
+        if (context.mounted && Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
       });
       return const Scaffold();
     }
@@ -112,13 +92,6 @@ class NowPlayingScreen extends StatelessWidget {
     final total = s.ayahs.length;
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const RotatedBox(
-            quarterTurns: 1,
-            child: AppIcon(AppIcons.chevronRight, size: 28),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
         title: const Text('Now playing'),
         actions: [
           IconButton(
@@ -126,7 +99,10 @@ class NowPlayingScreen extends StatelessWidget {
             icon: const AppIcon(AppIcons.menuBookOutlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => ReaderScreen(surah: s, startAyah: ay == null ? null : ay + 1),
+                builder: (_) => ReaderScreen(
+                  surah: s,
+                  startAyah: ay == null ? null : ay + 1,
+                ),
               ),
             ),
           ),
@@ -134,43 +110,39 @@ class NowPlayingScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(28, 12, 28, 24),
+          padding: const EdgeInsets.fromLTRB(
+            Gap.page,
+            Gap.lg,
+            Gap.page,
+            Gap.xl,
+          ),
           children: [
-            const SizedBox(height: 8),
-            Center(
-              child: ReciterAvatar(r, size: 190, playing: audio.playing),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              r.name,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: kSerif,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: p.ink,
-              ),
-            ),
-            const SizedBox(height: 2),
+            Center(child: ReciterAvatar(r, size: 144)),
+            const SizedBox(height: Gap.lg),
+            Text(r.name, textAlign: TextAlign.center, style: text.titleLarge),
             Text(
               r.arabic,
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: kArabicFont, fontSize: 20, color: p.gold),
+              style: ArabicText.style(
+                context,
+                size: 20,
+                height: 1.8,
+                color: colors.muted,
+              ),
             ),
-            const Ornament(),
-            Text(
+            const SizedBox(height: Gap.lg),
+            ArabicText(
               s.arabicName,
+              size: 34,
+              color: scheme.primary,
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: kArabicFont, fontSize: 38, height: 1.5, color: p.accent),
             ),
             Text(
-              ay == null
-                  ? s.englishName
-                  : '${s.englishName}  •  Ayah ${ay + 1}',
+              ay == null ? s.englishName : '${s.englishName}, ayah ${ay + 1}',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: p.muted, fontWeight: FontWeight.w600),
+              style: text.bodyLarge,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: Gap.lg),
             if (audio.error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -181,90 +153,74 @@ class NowPlayingScreen extends StatelessWidget {
                 ),
               ),
             _AyahSeek(audio: audio),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: ay == null ? 0 : (ay + 1) / total,
-                minHeight: 4,
-                backgroundColor: p.line,
-                color: p.gold,
-              ),
+            const SizedBox(height: Gap.sm),
+            Text(
+              '${ay == null ? 0 : ay + 1} / $total',
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.center,
+              style: text.bodySmall,
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                '${ay == null ? 0 : ay + 1} / $total',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: p.muted, letterSpacing: 1),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Gap.lg),
             Row(
+              // Transport buttons keep their order in every language.
+              textDirection: TextDirection.ltr,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
-                  iconSize: 40,
+                  tooltip: context.tr('Previous ayah'),
                   onPressed: audio.previous,
-                  icon: const AppIcon(AppIcons.skipPreviousRounded, size: 40),
+                  icon: const AppIcon(AppIcons.skipPreviousRounded, size: 36),
                 ),
-                const SizedBox(width: 12),
-                Container(
-                  width: 78,
-                  height: 78,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.accent,
-                    boxShadow: [
-                      BoxShadow(
-                        color: p.accent.withValues(alpha: 0.35),
-                        blurRadius: 22,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                const SizedBox(width: Gap.lg),
+                Material(
+                  color: scheme.primary,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: SizedBox.square(
+                    dimension: 72,
+                    child: audio.loading
+                        ? Center(
+                            child: SizedBox.square(
+                              dimension: 28,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                color: scheme.onPrimary,
+                              ),
+                            ),
+                          )
+                        : IconButton(
+                            tooltip: context.tr(
+                              audio.playing ? 'Pause' : 'Play',
+                            ),
+                            onPressed: audio.toggle,
+                            icon: AppIcon(
+                              audio.playing
+                                  ? AppIcons.pauseCircleFilled
+                                  : AppIcons.playArrowRounded,
+                              size: 40,
+                              color: scheme.onPrimary,
+                            ),
+                          ),
                   ),
-                  child: audio.loading
-                      ? Padding(
-                          padding: const EdgeInsets.all(26),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        )
-                      : IconButton(
-                          onPressed: audio.toggle,
-                          icon: AppIcon(
-                            audio.playing
-                                ? AppIcons.pauseCircleFilled
-                                : AppIcons.playArrowRounded,
-                            size: 44,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Gap.lg),
                 IconButton(
-                  iconSize: 40,
+                  tooltip: context.tr('Next ayah'),
                   onPressed: audio.next,
-                  icon: const AppIcon(AppIcons.skipNextRounded, size: 40),
+                  icon: const AppIcon(AppIcons.skipNextRounded, size: 36),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            const SizedBox(height: Gap.lg),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Gap.sm,
               children: [
-                TextButton.icon(
+                TextButton(
                   onPressed: () => showReciterPicker(context),
-                  icon: const AppIcon(AppIcons.translate, size: 18),
-                  label: const Text('Change reciter'),
+                  child: const Text('Change reciter'),
                 ),
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: audio.stop,
-                  icon: const AppIcon(AppIcons.close, size: 18),
-                  label: const Text('Stop'),
-                ),
+                TextButton(onPressed: audio.stop, child: const Text('Stop')),
               ],
             ),
           ],
@@ -279,12 +235,11 @@ class _AyahSeek extends StatelessWidget {
   const _AyahSeek({required this.audio});
   final QuranAudio audio;
 
-  String _fmt(Duration d) =>
-      '${d.inMinutes}:${two(d.inSeconds % 60)}';
+  String _fmt(Duration d) => '${d.inMinutes}:${two(d.inSeconds % 60)}';
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
+    final time = Theme.of(context).textTheme.bodySmall;
     return StreamBuilder<Duration?>(
       stream: audio.durationStream,
       builder: (_, ds) => StreamBuilder<Duration>(
@@ -296,11 +251,8 @@ class _AyahSeek extends StatelessWidget {
           final v = pos.inMilliseconds.toDouble().clamp(0, max <= 0 ? 1 : max);
           return Column(
             children: [
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 3,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                ),
+              Directionality(
+                textDirection: TextDirection.ltr,
                 child: Slider(
                   value: v.toDouble(),
                   max: max <= 0 ? 1 : max,
@@ -309,13 +261,14 @@ class _AyahSeek extends StatelessWidget {
                       : (x) => audio.seek(Duration(milliseconds: x.round())),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              Directionality(
+                // Media time runs left to right in every language.
+                textDirection: TextDirection.ltr,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(_fmt(pos), style: TextStyle(fontSize: 12, color: p.muted)),
-                    Text(_fmt(dur), style: TextStyle(fontSize: 12, color: p.muted)),
+                    Text(_fmt(pos), style: time),
+                    Text(_fmt(dur), style: time),
                   ],
                 ),
               ),
