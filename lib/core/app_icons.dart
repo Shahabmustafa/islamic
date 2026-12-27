@@ -25,6 +25,7 @@ class AppIcons {
   static const darkMode = 'assets/icons/dark_mode.svg';
   static const deleteOutline = 'assets/icons/delete_outline.svg';
   static const directions = 'assets/icons/directions.svg';
+  static const download = 'assets/icons/download.svg';
   static const event = 'assets/icons/event.svg';
   static const explore = 'assets/icons/explore.svg';
   static const exploreOutlined = 'assets/icons/explore_outlined.svg';

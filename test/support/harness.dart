@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:testing_project/core/audio_controller.dart';
 import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/quran_repo.dart';
+import 'package:testing_project/core/recitation_downloads.dart';
 import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/core/ui/app_theme.dart';
 import 'package:testing_project/data/reciters.dart';
@@ -55,6 +56,19 @@ class FakeAudio extends QuranAudio {
   }
 }
 
+/// Downloads in a fixed state, without files or network.
+class FakeDownloads extends RecitationDownloads {
+  FakeDownloads([this.fixed = DownloadStatus.none])
+    : super(
+        client: MockClient((_) async => http.Response('', 404)),
+        root: () async => throw const FileSystemException('No files in tests'),
+      );
+  final DownloadStatus fixed;
+
+  @override
+  DownloadStatus status(Reciter r, Surah s) => fixed;
+}
+
 /// Answers every request with [body] and records the request bodies.
 class FakeOverpass {
   FakeOverpass(this.body);
@@ -77,11 +91,15 @@ Widget app(
   required AppSettings settings,
   required QuranRepo repo,
   QuranAudio? audio,
+  RecitationDownloads? downloads,
   double textScale = 1,
 }) => MultiProvider(
   providers: [
     ChangeNotifierProvider.value(value: settings),
     ChangeNotifierProvider<QuranAudio>(create: (_) => audio ?? FakeAudio()),
+    ChangeNotifierProvider<RecitationDownloads>(
+      create: (_) => downloads ?? FakeDownloads(),
+    ),
     Provider.value(value: repo),
   ],
   child: Consumer<AppSettings>(

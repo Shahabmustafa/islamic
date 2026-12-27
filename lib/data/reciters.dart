@@ -7,8 +7,12 @@ class Reciter {
   /// Folder name on everyayah.com.
   final String folder;
 
+  /// "folder/SSSAAA.mp3", both on everyayah.com and in the downloads folder.
+  String ayahFile(int surah, int ayah) =>
+      '$folder/${surah.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
+
   String ayahUrl(int surah, int ayah) =>
-      'https://everyayah.com/data/$folder/${surah.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
+      'https://everyayah.com/data/${ayahFile(surah, ayah)}';
 }
 
 const reciters = <Reciter>[

@@ -252,7 +252,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               (
                 'Recitation',
-                'Streams from everyayah.com, so an internet connection is needed to listen.',
+                'Streams from everyayah.com. Downloaded surahs play without internet.',
               ),
               (
                 'Prayer & Qibla',
