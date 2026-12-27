@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
+import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'my_events.dart';
 
@@ -201,6 +202,7 @@ class AppSettings extends ChangeNotifier {
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
+    takbirVoice = TakbirVoice.fromFile(_p.getString('takbirVoice'));
     eventAlerts = _p.getBool('eventAlerts') ?? false;
     myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
@@ -256,6 +258,7 @@ class AppSettings extends ChangeNotifier {
   String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
+  late TakbirVoice takbirVoice; // what a prayer alert plays
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
   late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
@@ -403,6 +406,10 @@ class AppSettings extends ChangeNotifier {
   void toggleAlertPrayer(String key) => _save(() {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
+  }, reschedule: true);
+  void setTakbirVoice(TakbirVoice v) => _save(() {
+    takbirVoice = v;
+    _p.setString('takbirVoice', v.file);
   }, reschedule: true);
   void setEventAlerts(bool v) => _save(() {
     eventAlerts = v;
