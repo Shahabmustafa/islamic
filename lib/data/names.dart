@@ -5,6 +5,14 @@ class DivineName {
   final String meaning;
 }
 
+/// Recording of the name at [index] in [divineNames].
+///
+/// just_audio keeps a copy of every asset it has played, by path. New
+/// recordings therefore need a new folder name, or phones that already have
+/// the app go on playing the old ones.
+String nameAudioAsset(int index) =>
+    'assets/names/v1/${'${index + 1}'.padLeft(3, '0')}.mp3';
+
 /// The 99 Names of Allah (Asma ul-Husna).
 const divineNames = <DivineName>[
   DivineName('الرَّحْمَنُ', "Ar-Rahman", 'The Most Gracious'),
