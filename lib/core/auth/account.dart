@@ -8,7 +8,10 @@ import 'auth_service.dart';
 enum LoginFeature {
   beads('Log in to change the beads'),
   masjid('Log in to find masajid near you'),
-  azanVoice('Log in to change the voice');
+  azanVoice('Log in to change the voice'),
+  reciter('Log in to change the reciter'),
+  tasbihTarget('Log in to change the target'),
+  myEvents('Log in to add your own event');
 
   const LoginFeature(this.reason);
 

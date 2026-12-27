@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:testing_project/core/auth/account.dart';
@@ -13,7 +14,11 @@ import 'package:testing_project/data/takbir_voices.dart';
 import 'package:testing_project/features/account/login_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:testing_project/core/settings.dart';
+import 'package:testing_project/data/reciters.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
+import 'package:testing_project/features/quran/now_playing_screen.dart';
+import 'package:testing_project/features/tools/my_event_sheet.dart';
 import 'package:testing_project/features/more/takbir_sheet.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
@@ -148,6 +153,92 @@ void main() {
     await t.tap(find.text('Continue with Google'));
     await settle(t);
     expect(settings.takbirVoice, other);
+  });
+
+  Future<AppSettings> openSheet(
+    WidgetTester t,
+    Future<void> Function(BuildContext) open, {
+    Map<String, Object> saved = const {},
+  }) async {
+    final settings = await makeSettings(saved);
+    mockPlugins();
+    setScreen(t, const Size(400, 900));
+    await t.pumpWidget(
+      app(
+        Scaffold(
+          body: Builder(
+            builder: (c) =>
+                TextButton(onPressed: () => open(c), child: const Text('open')),
+          ),
+        ),
+        settings: settings,
+        repo: repo,
+        auth: FakeAuth(),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await settle(t);
+    return settings;
+  }
+
+  testWidgets('another reciter needs a login', (t) async {
+    final settings = await openSheet(t, showReciterPicker);
+    final other = reciters.firstWhere((r) => r.id != settings.reciterId);
+    final before = settings.reciterId;
+    await t.tap(find.text(other.name));
+    await settle(t);
+    expect(find.text('Log in to change the reciter'), findsOneWidget);
+    expect(settings.reciterId, before);
+    await t.tap(find.text('Continue with Google'));
+    await settle(t);
+    expect(settings.reciterId, other.id);
+    expect(find.text('Choose reciter'), findsNothing);
+  });
+
+  testWidgets('a new event keeps its text during the login', (t) async {
+    final settings = await openSheet(
+      t,
+      (c) => showMyEventSheet(c, year: 1448, month: 7, day: 1),
+    );
+    await t.enterText(find.byType(TextField).first, 'Umrah');
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(t);
+    expect(find.text('Log in to add your own event'), findsOneWidget);
+    expect(settings.myEvents, isEmpty);
+    await t.tap(find.text('Continue with Google'));
+    await settle(t);
+    expect(settings.myEvents.single.title, 'Umrah');
+  });
+
+  testWidgets('a saved event can be changed without a login', (t) async {
+    final settings = await openSheet(
+      t,
+      (c) => showMyEventSheet(
+        c,
+        year: 1448,
+        month: 7,
+        day: 1,
+        event: c.read<AppSettings>().myEvents.single,
+      ),
+      saved: {'myEvents': '[{"id":1,"title":"Umrah","month":7,"day":1}]'},
+    );
+    await t.enterText(find.byType(TextField).first, 'Hajj');
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(t);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(settings.myEvents.single.title, 'Hajj');
+  });
+
+  testWidgets('another tasbih target needs a login', (t) async {
+    await show(t, const TasbihScreen(), auth: FakeAuth());
+    await t.tap(find.text('of 33'));
+    await settle(t);
+    await t.tap(find.text('100'));
+    await settle(t);
+    expect(find.text('Log in to change the target'), findsOneWidget);
+    await t.tap(find.text('Continue with Google'));
+    await settle(t);
+    expect(find.text('of 100'), findsOneWidget);
   });
 
   testWidgets('email login checks the fields and shows failures', (t) async {

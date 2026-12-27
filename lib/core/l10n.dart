@@ -464,6 +464,9 @@ const _ur = <String, String>{
   'Log in to change the beads': 'تسبیح کے دانے بدلنے کے لیے لاگ ان کریں',
   'Log in to find masajid near you': 'قریبی مساجد دیکھنے کے لیے لاگ ان کریں',
   'Log in to change the voice': 'آواز بدلنے کے لیے لاگ ان کریں',
+  'Log in to change the reciter': 'قاری بدلنے کے لیے لاگ ان کریں',
+  'Log in to change the target': 'ہدف بدلنے کے لیے لاگ ان کریں',
+  'Log in to add your own event': 'اپنا ایونٹ شامل کرنے کے لیے لاگ ان کریں',
   'See masajid on the map, with distance and directions.': 'مساجد نقشے پر دیکھیں، فاصلے اور راستے کے ساتھ۔',
   'Your bookmarks, prayer record and tasbih are saved in your account and come back on a new phone.':
       'آپ کے نشانات، نمازوں کا ریکارڈ اور تسبیح آپ کے اکاؤنٹ میں محفوظ ہوتے ہیں اور نئے فون پر واپس آ جاتے ہیں۔',

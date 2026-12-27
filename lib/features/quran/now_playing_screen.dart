@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/audio_controller.dart';
+import '../../core/auth/account.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/format.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/reciters.dart';
+import '../account/login_screen.dart';
 import 'download_control.dart';
 import 'reader_screen.dart';
 import 'reciter_avatar.dart';
@@ -49,7 +51,12 @@ Future<void> showReciterPicker(BuildContext context) {
                       trailing: r.id == settings.reciterId
                           ? AppIcon(AppIcons.checkCircle, color: scheme.primary)
                           : const SizedBox.shrink(),
-                      onTap: () {
+                      onTap: () async {
+                        if (r.id != settings.reciterId &&
+                            !await requireLogin(ctx, LoginFeature.reciter)) {
+                          return;
+                        }
+                        if (!ctx.mounted) return;
                         settings.setReciter(r.id);
                         final cur = audio.surah;
                         if (cur != null) {

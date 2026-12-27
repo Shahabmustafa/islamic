@@ -117,7 +117,10 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   Future<void> _editTarget() async {
     final picked = await showTargetSheet(context, target);
-    if (picked == null || !mounted) return;
+    if (picked == null || picked == target || !mounted) return;
+    if (!await requireLogin(context, LoginFeature.tasbihTarget) || !mounted) {
+      return;
+    }
     setState(() {
       _targets[d.id] = picked;
       _restring++;
