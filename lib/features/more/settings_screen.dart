@@ -273,6 +273,16 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            Text('Reciter photos', style: text.bodyLarge),
+            Text('From Wikimedia Commons, cropped.', style: text.bodyMedium),
+            for (final r in reciters)
+              if (r.photoCredit case final credit?)
+                Text(
+                  '${r.name}: $credit',
+                  textDirection: TextDirection.ltr,
+                  style: text.bodySmall,
+                ),
+            const SizedBox(height: Gap.md),
             Text('Noor · Islamic Companion', style: text.bodySmall),
           ],
         ),

@@ -120,6 +120,13 @@ void main() {
     expect(onDisk(), isEmpty);
   });
 
+  test('every credited reciter photo is bundled', () {
+    for (final r in reciters) {
+      final photo = r.photo;
+      if (photo != null) expect(File(photo).existsSync(), true, reason: photo);
+    }
+  });
+
   for (final status in DownloadStatus.values) {
     testWidgets('player with download ${status.name} fits', (tester) async {
       mockPlugins();

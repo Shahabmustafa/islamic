@@ -243,6 +243,7 @@ const _ur = <String, String>{
   'Location permission is blocked. Enable it in system settings or pick a city.': 'لوکیشن کی اجازت بلاک ہے۔ سسٹم سیٹنگز میں آن کریں یا شہر منتخب کریں۔',
   'Could not get your location. Please pick a city instead.': 'آپ کا مقام حاصل نہیں ہو سکا۔ براہ کرم شہر منتخب کریں۔',
   'Could not load the recitation. Please check your internet connection.': 'تلاوت لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کریں۔',
+  'Reciter photos': 'قراء کی تصاویر', 'From Wikimedia Commons, cropped.': 'وکی میڈیا کامنز سے، تراشی ہوئی۔',
   // downloads
   'Download surah': 'سورۃ ڈاؤن لوڈ کریں', 'Downloading': 'ڈاؤن لوڈ ہو رہی ہے', 'Cancel': 'منسوخ کریں', 'Remove': 'ہٹائیں', 'Keep': 'رہنے دیں',
   'Downloaded, plays without internet': 'ڈاؤن لوڈ ہو گئی، انٹرنیٹ کے بغیر چلے گی',
