@@ -65,6 +65,34 @@ void main() {
     });
   });
 
+  test('UI text is drawn in bundled Roboto, not in the Amiri fallback', () {
+    double width(TextStyle style) => (TextPainter(
+      text: TextSpan(text: 'Settings and prayer times', style: style),
+      textDirection: TextDirection.ltr,
+    )..layout()).width;
+
+    final body = AppTheme.light.textTheme.bodyLarge!;
+    const size = 16.0;
+    expect(body.fontFamily, AppTheme.uiFont);
+    expect(
+      width(body),
+      isNot(
+        width(
+          const TextStyle(
+            fontFamily: AppTheme.displayFont,
+            fontSize: size,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+    );
+    // Without the bundled file both styles end in the same default font.
+    expect(
+      width(const TextStyle(fontFamily: AppTheme.uiFont, fontSize: size)),
+      isNot(width(const TextStyle(fontFamily: 'not bundled', fontSize: size))),
+    );
+  });
+
   testWidgets('reader player is a bar, not the whole screen', (tester) async {
     setScreen(tester, const Size(360, 780));
     await tester.pumpWidget(

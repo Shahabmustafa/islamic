@@ -1,7 +1,9 @@
 name: Build APK
 
 # Checks the code, builds an Android APK and publishes it on the Releases page
-# under the "test-apk" tag, where a phone can download it directly.
+# where a phone can download it directly. The main app is under the "test-apk"
+# tag; every other branch has its own "test-apk-<branch>" tag, so that branches
+# do not replace each other's build.
 on:
   push:
     branches: [main, 'claude/**']
@@ -67,9 +69,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    # Only one run at a time may replace the shared release.
+    # Only one run at a time may replace a branch's release.
     concurrency:
-      group: publish-test-apk
+      group: publish-test-apk-${{ github.ref_name }}
     permissions:
       contents: write
     steps:
@@ -83,8 +85,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
         run: |
-          gh release delete test-apk --cleanup-tag --yes || true
-          gh release create test-apk islamic-app.apk \
+          case "$BRANCH" in
+            # The second branch is pull request 1, the base of the others.
+            main | claude/project-thread-joxe79) tag=test-apk ;;
+            *) tag="test-apk-${BRANCH##*/}" ;;
+          esac
+          gh release delete "$tag" --cleanup-tag --yes || true
+          gh release create "$tag" islamic-app.apk \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Test APK (build $GITHUB_RUN_NUMBER)" \
+            --title "Test APK (build $GITHUB_RUN_NUMBER, $BRANCH)" \
             --notes "Test build from \`$BRANCH\` at $GITHUB_SHA. Not a store release."
