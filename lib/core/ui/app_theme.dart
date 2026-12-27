@@ -42,6 +42,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onBrandCardMuted;
   final Color goldOnBrandCard;
 
+  /// The Kaaba is black in both themes. Always draw it with a gold outline.
+  static const Color kaaba = Color(0xFF111111);
+
   static const light = AppColors(
     muted: Color(0xFF5F5B4E),
     hairline: Color(0xFFDDD5C4),
@@ -184,6 +187,8 @@ abstract final class AppTheme {
       extensions: [c],
       splashFactory: InkRipple.splashFactory,
       textTheme: TextTheme(
+        // One large number per screen, such as the Qibla angle.
+        displayMedium: text(56, 60, FontWeight.w500),
         // Tab screen titles.
         headlineMedium: text(28, 36, FontWeight.w700, family: displayFont),
         // Pushed screen and sheet titles.

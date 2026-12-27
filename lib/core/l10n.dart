@@ -226,11 +226,12 @@ const _ur = <String, String>{
   // prayer / location
   'Choose location': 'مقام منتخب کریں', 'Use my current location': 'میرا موجودہ مقام استعمال کریں', 'Or pick a city': 'یا شہر منتخب کریں',
   // qibla
+  'Turn right': 'دائیں مڑیں', 'Turn left': 'بائیں مڑیں', 'Compass accuracy is low': 'کمپاس کی درستگی کم ہے',
   'Qibla bearing': 'قبلے کی سمت', 'Distance to Kaaba': 'کعبہ تک فاصلہ', 'from true north': 'حقیقی شمال سے', 'Makkah': 'مکہ مکرمہ',
   'You are facing the Qibla': 'آپ کا رخ قبلے کی طرف ہے', 'Compass sensor not available on this device.': 'اس ڈیوائس میں کمپاس سینسر موجود نہیں۔',
   'A live compass needs a phone with a magnetic sensor.': 'لائیو کمپاس کے لیے مقناطیسی سینسر والا فون درکار ہے۔',
-  'Keep the phone flat and away from metal or magnets. If the needle drifts, move the phone in a figure-8 to calibrate the compass.':
-      'فون کو سیدھا رکھیں اور دھات یا مقناطیس سے دور رکھیں۔ سوئی ہٹنے لگے تو فون کو ۸ کی شکل میں گھمائیں۔',
+  'Keep the phone flat and away from metal or magnets. If the direction drifts, move the phone in a figure-8 to calibrate the compass.':
+      'فون کو سیدھا رکھیں اور دھات یا مقناطیس سے دور رکھیں۔ سمت بدلنے لگے تو فون کو ۸ کی شکل میں گھمائیں۔',
   // masjid
   'Near me': 'میرے قریب', 'Finding masajid…': 'مساجد تلاش ہو رہی ہیں…', 'SEARCHING': 'تلاش جاری ہے', 'Try again': 'دوبارہ کوشش کریں',
   'No masjid found here. Try a larger distance.': 'یہاں کوئی مسجد نہیں ملی۔ زیادہ فاصلہ آزمائیں۔', 'Directions': 'راستہ', 'Could not open maps': 'نقشہ نہیں کھل سکا',
