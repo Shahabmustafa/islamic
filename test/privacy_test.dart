@@ -1,0 +1,76 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/data/privacy_policy.dart';
+import 'package:testing_project/features/more/settings_screen.dart';
+
+import '../tool/privacy_html.dart';
+import 'support/harness.dart';
+
+void main() {
+  tearDown(() => L10n.lang = AppLang.en);
+
+  test('the web page has the same text as the app', () {
+    expect(
+      File('docs/privacy-policy.html').readAsStringSync(),
+      privacyHtml(),
+      reason: 'Run: dart run tool/privacy_html.dart',
+    );
+  });
+
+  test('both languages have the same sections', () {
+    final en = privacyPolicy(urdu: false), ur = privacyPolicy(urdu: true);
+    expect(
+      [for (final s in ur) s.body.length],
+      [for (final s in en) s.body.length],
+    );
+  });
+
+  test('every host the app contacts is named in the policy', () {
+    final hosts = <String>{
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File && f.path.endsWith('.dart'))
+          for (final m in RegExp(
+            r'https?://([a-z0-9.-]+)',
+          ).allMatches(f.readAsStringSync()))
+            m[1]!,
+    };
+    const names = {
+      'basemaps.cartocdn.com': 'CARTO',
+      'carto.com': 'CARTO',
+      'www.openstreetmap.org': 'OpenStreetMap',
+      'www.google.com': 'Google Maps',
+      'overpass-api.de': 'overpass-api.de',
+      'overpass.kumi.systems': 'overpass.kumi.systems',
+      'everyayah.com': 'everyayah.com',
+    };
+    final text = privacyPolicy(urdu: false).expand((s) => s.body).join(' ');
+    for (final host in hosts) {
+      expect(names.keys, contains(host), reason: 'New host: $host');
+      expect(text, contains(names[host]!));
+    }
+  });
+
+  testWidgets('opens from Settings', (tester) async {
+    setScreen(tester, const Size(400, 900));
+    await tester.pumpWidget(
+      app(
+        const SettingsScreen(),
+        settings: await makeSettings(),
+        repo: loadRepo(),
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Privacy policy'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your location'), findsOneWidget);
+  });
+}
