@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/widgets.dart' as w show Text;
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app_icon.dart';
 import '../app_icons.dart';
@@ -344,6 +345,36 @@ class AppRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A country flag from assets/flags. The country name next to it is what
+/// screen readers announce, and the artwork is never mirrored for Urdu.
+class CountryFlag extends StatelessWidget {
+  const CountryFlag(this.asset, {super.key});
+
+  final String asset;
+
+  // 4:3, the ratio of the flag files.
+  static const double width = 32;
+  static const double height = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      // Keeps white flag areas visible on the page background.
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: AppColors.of(context).controlBorder),
+      ),
+      child: SvgPicture.asset(
+        asset,
+        width: width,
+        height: height,
+        excludeFromSemantics: true,
       ),
     );
   }

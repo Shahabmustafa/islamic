@@ -83,6 +83,7 @@ flutter:
   assets:
     - assets/data/quran.json
     - assets/icons/
+    - assets/flags/
 
   fonts:
     # Bundled because not every phone has a font registered as "Roboto".
