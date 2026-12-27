@@ -41,6 +41,9 @@ shown_on() {
     ours && $1 == at { found = 1 }
     END { exit !found }'
 }
+# After a button press. Android itself silences on some buttons and leaves the
+# alert as it was; otherwise the app moves it to its quiet channel.
+still_shown() { shown_on $LOUD || shown_on $QUIET; }
 sounding() { adb shell dumpsys notification | tr -d '\r' | grep -c "mSoundNotificationKey=.*$PKG"; }
 silent() { ! sounding; }
 saved_times() { adb shell cat $SAVED | tr -d '\r' | grep -oE '[0-9]{13}\|' | tr -d '|'; }
@@ -106,7 +109,7 @@ wait_for 40 "the voice plays" shown_on $LOUD
 sounding || fail "the alert has no sound"
 adb shell input keyevent KEYCODE_VOLUME_DOWN
 wait_for 4 "the volume button silences it" silent
-wait_for 4 "the alert stays on screen" shown_on $QUIET
+wait_for 4 "the alert stays on screen" still_shown
 sleep 9
 
 say "power button"
@@ -115,7 +118,7 @@ wait_for 40 "the voice plays" shown_on $LOUD
 sounding || fail "the alert has no sound"
 adb shell input keyevent KEYCODE_POWER
 wait_for 4 "the power button silences it" silent
-wait_for 4 "the alert stays on screen" shown_on $QUIET
+wait_for 4 "the alert stays on screen" still_shown
 sleep 9
 
 say "reboot"
