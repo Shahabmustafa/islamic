@@ -319,12 +319,16 @@ class _NextPrayer extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Next prayer in $place',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.onBrandCardMuted,
+                    // Room above and below when a large font takes two lines.
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+                      child: Text(
+                        'Next prayer in $place',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(
+                          color: colors.onBrandCardMuted,
+                        ),
                       ),
                     ),
                   ),

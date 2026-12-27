@@ -109,7 +109,10 @@ class _HijriScreenState extends State<HijriScreen> {
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(context.tr(d), style: text.bodySmall),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
+                        child: Text(d, style: text.bodySmall),
+                      ),
                     ),
                   ),
               ],
@@ -186,7 +189,7 @@ class _HijriScreenState extends State<HijriScreen> {
                 month: today.hMonth,
                 day: today.hDay,
               ),
-              icon: const AppIcon(AppIcons.addCircleOutline, size: 20),
+              icon: const AppIcon(AppIcons.add, size: 20),
               label: const Text('Add event'),
             ),
             const SectionTitle('Upcoming events'),
@@ -210,7 +213,7 @@ class _HijriScreenState extends State<HijriScreen> {
             const Divider(),
             const SizedBox(height: Gap.md),
             Text(
-              'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings → Hijri adjustment.',
+              'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings, Hijri adjustment.',
               style: text.bodySmall,
             ),
           ],

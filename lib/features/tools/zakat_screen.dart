@@ -72,6 +72,8 @@ class _ZakatScreenState extends State<ZakatScreen> {
               ],
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
+                // Shows the unit before anything is typed.
+                floatingLabelBehavior: FloatingLabelBehavior.always,
                 suffixText: suffix == null ? null : context.tr(suffix),
                 errorText: invalid
                     ? context.tr('Enter a number, for example 1500.50')
@@ -125,7 +127,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           _field('stock', 'Business stock (market value)'),
           _field('owed', 'Money others owe you (sure to be returned)'),
           _field('debts', 'Debts you owe (due now)'),
-          const SizedBox(height: 8),
+          const SizedBox(height: Gap.sm),
           Material(
             color: due ? AppColors.of(context).selectedRow : cs.surface,
             shape: RoundedRectangleBorder(
@@ -148,7 +150,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
                         ? 'Enter the ${_silverBasis ? 'silver' : 'gold'} price to see the nisab.'
                         : due
                         ? 'Zakat due (2.5%)'
-                        : 'Below nisab — zakat is not obligatory.',
+                        : 'Below nisab. Zakat is not obligatory.',
                     style: text.titleSmall,
                   ),
                   if (due)
@@ -189,9 +191,10 @@ class _ZakatScreenState extends State<ZakatScreen> {
       children: [
         Expanded(child: Text(label)),
         const SizedBox(width: Gap.sm),
-        Flexible(
+        Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
             child: Text(
               _money(v == 0 ? 0 : v),
               textDirection: TextDirection.ltr,

@@ -151,7 +151,7 @@ void main() {
             ),
           );
           await tester.pump(const Duration(milliseconds: 300));
-          await tester.drag(find.byType(ListView), const Offset(0, -900));
+          await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
           await tester.pump(const Duration(milliseconds: 300));
           expect(tester.takeException(), isNull, reason: '$lang $size $scale');
           await tester.pumpWidget(const SizedBox());

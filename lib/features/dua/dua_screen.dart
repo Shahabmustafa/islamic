@@ -144,6 +144,9 @@ class _DuaItem extends StatelessWidget {
               ),
               IconButton(
                 tooltip: context.tr('Copy'),
+                // The icon ends at the page margin, like the text above it.
+                alignment: AlignmentDirectional.centerEnd,
+                padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
                   width: kTouchTarget,
                   height: kTouchTarget,

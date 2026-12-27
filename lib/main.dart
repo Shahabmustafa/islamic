@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
@@ -127,6 +128,10 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
           locale: s.lang.locale,
           supportedLocales: [for (final l in AppLang.values) l.locale],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.systemBars(Theme.of(context).brightness),
+            child: child!,
+          ),
           home: s.onboarded ? const AppShell() : const OnboardingScreen(),
         ),
       ),
