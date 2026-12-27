@@ -230,6 +230,8 @@ const _ur = <String, String>{
   // shared
   'Current location': 'موجودہ مقام', 'Clear search': 'تلاش صاف کریں', 'Next': 'اگلی', 'Now': 'ابھی', 'Open settings': 'سیٹنگز کھولیں',
   'Previous ayah': 'پچھلی آیت', 'Next ayah': 'اگلی آیت', 'Play': 'چلائیں', 'Pause': 'روکیں', 'Stop recitation': 'تلاوت بند کریں',
+  'Previous name': 'پچھلا نام', 'Next name': 'اگلا نام', 'Listen to all 99 names': 'تمام ۹۹ نام سنیں', 'Or tap a name to hear it': 'یا کسی نام کو چھو کر سنیں',
+  'Could not play the audio. Please try again.': 'آواز نہیں چل سکی۔ دوبارہ کوشش کریں۔',
   'Previous day': 'پچھلا دن', 'Next day': 'اگلا دن', 'Previous month': 'پچھلا مہینہ', 'Next month': 'اگلا مہینہ', 'Decrease': 'کم کریں', 'Increase': 'بڑھائیں',
   'Assalamu alaikum': 'السلام علیکم', 'Asr: Hanafi': 'عصر: حنفی',
   'Check the spelling, or search by number, such as 36.': 'ہجے دیکھیں، یا نمبر سے تلاش کریں، جیسے 36۔',

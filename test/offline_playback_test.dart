@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -10,100 +8,8 @@ import 'package:testing_project/core/audio_controller.dart';
 import 'package:testing_project/core/recitation_downloads.dart';
 import 'package:testing_project/data/reciters.dart';
 
+import 'support/fake_player.dart';
 import 'support/harness.dart';
-
-/// Records what the app asks the phone's player to load.
-class _FakePlatform extends JustAudioPlatform {
-  final players = <_FakePlayer>[];
-  final loads = <List<String>>[];
-
-  /// No internet: every load fails.
-  bool failing = false;
-
-  @override
-  Future<AudioPlayerPlatform> init(InitRequest request) async {
-    final p = _FakePlayer(request.id, this);
-    players.add(p);
-    return p;
-  }
-
-  @override
-  Future<DisposePlayerResponse> disposePlayer(DisposePlayerRequest r) async =>
-      DisposePlayerResponse();
-}
-
-class _FakePlayer extends AudioPlayerPlatform {
-  _FakePlayer(super.id, this.platform);
-  final _FakePlatform platform;
-  final _events = StreamController<PlaybackEventMessage>.broadcast();
-
-  @override
-  Stream<PlaybackEventMessage> get playbackEventMessageStream => _events.stream;
-
-  void emit(ProcessingStateMessage state, int index, {int? error}) =>
-      _events.add(
-        PlaybackEventMessage(
-          processingState: state,
-          updateTime: DateTime.now(),
-          updatePosition: Duration.zero,
-          bufferedPosition: Duration.zero,
-          duration: const Duration(seconds: 5),
-          icyMetadata: null,
-          currentIndex: index,
-          androidAudioSessionId: null,
-          errorCode: error,
-          errorMessage: error == null ? null : 'Source error',
-        ),
-      );
-
-  @override
-  Future<LoadResponse> load(LoadRequest request) async {
-    final list = request.audioSourceMessage as ConcatenatingAudioSourceMessage;
-    platform.loads.add([
-      for (final c in list.children) (c as UriAudioSourceMessage).uri,
-    ]);
-    if (platform.failing) {
-      throw PlatformException(code: '0', message: 'Source error');
-    }
-    emit(ProcessingStateMessage.ready, request.initialIndex ?? 0);
-    return LoadResponse(duration: const Duration(seconds: 5));
-  }
-
-  @override
-  Future<PlayResponse> play(PlayRequest request) async => PlayResponse();
-  @override
-  Future<PauseResponse> pause(PauseRequest request) async => PauseResponse();
-  @override
-  Future<SetVolumeResponse> setVolume(SetVolumeRequest r) async =>
-      SetVolumeResponse();
-  @override
-  Future<SetSpeedResponse> setSpeed(SetSpeedRequest r) async =>
-      SetSpeedResponse();
-  @override
-  Future<SetPitchResponse> setPitch(SetPitchRequest r) async =>
-      SetPitchResponse();
-  @override
-  Future<SetSkipSilenceResponse> setSkipSilence(
-    SetSkipSilenceRequest r,
-  ) async => SetSkipSilenceResponse();
-  @override
-  Future<SetLoopModeResponse> setLoopMode(SetLoopModeRequest r) async =>
-      SetLoopModeResponse();
-  @override
-  Future<SetShuffleModeResponse> setShuffleMode(
-    SetShuffleModeRequest r,
-  ) async => SetShuffleModeResponse();
-  @override
-  Future<SetShuffleOrderResponse> setShuffleOrder(
-    SetShuffleOrderRequest r,
-  ) async => SetShuffleOrderResponse();
-  @override
-  Future<SeekResponse> seek(SeekRequest r) async => SeekResponse();
-  @override
-  Future<SetAndroidAudioAttributesResponse> setAndroidAudioAttributes(
-    SetAndroidAudioAttributesRequest r,
-  ) async => SetAndroidAudioAttributesResponse();
-}
 
 Future<void> _settle() => Future.delayed(const Duration(milliseconds: 60));
 
@@ -112,13 +18,13 @@ void main() {
   final ikhlas = loadRepo().surah(112);
   final reciter = reciters.first;
   late Directory dir;
-  late _FakePlatform platform;
+  late FakePlayerPlatform platform;
   late RecitationDownloads downloads;
   late QuranAudio audio;
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('playback');
-    JustAudioPlatform.instance = platform = _FakePlatform();
+    JustAudioPlatform.instance = platform = FakePlayerPlatform();
     downloads = RecitationDownloads(
       root: () async => dir,
       client: MockClient(

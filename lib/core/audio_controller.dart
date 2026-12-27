@@ -4,12 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import '../data/names.dart';
 import '../data/reciters.dart';
 import 'quran_repo.dart';
 import 'recitation_downloads.dart';
 
 /// Plays ayah-by-ayah recitation, from the device where it was downloaded and
 /// otherwise from everyayah.com, and reports which ayah is playing.
+///
+/// Also plays the 99 names, because just_audio_background allows the app only
+/// one player: starting one recitation ends the other.
 class QuranAudio extends ChangeNotifier {
   QuranAudio([this._downloads, this.retryDelays = _defaultRetries]);
   final RecitationDownloads? _downloads;
@@ -55,6 +59,20 @@ class QuranAudio extends ChangeNotifier {
 
   bool get active => surah != null;
 
+  /// True while the player holds the 99 names instead of a surah.
+  bool namesActive = false;
+
+  /// Zero-based index of the name being recited, or the last one recited.
+  /// Null before the first name and after the whole list has finished.
+  int? nameIndex;
+
+  /// Whether the queue holds the whole list, not just one tapped name.
+  bool _wholeList = false;
+
+  /// Counts name queues, so that an outdated load cannot change the state.
+  int _nameLoad = 0;
+  bool _loadingNames = false;
+
   AudioPlayer get _p {
     final p = _player;
     if (p != null) return p;
@@ -62,7 +80,12 @@ class QuranAudio extends ChangeNotifier {
     _player = np;
     _subs.add(
       np.currentIndexStream.listen((i) {
-        if (i == null || i >= _map.length) return;
+        if (i == null || i >= _map.length || _loadingNames) return;
+        if (namesActive) {
+          nameIndex = _map[i];
+          notifyListeners();
+          return;
+        }
         ayahIndex = _map[i] < 0 ? null : _map[i];
         notifyListeners();
       }),
@@ -84,6 +107,7 @@ class QuranAudio extends ChangeNotifier {
         if (completed) {
           ayahIndex = null;
           playing = false;
+          if (_wholeList) nameIndex = null;
         }
         notifyListeners();
       }, onError: _fail),
@@ -94,6 +118,10 @@ class QuranAudio extends ChangeNotifier {
   }
 
   void _fail(Object e, [StackTrace? st]) {
+    if (namesActive) {
+      _showError('Could not play the audio. Please try again.');
+      return;
+    }
     if (_reloading) return;
     if (_sourceChanged()) {
       unawaited(_reload());
@@ -153,15 +181,17 @@ class QuranAudio extends ChangeNotifier {
     } finally {
       _reloading = false;
     }
-    if (failed) {
+    if (failed && !namesActive) {
       _heard = heard;
       if (!_retryLater()) _showError();
     }
   }
 
-  void _showError() {
-    error =
-        'Could not load the recitation. Please check your internet connection.';
+  void _showError([
+    String message =
+        'Could not load the recitation. Please check your internet connection.',
+  ]) {
+    error = message;
     loading = false;
     playing = false;
     notifyListeners();
@@ -169,12 +199,14 @@ class QuranAudio extends ChangeNotifier {
 
   /// Plays [s] starting at ayah [startIndex] and continues to the end of the surah.
   Future<void> play(Surah s, int startIndex, Reciter r) async {
+    _leaveNames();
     _cancelRetry();
     _attempts = 0;
     _heard = false;
     try {
       await _start(s, startIndex, r);
     } catch (e) {
+      if (namesActive) return; // the names were started before it had loaded
       _fail(e);
     }
   }
@@ -188,6 +220,7 @@ class QuranAudio extends ChangeNotifier {
     completed = false;
     notifyListeners();
     await _downloads?.ready;
+    if (surah != s) return; // something else was started meanwhile
 
     // The MediaItem tag drives the lock-screen / notification controls while the app is closed.
     MediaItem tag(String id, String title) => MediaItem(
@@ -231,6 +264,97 @@ class QuranAudio extends ChangeNotifier {
     unawaited(p.play());
   }
 
+  /// Recites the names from [start] to the end of the list.
+  Future<void> playNames([int start = 0]) =>
+      _playNames([for (var i = 0; i < divineNames.length; i++) i], start);
+
+  /// Recites one name. While the whole list is being recited, moves to [index]
+  /// and carries on from there.
+  Future<void> playName(int index) async {
+    if (namesActive && _wholeList && playing && error == null) {
+      await _player?.seek(Duration.zero, index: index);
+      return;
+    }
+    await _playNames([index], index);
+  }
+
+  Future<void> _playNames(List<int> names, int start) async {
+    final load = ++_nameLoad;
+    _cancelRetry();
+    _heard = false;
+    surah = null;
+    reciter = null;
+    ayahIndex = null;
+    namesActive = true;
+    nameIndex = start;
+    _wholeList = names.length > 1;
+    _map = names;
+    _local = [];
+    _loadingNames = true;
+    error = null;
+    loading = true;
+    completed = false;
+    notifyListeners();
+    try {
+      final p = _p;
+      await p.setAudioSources([
+        for (final i in names)
+          AudioSource.asset(
+            nameAudioAsset(i),
+            tag: MediaItem(
+              id: 'name-${i + 1}',
+              title: divineNames[i].transliteration,
+              album: '99 Names of Allah',
+              artist: divineNames[i].arabic,
+            ),
+          ),
+      ], initialIndex: names.indexOf(start));
+      if (load != _nameLoad) return;
+      _loadingNames = false;
+      unawaited(p.play());
+    } on PlayerInterruptedException {
+      // Another name or a surah was started before this one had loaded.
+    } catch (e) {
+      if (load != _nameLoad) return;
+      _loadingNames = false;
+      _fail(e);
+    }
+  }
+
+  void _leaveNames() {
+    _nameLoad++;
+    _loadingNames = false;
+    _wholeList = false;
+    namesActive = false;
+    nameIndex = null;
+  }
+
+  /// Plays or pauses the names. After a single tapped name it recites the
+  /// list from that name on.
+  Future<void> toggleNames() async {
+    final p = _player;
+    if (p == null || !namesActive || completed || error != null) {
+      return playNames(namesActive ? nameIndex ?? 0 : 0);
+    }
+    if (p.playing) {
+      await p.pause();
+    } else {
+      unawaited(p.play());
+    }
+  }
+
+  /// Moves [step] names forward or back.
+  Future<void> stepName(int step) async {
+    final to = (nameIndex ?? 0) + step;
+    if (!namesActive || to < 0 || to >= divineNames.length) return;
+    await playName(to);
+  }
+
+  /// Ends the names, and leaves a surah alone.
+  Future<void> stopNames() async {
+    if (namesActive) await stop();
+  }
+
   Future<void> toggle() async {
     final p = _player;
     if (p == null) return;
@@ -267,7 +391,9 @@ class QuranAudio extends ChangeNotifier {
   Future<void> previous() async => _player?.seekToPrevious();
 
   Future<void> stop() async {
+    _leaveNames();
     _cancelRetry();
+    error = null;
     await _player?.stop();
     surah = null;
     ayahIndex = null;

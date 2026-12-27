@@ -970,6 +970,8 @@ class NameRow extends StatelessWidget {
     required this.transliteration,
     required this.meaning,
     required this.arabic,
+    this.selected = false,
+    this.onTap,
   });
 
   final int number;
@@ -977,10 +979,23 @@ class NameRow extends StatelessWidget {
   final String meaning;
   final String arabic;
 
+  /// True for the name being recited.
+  final bool selected;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      child: Material(
+        color: selected
+            ? AppColors.of(context).selectedRow
+            : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: 4),
       child: Row(
         children: [
@@ -1007,6 +1022,9 @@ class NameRow extends StatelessWidget {
           RowArabic(arabic, size: 25),
         ],
       ),
+    ),
+        ),
+      ),
     );
   }
 }
@@ -1022,10 +1040,12 @@ class MiniPlayer extends StatelessWidget {
     required this.onPrevious,
     required this.onPlayPause,
     required this.onNext,
-    required this.onClose,
+    this.onClose,
     this.onTap,
     this.error,
     this.addBottomInset = false,
+    this.previousLabel = 'Previous ayah',
+    this.nextLabel = 'Next ayah',
   });
 
   final String title;
@@ -1035,7 +1055,9 @@ class MiniPlayer extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback onPlayPause;
   final VoidCallback? onNext;
-  final VoidCallback onClose;
+
+  /// Without it the player has no close button.
+  final VoidCallback? onClose;
 
   /// Opens the full player.
   final VoidCallback? onTap;
@@ -1045,6 +1067,9 @@ class MiniPlayer extends StatelessWidget {
 
   /// True on the Surah screen, where no tab bar sits below the player.
   final bool addBottomInset;
+
+  final String previousLabel;
+  final String nextLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1103,7 +1128,7 @@ class MiniPlayer extends StatelessWidget {
                   children: [
                     _PlayerButton(
                       icon: AppIcons.skipPreviousRounded,
-                      label: 'Previous ayah',
+                      label: previousLabel,
                       onPressed: onPrevious,
                     ),
                     if (isLoading)
@@ -1131,16 +1156,19 @@ class MiniPlayer extends StatelessWidget {
                       ),
                     _PlayerButton(
                       icon: AppIcons.skipNextRounded,
-                      label: 'Next ayah',
+                      label: nextLabel,
                       onPressed: onNext,
                     ),
                   ],
                 ),
-                _PlayerButton(
-                  icon: AppIcons.close,
-                  label: 'Stop recitation',
-                  onPressed: onClose,
-                ),
+                if (onClose != null)
+                  _PlayerButton(
+                    icon: AppIcons.close,
+                    label: 'Stop recitation',
+                    onPressed: onClose,
+                  )
+                else
+                  const SizedBox(width: Gap.md),
               ],
             ),
           ),
