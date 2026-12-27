@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:testing_project/core/audio_controller.dart';
 import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/core/qaza_log.dart';
 import 'package:testing_project/core/quran_repo.dart';
 import 'package:testing_project/core/recitation_downloads.dart';
 import 'package:testing_project/core/settings.dart';
@@ -72,8 +73,13 @@ class FakeOverpass {
 
 Future<AppSettings> makeSettings([Map<String, Object> values = const {}]) async {
   SharedPreferences.setMockInitialValues(values);
-  return AppSettings(await SharedPreferences.getInstance());
+  final prefs = await SharedPreferences.getInstance();
+  emptyQaza = QazaLog(prefs);
+  return AppSettings(prefs);
 }
+
+/// Nothing counted. Tests that change the counts pass their own log.
+late QazaLog emptyQaza;
 
 Widget app(
   Widget home, {
@@ -81,10 +87,12 @@ Widget app(
   required QuranRepo repo,
   QuranAudio? audio,
   RecitationDownloads? downloads,
+  QazaLog? qaza,
   double textScale = 1,
 }) => MultiProvider(
   providers: [
     ChangeNotifierProvider.value(value: settings),
+    ChangeNotifierProvider.value(value: qaza ?? emptyQaza),
     ChangeNotifierProvider<QuranAudio>(create: (_) => audio ?? FakeAudio()),
     ChangeNotifierProvider<RecitationDownloads>(
       create: (_) => downloads ?? FakeDownloads(),

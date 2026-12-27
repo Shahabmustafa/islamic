@@ -56,3 +56,9 @@ String fmtUntil(Duration d) {
   final minutes = m == 0 ? '' : '$m ${m == 1 ? 'minute' : 'minutes'}';
   return 'in ${[hours, minutes].where((e) => e.isNotEmpty).join(' ')}';
 }
+
+/// "1,825"
+String fmtCount(int n) => '$n'.replaceAllMapped(
+  RegExp(r'(\d)(?=(\d{3})+$)'),
+  (m) => '${m[1]},',
+);

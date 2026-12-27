@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/audio_controller.dart';
 import 'core/l10n.dart';
 import 'core/notification_service.dart';
+import 'core/qaza_log.dart';
 import 'core/quran_repo.dart';
 import 'core/recitation_downloads.dart';
 import 'core/settings.dart';
@@ -74,6 +75,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _settings),
+        ChangeNotifierProvider(create: (_) => QazaLog(widget.prefs)),
         ChangeNotifierProvider(create: (_) => RecitationDownloads()),
         ChangeNotifierProvider(
           create: (c) => QuranAudio(c.read<RecitationDownloads>()),

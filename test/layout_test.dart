@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/core/qaza_log.dart';
 import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
@@ -19,6 +20,7 @@ import 'package:testing_project/features/quran/reader_screen.dart';
 import 'package:testing_project/features/shell.dart';
 import 'package:testing_project/features/tools/hijri_screen.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
+import 'package:testing_project/features/tools/qaza_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
@@ -66,6 +68,7 @@ void main() {
     'tasbih': () => const TasbihScreen(),
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
+    'qaza': () => const QazaScreen(),
     'onboarding': () => const OnboardingScreen(),
     'location sheet': () => sheet(showLocationSheet),
     'bead sheet': () =>
@@ -97,6 +100,8 @@ void main() {
               'quranReminder': true,
               'showUrdu': true,
               'lastSurah': 3,
+              for (final q in QazaPrayer.values) 'qaza_${q.name}': 12345,
+              'qaza_made_up': 1234,
               'lastAyah': 1,
               'translationView': translation,
               'locName': 'Dera Ismail Khan, Pakistan',

@@ -8,6 +8,7 @@ import '../../core/app_icons.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
+import '../../core/qaza_log.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
@@ -18,6 +19,7 @@ import '../more/settings_screen.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
+import '../tools/qaza_screen.dart';
 import '../tools/tasbih_screen.dart';
 import '../tools/zakat_screen.dart';
 
@@ -53,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
+    final qaza = context.select<QazaLog, int>((q) => q.total);
     final repo = context.read<QuranRepo>();
     final text = Theme.of(context).textTheme;
     final colors = AppColors.of(context);
@@ -111,6 +114,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
         _Tracker(day: today, now: _now, next: next, settings: s),
         const SizedBox(height: Gap.sm),
+        const Divider(),
+
+        // ── Qaza
+        AppRow(
+          horizontalPadding: 0,
+          title: 'Qaza prayers',
+          subtitle: qaza == 0
+              ? 'Count the prayers you have to make up'
+              : '${fmtCount(qaza)} left to make up',
+          onTap: () => _push(const QazaScreen()),
+        ),
         const Divider(),
 
         // ── Friday
