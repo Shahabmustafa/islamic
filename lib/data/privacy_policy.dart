@@ -5,8 +5,9 @@
 /// `dart run tool/privacy_html.dart` to rebuild the web page.
 library;
 
-/// Where people can ask about their data. The section is left out while empty,
-/// and Google Play needs it before release.
+/// Email address where people can ask about their data, or for their account to
+/// be deleted. The section is left out while empty, and Google Play needs it
+/// before release.
 const privacyContact = '';
 
 /// Date of the last change to the text below.
@@ -14,18 +15,33 @@ final privacyUpdated = DateTime(2026, 12, 27);
 
 typedef PrivacySection = ({String title, List<String> body});
 
-List<PrivacySection> privacyPolicy({required bool urdu}) => [
+List<PrivacySection> privacyPolicy({
+  required bool urdu,
+  String contact = privacyContact,
+}) => [
   ...(urdu ? _ur : _en),
-  if (privacyContact.isNotEmpty)
-    (
-      title: urdu ? 'رابطہ' : 'Contact',
-      body: [
-        urdu
-            ? 'اپنے ڈیٹا کے بارے میں سوال یہاں بھیجیں: $privacyContact'
-            : 'Send questions about your data to: $privacyContact',
-      ],
-    ),
+  if (contact.isNotEmpty) privacyContactSection(urdu: urdu, contact: contact),
 ];
+
+/// Google Play asks for a way to delete the account without the app, so the
+/// web page has a link straight to this section.
+PrivacySection privacyContactSection({
+  required bool urdu,
+  required String contact,
+}) => (
+  title: urdu ? 'رابطہ اور اکاؤنٹ مٹانا' : 'Contact and account deletion',
+  body: urdu
+      ? [
+          'اپنے ڈیٹا کے بارے میں سوال یہاں بھیجیں: $contact',
+          'اگر ایپ آپ کے پاس نہیں رہی اور آپ اپنا اکاؤنٹ مٹانا چاہتے ہیں تو اسی پتے پر لکھیں، اسی ای میل سے جس سے آپ لاگ ان ہوتے تھے۔ ہم آپ کا اکاؤنٹ اور اس میں محفوظ سب کچھ مٹا دیں گے۔',
+        ]
+      : [
+          'Send questions about your data to: $contact',
+          'To delete your account without the app, write to the same address '
+              'from the email you log in with. We will delete the account '
+              'and everything saved in it.',
+        ],
+);
 
 const _en = <PrivacySection>[
   (
