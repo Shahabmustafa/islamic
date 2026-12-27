@@ -17,9 +17,9 @@ class WidgetService {
   WidgetService._();
 
   static const androidProvider =
-      'com.example.testing_project.PrayerWidgetProvider';
+      'com.noorvia.app.PrayerWidgetProvider';
   static const iosWidget = 'PrayerWidget';
-  static const appGroup = 'group.com.example.testingProject';
+  static const appGroup = 'group.com.noorvia.app';
   static const _days = 7;
 
   static bool get supported =>

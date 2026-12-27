@@ -1,4 +1,4 @@
-package com.example.testing_project
+package com.noorvia.app
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -166,7 +166,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
     companion object {
         private const val PREFS = "HomeWidgetPreferences"
-        private const val ACTION_TICK = "com.example.testing_project.PRAYER_WIDGET_TICK"
+        private const val ACTION_TICK = "com.noorvia.app.PRAYER_WIDGET_TICK"
 
         // Space the content of prayer_widget.xml needs at normal font size, in dp.
         private const val PADDING_X = 32f

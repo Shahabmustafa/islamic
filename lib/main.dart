@@ -21,7 +21,7 @@ import 'features/shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.example.testing_project.recitation',
+    androidNotificationChannelId: 'com.noorvia.app.recitation',
     androidNotificationChannelName: 'Quran recitation',
     androidNotificationOngoing: true,
     androidNotificationIcon: 'drawable/$notificationIcon',
