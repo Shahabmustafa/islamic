@@ -1,4 +1,4 @@
-package com.example.testing_project
+package com.noorvia.app
 
 import android.app.ActivityManager
 import android.app.AlarmManager
@@ -30,7 +30,7 @@ class PrayerAlert(val at: Long, val title: String, val body: String)
  * every app update then queues the following ones from the saved list.
  */
 object PrayerAlarms {
-    const val ACTION_ALERT = "com.example.testing_project.PRAYER_ALERT"
+    const val ACTION_ALERT = "com.noorvia.app.PRAYER_ALERT"
     const val EXTRA_AT = "at"
     const val EXTRA_TITLE = "title"
     const val EXTRA_BODY = "body"

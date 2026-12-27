@@ -5,7 +5,7 @@ import WidgetKit
 // times into the shared App Group (via the home_widget plugin); this extension only reads
 // them, so it keeps counting down and moving to the next prayer while the app is closed.
 
-private let appGroup = "group.com.example.testingProject"
+private let appGroup = "group.com.noorvia.app"
 
 private struct Prayer: Identifiable {
     let id: Int

@@ -93,7 +93,8 @@ flutter:
     - assets/icons/
     - assets/flags/
     - assets/reciters/
-    - assets/names/v1/
+    # Add with the recordings, see nameRecordingsReady in lib/data/names.dart:
+    # - assets/names/v1/
 
   fonts:
     # Bundled because not every phone has a font registered as "Roboto".

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -34,17 +35,55 @@ class _FakeNames extends FakeAudio {
   Future<void> stopNames() async => stopped = true;
 }
 
+/// Stands in for the recordings, so that playback is tested without them.
+void _fakeRecordings() => TestDefaultBinaryMessengerBinding
+    .instance
+    .defaultBinaryMessenger
+    .setMockMessageHandler('flutter/assets', (message) async {
+      final key = Uri.decodeFull(utf8.decode(message!.buffer.asUint8List()));
+      if (key.startsWith('assets/names/')) return ByteData(2000);
+      final file = File('${Platform.environment['UNIT_TEST_ASSETS']}/$key');
+      return file.existsSync()
+          ? ByteData.sublistView(file.readAsBytesSync())
+          : null;
+    });
+
 Future<void> _settle() => Future.delayed(const Duration(milliseconds: 60));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  _fakeRecordings();
   final repo = loadRepo();
 
-  test('every name has a recording in the app', () async {
-    for (var i = 0; i < divineNames.length; i++) {
-      final data = await rootBundle.load(nameAudioAsset(i));
-      expect(data.lengthInBytes, greaterThan(1000), reason: nameAudioAsset(i));
-    }
+  test('the player is on exactly when every name has a recording', () {
+    final recorded = [
+      for (var i = 0; i < divineNames.length; i++)
+        if (File(nameAudioAsset(i)) case final f
+            when f.existsSync() && f.lengthSync() > 1000)
+          i,
+    ];
+    expect(recorded.length, nameRecordingsReady ? divineNames.length : 0);
+    expect(
+      File('pubspec.yaml').readAsLinesSync().contains('    - assets/names/v1/'),
+      nameRecordingsReady,
+    );
+  });
+
+  testWidgets('without recordings the screen only lists the names', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const NamesScreen(canPlay: false),
+        settings: await makeSettings(),
+        repo: repo,
+      ),
+    );
+    expect(find.byType(MiniPlayer), findsNothing);
+    expect(
+      tester.widgetList<NameRow>(find.byType(NameRow)).map((r) => r.onTap),
+      everyElement(isNull),
+    );
   });
 
   group('playback', () {
@@ -161,7 +200,7 @@ void main() {
     final audio = _FakeNames();
     await tester.pumpWidget(
       app(
-        const NamesScreen(),
+        const NamesScreen(canPlay: true),
         settings: await makeSettings(),
         repo: repo,
         audio: audio,

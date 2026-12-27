@@ -11,7 +11,10 @@ import '../../core/ui/app_widgets.dart';
 import '../../data/names.dart';
 
 class NamesScreen extends StatefulWidget {
-  const NamesScreen({super.key});
+  const NamesScreen({super.key, this.canPlay = nameRecordingsReady});
+
+  /// Whether the names can be listened to.
+  final bool canPlay;
 
   @override
   State<NamesScreen> createState() => _NamesScreenState();
@@ -81,28 +84,30 @@ class _NamesScreenState extends State<NamesScreen> {
               meaning: n.meaning,
               arabic: n.arabic,
               selected: i == current,
-              onTap: () => audio.playName(i),
+              onTap: widget.canPlay ? () => audio.playName(i) : null,
             );
           },
         ),
       ),
-      bottomNavigationBar: MiniPlayer(
-        title: name?.transliteration ?? 'Listen to all 99 names',
-        reciter: name?.meaning ?? 'Or tap a name to hear it',
-        error: active ? audio.error : null,
-        isPlaying: active && audio.playing,
-        isLoading: active && audio.loading,
-        previousLabel: 'Previous name',
-        nextLabel: 'Next name',
-        onPrevious: current == null || current == 0
-            ? null
-            : () => audio.stepName(-1),
-        onPlayPause: audio.toggleNames,
-        onNext: current == null || current == divineNames.length - 1
-            ? null
-            : () => audio.stepName(1),
-        addBottomInset: true,
-      ),
+      bottomNavigationBar: !widget.canPlay
+          ? null
+          : MiniPlayer(
+              title: name?.transliteration ?? 'Listen to all 99 names',
+              reciter: name?.meaning ?? 'Or tap a name to hear it',
+              error: active ? audio.error : null,
+              isPlaying: active && audio.playing,
+              isLoading: active && audio.loading,
+              previousLabel: 'Previous name',
+              nextLabel: 'Next name',
+              onPrevious: current == null || current == 0
+                  ? null
+                  : () => audio.stepName(-1),
+              onPlayPause: audio.toggleNames,
+              onNext: current == null || current == divineNames.length - 1
+                  ? null
+                  : () => audio.stepName(1),
+              addBottomInset: true,
+            ),
     );
   }
 }

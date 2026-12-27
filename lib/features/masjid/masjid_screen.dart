@@ -235,7 +235,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
                       urlTemplate: dark
                           ? '$_tileBase/dark_all/{z}/{x}/{y}.png?key=$_tileKey'
                           : '$_tileBase/voyager/{z}/{x}/{y}.png?key=$_tileKey',
-                      userAgentPackageName: 'com.example.testing_project',
+                      userAgentPackageName: 'com.noorvia.app',
                       retinaMode: RetinaMode.isHighDensity(context),
                       maxNativeZoom: 19,
                     ),

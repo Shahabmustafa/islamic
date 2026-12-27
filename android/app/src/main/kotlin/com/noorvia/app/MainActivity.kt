@@ -1,4 +1,4 @@
-package com.example.testing_project
+package com.noorvia.app
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
