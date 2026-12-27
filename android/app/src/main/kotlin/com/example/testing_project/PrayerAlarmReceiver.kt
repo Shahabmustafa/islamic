@@ -3,10 +3,10 @@ package com.example.testing_project
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.os.Build
+import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 
 /** Shows a prayer alert when its alarm fires, and queues alarms again after a reboot or update. */
@@ -25,52 +25,52 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val isTest = intent.getBooleanExtra(PrayerAlarms.EXTRA_TEST, false)
         if (!isTest) PrayerAlarms.queueNext(context)
         if (!isTest && !PrayerAlarms.claim(context, alert.at)) return
-        if (PrayerAlarms.show(context, alert)) listenForButtons(context.applicationContext, alert)
+        if (PrayerAlarms.show(context, alert)) watchButtons(context.applicationContext, alert)
     }
 
     /**
      * While the voice plays, a press of the power or volume button silences it. The system plays
      * the sound, so nothing here can stop the alert itself from being heard.
+     *
+     * This looks at the screen and the volume instead of waiting for their broadcasts: Android 14
+     * hands an app one broadcast at a time, so those would only arrive after this one is finished.
      */
-    private fun listenForButtons(context: Context, alert: PrayerAlert) {
+    private fun watchButtons(context: Context, alert: PrayerAlert) {
+        val power = context.getSystemService(PowerManager::class.java) ?: return
+        val audio = context.getSystemService(AudioManager::class.java) ?: return
+        fun volume() = STREAMS.map { audio.getStreamVolume(it) }
+
         val pending = goAsync()
         val handler = Handler(Looper.getMainLooper())
         val started = SystemClock.elapsedRealtime()
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction("android.media.VOLUME_CHANGED_ACTION")
-        }
-        var done = false
-        lateinit var buttons: BroadcastReceiver
-        fun finish() {
-            if (done) return
-            done = true
-            handler.removeCallbacksAndMessages(null)
-            context.unregisterReceiver(buttons)
-            pending.finish()
-        }
-        buttons = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) {
-                // Some phones light the screen for every notification; that is not a button press.
-                val wokenByAlert = i.action == Intent.ACTION_SCREEN_ON &&
-                    SystemClock.elapsedRealtime() - started < SCREEN_WAKE_MS
-                if (done || wokenByAlert) return
-                PrayerAlarms.silence(context, alert)
-                finish()
-            }
-        }
-        if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(buttons, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            context.registerReceiver(buttons, filter)
-        }
-        handler.postDelayed({ finish() }, SOUND_MS)
+        val volumeBefore = volume()
+        var screenOn = power.isInteractive
+        handler.post(
+            object : Runnable {
+                override fun run() {
+                    val played = SystemClock.elapsedRealtime() - started
+                    val on = power.isInteractive
+                    // Some phones light the screen for every notification; that is no button press.
+                    if (on && played < SCREEN_WAKE_MS) screenOn = true
+                    if (on != screenOn || volume() != volumeBefore) {
+                        PrayerAlarms.silence(context, alert)
+                    } else if (played < SOUND_MS) {
+                        handler.postDelayed(this, CHECK_MS)
+                        return
+                    }
+                    pending.finish()
+                }
+            },
+        )
     }
 
     private companion object {
         /** A little longer than allahu_akbar.ogg, which is 4.3 seconds. */
         const val SOUND_MS = 6000L
         const val SCREEN_WAKE_MS = 1500L
+        const val CHECK_MS = 100L
+
+        /** The volume button changes one of these, depending on the phone and what is playing. */
+        val STREAMS = listOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC)
     }
 }
