@@ -139,9 +139,13 @@ class TabHeader extends StatelessWidget {
     required this.title,
     this.locationName,
     this.onLocationTap,
+    this.action,
   });
 
   final String title;
+
+  /// Takes the place of the location button.
+  final Widget? action;
   final String? locationName;
   final VoidCallback? onLocationTap;
 
@@ -169,7 +173,12 @@ class TabHeader extends StatelessWidget {
           ),
           const SizedBox(width: Gap.md),
           Expanded(
-            child: locationName == null
+            child: action != null
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  )
+                : locationName == null
                 ? const SizedBox(height: 48)
                 : Align(
                     alignment: AlignmentDirectional.centerEnd,

@@ -99,6 +99,46 @@ const reciters = <Reciter>[
     photoCredit:
         'الشيخ هيثم الدخين, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0)',
   ),
+  // Added after checking on everyayah.com that all 6236 files are there, none
+  // is cut short and no two ayahs in a row are the same recording.
+  Reciter('ayyoub', 'Muhammad Ayyoub', 'محمد أيوب', 'Muhammad_Ayyoub_128kbps'),
+  Reciter(
+    'basfar',
+    'Abdullah Basfar',
+    'عبد الله بصفر',
+    'Abdullah_Basfar_192kbps',
+  ),
+  Reciter('jaber', 'Ali Jaber', 'علي جابر', 'Ali_Jaber_64kbps'),
+  Reciter(
+    'juhany',
+    'Abdullah Awad Al-Juhany',
+    'عبد الله عواد الجهني',
+    'Abdullaah_3awwaad_Al-Juhaynee_128kbps',
+  ),
+  Reciter(
+    'dussary',
+    'Yasser Ad-Dussary',
+    'ياسر الدوسري',
+    'Yasser_Ad-Dussary_128kbps',
+  ),
+  Reciter(
+    'qatami',
+    'Nasser Al-Qatami',
+    'ناصر القطامي',
+    'Nasser_Alqatami_128kbps',
+  ),
+  Reciter(
+    'basit_mujawwad',
+    'Abdul Basit (Mujawwad)',
+    'عبد الباسط عبد الصمد',
+    'Abdul_Basit_Mujawwad_128kbps',
+  ),
+  Reciter(
+    'husary_muallim',
+    'Mahmoud Khalil Al-Husary (slow, for learning)',
+    'محمود خليل الحصري',
+    'Husary_Muallim_128kbps',
+  ),
 ];
 
 Reciter reciterById(String id) =>

@@ -45,6 +45,7 @@ void main() {
       'overpass-api.de': 'overpass-api.de',
       'overpass.kumi.systems': 'overpass.kumi.systems',
       'everyayah.com': 'everyayah.com',
+      'quranenc.com': 'quranenc.com',
     };
     final text = privacyPolicy(urdu: false).expand((s) => s.body).join(' ');
     for (final host in hosts) {

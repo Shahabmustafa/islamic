@@ -83,7 +83,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/data/quran.json
+    - assets/data/
     - assets/icons/
     - assets/flags/
     - assets/reciters/

@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../core/audio_controller.dart';
 import '../../core/quran_repo.dart';
+import '../../core/quran_texts.dart';
 import '../../core/settings.dart';
 import '../../core/format.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../core/ui/quran_text.dart';
 import '../../data/reciters.dart';
+import '../../data/quran_editions.dart';
 import 'audio_bar.dart';
+import 'ayah_actions.dart';
+import 'edition_text.dart';
+import 'editions_screen.dart';
+import 'mushaf_screen.dart';
 import 'now_playing_screen.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
@@ -39,6 +44,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void initState() {
     super.initState();
     _audio = context.read<QuranAudio>();
+    if (_audio.surah?.number == s.number) _lastAudioIndex = _audio.ayahIndex;
     _audio.addListener(_followAudio);
     _positions.itemPositions.addListener(_saveProgress);
   }
@@ -54,8 +60,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_audio.surah?.number != s.number) return;
     final i = _audio.ayahIndex;
     if (i == null || i == _lastAudioIndex) return;
+    final before = _lastAudioIndex;
     _lastAudioIndex = i;
-    if (_scroll.isAttached) {
+    // Someone who has scrolled away from the recitation stays where they are.
+    final following =
+        before == null ||
+        _positions.itemPositions.value.any(
+          (p) => p.index == before + 1 || p.index == i + 1,
+        );
+    if (following && _scroll.isAttached) {
       _scroll.scrollTo(
         index: i + 1,
         alignment: 0.12,
@@ -77,65 +90,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     context.read<AppSettings>().setLastRead(s.number, ayah);
   }
 
-  void _showAyahActions(Ayah a) {
-    final settings = context.read<AppSettings>();
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SheetHeader('${s.englishName} • Ayah ${a.number}'),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
-              leading: const AppIcon(AppIcons.playArrowRounded),
-              title: const Text('Play from this ayah'),
-              onTap: () {
-                Navigator.pop(ctx);
-                _audio.play(s, a.number - 1, reciterById(settings.reciterId));
-              },
-            ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
-              leading: AppIcon(
-                settings.isBookmarked(s.number, a.number)
-                    ? AppIcons.bookmarkRemove
-                    : AppIcons.bookmarkAddOutlined,
-              ),
-              title: Text(
-                settings.isBookmarked(s.number, a.number)
-                    ? 'Remove bookmark'
-                    : 'Bookmark',
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                settings.toggleBookmark(s.number, a.number);
-              },
-            ),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.page),
-              leading: const AppIcon(AppIcons.copy),
-              title: const Text('Copy ayah with translation'),
-              onTap: () {
-                Navigator.pop(ctx);
-                Clipboard.setData(
-                  ClipboardData(
-                    text:
-                        '${a.arabic}\n\n${L10n.isUr ? a.urdu : a.english}\n\n— Quran ${s.number}:${a.number} (${s.englishName})',
-                  ),
-                );
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Copied')));
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showTextSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -151,6 +105,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final audio = context.watch<QuranAudio>();
     final playingHere = audio.surah?.number == s.number;
     final translation = settings.translationView;
+    final extra = [
+      if (translation)
+        for (final e in translationEditions)
+          if (settings.extraTranslations.contains(e.key)) e,
+    ];
+    for (final e in extra) {
+      context.read<QuranTexts>().ensure(e, s.number);
+    }
     final initial = (widget.startAyah ?? 0).clamp(0, s.ayahs.length);
 
     return Scaffold(
@@ -158,6 +120,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         titleSpacing: 0,
         title: Text(s.englishName),
         actions: [
+          IconButton(
+            icon: const AppIcon(AppIcons.menuBookOutlined),
+            tooltip: context.tr('Mushaf page'),
+            onPressed: () => openMushaf(
+              context,
+              at: (s.number, _lastSaved ?? widget.startAyah ?? 1),
+            ),
+          ),
           IconButton(
             icon: const AppIcon(AppIcons.textFields),
             tooltip: context.tr('Display settings'),
@@ -176,39 +146,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ),
       ),
-      body: ScrollablePositionedList.builder(
-        itemScrollController: _scroll,
-        itemPositionsListener: _positions,
-        initialScrollIndex: initial,
-        itemCount: s.ayahs.length + 1,
-        padding: const EdgeInsets.only(bottom: Gap.xl),
-        itemBuilder: (context, i) {
-          if (i == 0) {
-            return _SurahHeader(
-              surah: s,
-              bismillah: context.read<QuranRepo>().bismillah,
-              size: settings.arabicSize,
-            );
-          }
-          final a = s.ayahs[i - 1];
-          final isPlaying = playingHere && audio.ayahIndex == i - 1;
-          if (translation) {
-            return _TranslationAyah(
-              ayah: a,
-              settings: settings,
-              highlighted: isPlaying,
-              bookmarked: settings.isBookmarked(s.number, a.number),
-              onTap: () => _showAyahActions(a),
-            );
-          }
-          return _ArabicAyah(
-            ayah: a,
-            size: settings.arabicSize,
-            highlighted: isPlaying,
-            bookmarked: settings.isBookmarked(s.number, a.number),
-            onTap: () => _showAyahActions(a),
-          );
-        },
+      body: Column(
+        children: [
+          for (final e in extra) _EditionStatus(edition: e, surah: s.number),
+          Expanded(child: _ayahs(settings, audio, extra, initial)),
+        ],
       ),
       bottomNavigationBar: playingHere
           ? const AudioBar(addBottomInset: true)
@@ -235,6 +177,50 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
     );
   }
+
+  Widget _ayahs(
+    AppSettings settings,
+    QuranAudio audio,
+    List<QuranEdition> extra,
+    int initial,
+  ) => ScrollablePositionedList.builder(
+    itemScrollController: _scroll,
+    itemPositionsListener: _positions,
+    initialScrollIndex: initial,
+    itemCount: s.ayahs.length + 1,
+    padding: const EdgeInsets.only(bottom: Gap.xl),
+    itemBuilder: (context, i) {
+      if (i == 0) {
+        return _SurahHeader(
+          surah: s,
+          bismillah: context.read<QuranRepo>().bismillah,
+          size: settings.arabicSize,
+          editions: extra,
+        );
+      }
+      final a = s.ayahs[i - 1];
+      final isPlaying =
+          audio.surah?.number == s.number && audio.ayahIndex == i - 1;
+      if (settings.translationView) {
+        return _TranslationAyah(
+          surah: s.number,
+          ayah: a,
+          extra: extra,
+          settings: settings,
+          highlighted: isPlaying,
+          bookmarked: settings.isBookmarked(s.number, a.number),
+          onTap: () => showAyahActions(context, s, a),
+        );
+      }
+      return _ArabicAyah(
+        ayah: a,
+        size: settings.arabicSize,
+        highlighted: isPlaying,
+        bookmarked: settings.isBookmarked(s.number, a.number),
+        onTap: () => showAyahActions(context, s, a),
+      );
+    },
+  );
 }
 
 class _SurahHeader extends StatelessWidget {
@@ -242,13 +228,16 @@ class _SurahHeader extends StatelessWidget {
     required this.surah,
     required this.bismillah,
     required this.size,
+    required this.editions,
   });
   final Surah surah;
   final String bismillah;
   final double size;
+  final List<QuranEdition> editions;
 
   @override
   Widget build(BuildContext context) {
+    final texts = context.watch<QuranTexts>();
     return Padding(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
       child: Column(
@@ -265,6 +254,12 @@ class _SurahHeader extends StatelessWidget {
               isQuran: true,
               textAlign: TextAlign.center,
             ),
+          for (final e in editions)
+            if (texts.text(e, surah.number) case final loaded?)
+              Padding(
+                padding: const EdgeInsets.only(top: Gap.xs),
+                child: EditionSource(e, version: loaded.version),
+              ),
           const SizedBox(height: Gap.sm),
           const Divider(),
         ],
@@ -332,13 +327,17 @@ class _ArabicAyah extends StatelessWidget {
 
 class _TranslationAyah extends StatelessWidget {
   const _TranslationAyah({
+    required this.surah,
     required this.ayah,
+    required this.extra,
     required this.settings,
     required this.highlighted,
     required this.bookmarked,
     required this.onTap,
   });
+  final int surah;
   final Ayah ayah;
+  final List<QuranEdition> extra;
   final AppSettings settings;
   final bool highlighted;
   final bool bookmarked;
@@ -347,6 +346,7 @@ class _TranslationAyah extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final texts = context.watch<QuranTexts>();
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: highlighted ? colors.selectedRow : Colors.transparent,
@@ -396,12 +396,73 @@ class _TranslationAyah extends StatelessWidget {
                       ),
                     ),
                   ],
+                  for (final e in extra)
+                    if (texts.text(e, surah) case final loaded?) ...[
+                      const SizedBox(height: Gap.md),
+                      EditionText(
+                        loaded.of(e, ayah.number),
+                        code: e.languageCode,
+                        size: settings.transSize,
+                      ),
+                      if (loaded.footnotes[ayah.number - 1] case final notes
+                          when notes.isNotEmpty &&
+                              e.key != 'urdu_junagarhi') ...[
+                        const SizedBox(height: Gap.xs),
+                        EditionText(
+                          notes,
+                          code: e.languageCode,
+                          size: settings.transSize - 3,
+                        ),
+                      ],
+                    ],
                 ],
               ),
             ),
             const Divider(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Loading or failed state of an extra translation. Takes no space once the
+/// text is there; its source is then named at the top of the surah.
+class _EditionStatus extends StatelessWidget {
+  const _EditionStatus({required this.edition, required this.surah});
+  final QuranEdition edition;
+  final int surah;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = context.watch<QuranTexts>();
+    if (texts.text(edition, surah) != null) return const SizedBox.shrink();
+    final failed = texts.failed(edition, surah);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${edition.language}: ${failed ? 'needs internet to load' : 'loading'}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          SizedBox(
+            height: kTouchTarget,
+            child: failed
+                ? TextButton(
+                    onPressed: () => texts.retry(edition, surah),
+                    child: const Text('Try again'),
+                  )
+                : const Center(
+                    child: SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -458,6 +519,14 @@ class _ReaderSettingsSheet extends StatelessWidget {
                 onChanged: s.setShowEnglish,
               ),
               onTap: () => s.setShowEnglish(!s.showEnglish),
+            ),
+            AppRow(
+              horizontalPadding: Gap.page,
+              title: 'More translations and tafseer',
+              subtitle: 'Pashto, Persian and others',
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const EditionsScreen())),
             ),
             AppRow(
               horizontalPadding: Gap.page,

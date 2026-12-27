@@ -63,11 +63,14 @@ const _en = <PrivacySection>[
     ],
   ),
   (
-    title: 'Recitation',
+    title: 'Recitation, translations and tafseer',
     body: [
       'Recitations are played and downloaded from everyayah.com, which can '
-          'see which ayah and reciter was asked for. The Quran text and '
-          'translations are inside the app.',
+          'see which ayah and reciter was asked for.',
+      'The Quran text and the basic English and Urdu translations are inside '
+          'the app. The other translations and the tafseer come from '
+          'quranenc.com, which can see which surah and edition was asked for. '
+          'The app also asks it now and then whether an edition has changed.',
     ],
   ),
   (
@@ -82,13 +85,15 @@ const _en = <PrivacySection>[
   (
     title: 'What is saved on your phone',
     body: [
-      'Your settings, location, country, bookmarks, last read ayah, prayer '
-          'tracker, tasbih counts, your own calendar events and downloaded '
-          'recitations. Amounts you enter in the zakat calculator are not '
-          'saved.',
+      'Your settings, location, country, bookmarks, last read ayah and page, '
+          'prayer tracker, qaza prayer counts, your changes to prayer times, '
+          'the jamaat times of your masjid, tasbih counts, targets and daily '
+          'history, your own calendar events, and the recitations, '
+          'translations and tafseer you opened or downloaded. Amounts you '
+          'enter in the zakat calculator are not saved.',
       'If backup is on in your phone, Google or Apple may keep a copy of '
-          'these in your own account. On Android the recitations are left '
-          'out of the online backup.',
+          'these in your own account. On Android the recitations, '
+          'translations and tafseer are left out of the online backup.',
       'Notifications are created on the phone itself.',
     ],
   ),
@@ -145,9 +150,10 @@ const _ur = <PrivacySection>[
     ],
   ),
   (
-    title: 'تلاوت',
+    title: 'تلاوت، ترجمے اور تفسیر',
     body: [
-      'تلاوت everyayah.com سے چلتی اور ڈاؤن لوڈ ہوتی ہے۔ یہ سائٹ دیکھ سکتی ہے کہ کون سی آیت اور کون سا قاری مانگا گیا۔ قرآن کا متن اور ترجمے ایپ کے اندر موجود ہیں۔',
+      'تلاوت everyayah.com سے چلتی اور ڈاؤن لوڈ ہوتی ہے۔ یہ سائٹ دیکھ سکتی ہے کہ کون سی آیت اور کون سا قاری مانگا گیا۔',
+      'قرآن کا متن اور بنیادی انگریزی اور اردو ترجمہ ایپ کے اندر موجود ہیں۔ باقی ترجمے اور تفسیر quranenc.com سے آتے ہیں۔ یہ سائٹ دیکھ سکتی ہے کہ کون سی سورت اور کون سا ترجمہ یا تفسیر مانگی گئی۔ ایپ کبھی کبھی اس سے یہ بھی پوچھتی ہے کہ کوئی ترجمہ یا تفسیر بدلی تو نہیں۔',
     ],
   ),
   (
@@ -159,8 +165,8 @@ const _ur = <PrivacySection>[
   (
     title: 'فون پر کیا محفوظ ہوتا ہے',
     body: [
-      'آپ کی ترتیبات، مقام، ملک، نشانات، آخری پڑھی ہوئی آیت، نمازوں کا ریکارڈ، تسبیح کی گنتی، کیلنڈر میں آپ کے اپنے ایونٹس اور ڈاؤن لوڈ کی ہوئی تلاوت۔ زکوٰۃ کیلکولیٹر میں لکھی ہوئی رقم محفوظ نہیں ہوتی۔',
-      'اگر آپ کے فون میں بیک اپ آن ہے تو گوگل یا ایپل ان کی نقل آپ کے اپنے اکاؤنٹ میں رکھ سکتا ہے۔ اینڈرائیڈ پر تلاوت آن لائن بیک اپ میں شامل نہیں ہوتی۔',
+      'آپ کی ترتیبات، مقام، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں آپ کی تبدیلیاں، آپ کی مسجد کی جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، کیلنڈر میں آپ کے اپنے ایونٹس، اور وہ تلاوت، ترجمے اور تفسیر جو آپ نے کھولے یا ڈاؤن لوڈ کیے۔ زکوٰۃ کیلکولیٹر میں لکھی ہوئی رقم محفوظ نہیں ہوتی۔',
+      'اگر آپ کے فون میں بیک اپ آن ہے تو گوگل یا ایپل ان کی نقل آپ کے اپنے اکاؤنٹ میں رکھ سکتا ہے۔ اینڈرائیڈ پر تلاوت، ترجمے اور تفسیر آن لائن بیک اپ میں شامل نہیں ہوتے۔',
       'اطلاعات فون کے اندر ہی بنتی ہیں۔',
     ],
   ),

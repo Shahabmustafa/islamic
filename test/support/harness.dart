@@ -13,6 +13,7 @@ import 'package:testing_project/core/audio_controller.dart';
 import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/qaza_log.dart';
 import 'package:testing_project/core/quran_repo.dart';
+import 'package:testing_project/core/quran_texts.dart';
 import 'package:testing_project/core/recitation_downloads.dart';
 import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/core/ui/app_theme.dart';
@@ -59,6 +60,36 @@ class FakeDownloads extends RecitationDownloads {
   DownloadStatus status(Reciter r, Surah s) => fixed;
 }
 
+/// QuranEnc.com without network. Every ayah gets [body] as its text, or the
+/// request fails when [body] is null. Nothing is saved.
+class FakeTexts extends QuranTexts {
+  FakeTexts(super.repo, {String? body, String? notes})
+    : super(
+        root: () async => throw const FileSystemException('No files in tests'),
+        client: MockClient((r) async {
+          if (body == null) return http.Response('', 503);
+          final surah = int.tryParse(r.url.pathSegments.last);
+          if (surah == null) return http.Response('', 404);
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'result': [
+                  for (final a in repo.surah(surah).ayahs)
+                    {
+                      'sura': '$surah',
+                      'aya': '${a.number}',
+                      'translation': body,
+                      'footnotes': notes,
+                    },
+                ],
+              }),
+            ),
+            200,
+          );
+        }),
+      );
+}
+
 /// Answers every request with [body] and records the request bodies.
 class FakeOverpass {
   FakeOverpass(this.body);
@@ -67,11 +98,17 @@ class FakeOverpass {
 
   late final http.Client client = MockClient((r) async {
     requests.add(r.bodyFields['data']!);
-    return http.Response(body, 200, headers: {'content-type': 'text/plain; charset=utf-8'});
+    return http.Response(
+      body,
+      200,
+      headers: {'content-type': 'text/plain; charset=utf-8'},
+    );
   });
 }
 
-Future<AppSettings> makeSettings([Map<String, Object> values = const {}]) async {
+Future<AppSettings> makeSettings([
+  Map<String, Object> values = const {},
+]) async {
   SharedPreferences.setMockInitialValues(values);
   final prefs = await SharedPreferences.getInstance();
   emptyQaza = QazaLog(prefs);
@@ -88,6 +125,7 @@ Widget app(
   QuranAudio? audio,
   RecitationDownloads? downloads,
   QazaLog? qaza,
+  QuranTexts? texts,
   double textScale = 1,
 }) => MultiProvider(
   providers: [
@@ -97,6 +135,7 @@ Widget app(
     ChangeNotifierProvider<RecitationDownloads>(
       create: (_) => downloads ?? FakeDownloads(),
     ),
+    ChangeNotifierProvider<QuranTexts>(create: (_) => texts ?? FakeTexts(repo)),
     Provider.value(value: repo),
   ],
   child: Consumer<AppSettings>(

@@ -9,6 +9,7 @@ import 'core/l10n.dart';
 import 'core/notification_service.dart';
 import 'core/qaza_log.dart';
 import 'core/quran_repo.dart';
+import 'core/quran_texts.dart';
 import 'core/recitation_downloads.dart';
 import 'core/settings.dart';
 import 'core/widget_service.dart';
@@ -81,6 +82,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(
           create: (c) => QuranAudio(c.read<RecitationDownloads>()),
         ),
+        ChangeNotifierProvider(create: (_) => QuranTexts(repo)),
         Provider.value(value: repo),
       ],
       child: Consumer<AppSettings>(
