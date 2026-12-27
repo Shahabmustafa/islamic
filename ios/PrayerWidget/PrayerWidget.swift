@@ -36,7 +36,7 @@ private func loadSnapshot() -> Snapshot {
         prayers: list,
         place: d?.string(forKey: "place") ?? "",
         labelNext: d?.string(forKey: "label_next") ?? "NEXT PRAYER",
-        labelOpen: d?.string(forKey: "label_open") ?? "Open Noor to load prayer times"
+        labelOpen: d?.string(forKey: "label_open") ?? "Open Noorvia to load prayer times"
     )
 }
 

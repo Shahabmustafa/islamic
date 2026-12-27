@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. See backup_rules.xml. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="recitations/"/>
+        <exclude domain="file" path="quranenc/"/>
+    </cloud-backup>
+</data-extraction-rules>

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
 import '../core/quran_repo.dart';
-import '../core/theme.dart';
+import '../core/ui/app_theme.dart';
 import 'home/home_screen.dart';
 import 'masjid/masjid_screen.dart';
 import 'prayer/prayer_screen.dart';
@@ -58,7 +58,7 @@ class _AppShellState extends State<AppShell> {
           Container(
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: context.pal.line.withValues(alpha: 0.6)),
+                top: BorderSide(color: AppColors.of(context).hairline),
               ),
             ),
             child: NavigationBar(

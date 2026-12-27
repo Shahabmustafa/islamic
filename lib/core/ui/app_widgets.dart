@@ -1,0 +1,1248 @@
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/widgets.dart' as w show Text;
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../app_icon.dart';
+import '../app_icons.dart';
+import '../l10n.dart';
+import 'app_theme.dart';
+import 'quran_text.dart';
+
+/// The only widget that should draw Arabic text.
+class ArabicText extends StatelessWidget {
+  const ArabicText(
+    this.text, {
+    super.key,
+    this.size = 27,
+    this.color,
+    this.textAlign = TextAlign.start,
+    this.isQuran = false,
+    this.height = quranLineHeight,
+  });
+
+  /// Leaves room for marks above and below the letters.
+  static const double quranLineHeight = 2.3;
+
+  final String text;
+  final double size;
+  final Color? color;
+  final TextAlign textAlign;
+
+  /// True for ayahs from alquran.cloud. Fixes open tanween and waqf signs.
+  final bool isQuran;
+  final double height;
+
+  static TextStyle style(
+    BuildContext context, {
+    required double size,
+    Color? color,
+    double height = quranLineHeight,
+  }) => TextStyle(
+    fontFamily: AppTheme.displayFont,
+    fontSize: size,
+    height: height,
+    leadingDistribution: TextLeadingDistribution.even,
+    letterSpacing: 0, // letter spacing breaks Arabic joining
+    fontWeight: FontWeight.w400,
+    color: color ?? Theme.of(context).colorScheme.onSurface,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    // The framework Text on purpose: Arabic must never go through tr().
+    return w.Text(
+      isQuran ? QuranText.forDisplay(text) : text,
+      textDirection: TextDirection.rtl,
+      textAlign: textAlign,
+      locale: const Locale('ar'),
+      style: style(context, size: size, color: color, height: height),
+    );
+  }
+}
+
+/// Arabic at the end of a row. Shrinks instead of pushing the row off screen.
+class RowArabic extends StatelessWidget {
+  const RowArabic(this.text, {super.key, this.size = 22});
+
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.38,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ArabicText(
+          text,
+          size: size,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+/// Urdu translation in Nastaliq.
+class UrduText extends StatelessWidget {
+  const UrduText(this.text, {super.key, this.size = 16, this.color});
+
+  final String text;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return w.Text(
+      text,
+      textDirection: TextDirection.rtl,
+      textAlign: TextAlign.start,
+      locale: const Locale('ur'),
+      style: TextStyle(
+        fontFamily: AppTheme.urduFont,
+        fontSize: size,
+        height: 2.3,
+        letterSpacing: 0,
+        color: color ?? Theme.of(context).colorScheme.onSurface,
+      ),
+    );
+  }
+}
+
+/// Title of every bottom sheet.
+class SheetHeader extends StatelessWidget {
+  const SheetHeader(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.md),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ),
+      ),
+    );
+  }
+}
+
+/// Title row for Home, Prayer, Qibla and Masjid. Cannot overflow.
+class TabHeader extends StatelessWidget {
+  const TabHeader({
+    super.key,
+    required this.title,
+    this.locationName,
+    this.onLocationTap,
+    this.action,
+  });
+
+  final String title;
+
+  /// Takes the place of the location button.
+  final Widget? action;
+  final String? locationName;
+  final VoidCallback? onLocationTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Gap.page,
+        Gap.sm,
+        Gap.sm,
+        Gap.sm,
+      ),
+      child: Row(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.58,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(title, style: theme.textTheme.headlineMedium),
+            ),
+          ),
+          const SizedBox(width: Gap.md),
+          Expanded(
+            child: action != null
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  )
+                : locationName == null
+                ? const SizedBox(height: 48)
+                : Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed: onLocationTap,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      icon: const AppIcon(AppIcons.place, size: 18),
+                      label: Text(
+                        locationName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.xl, bottom: Gap.sm),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+      ),
+    );
+  }
+}
+
+/// One outlined container for a group of rows, with hairlines between them.
+class RowGroup extends StatelessWidget {
+  const RowGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Corner.group),
+        side: BorderSide(color: AppColors.of(context).hairline),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(indent: Gap.lg, endIndent: Gap.lg),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Rows straight on the page, split by hairlines. No container around them.
+class RowList extends StatelessWidget {
+  const RowList({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const Divider(),
+          children[i],
+        ],
+      ],
+    );
+  }
+}
+
+/// Points toward the end of the line in both text directions.
+class Chev extends StatelessWidget {
+  const Chev({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      AppIcon(chevEnd(context), size: 20, color: AppColors.of(context).muted);
+}
+
+String chevStart(BuildContext c) => Directionality.of(c) == TextDirection.rtl
+    ? AppIcons.chevronRight
+    : AppIcons.chevronLeft;
+
+String chevEnd(BuildContext c) => Directionality.of(c) == TextDirection.rtl
+    ? AppIcons.chevronLeft
+    : AppIcons.chevronRight;
+
+/// Settings, tools and reciter rows.
+class AppRow extends StatelessWidget {
+  const AppRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.selected = false,
+    this.horizontalPadding = Gap.lg,
+    this.translateTitle = true,
+  });
+
+  final String title;
+
+  /// False for words the user wrote, which must be shown as they are.
+  final bool translateTitle;
+  final String? subtitle;
+
+  /// One of [AppIcons].
+  final String? icon;
+
+  /// Replaces [icon] when the row starts with something else.
+  final Widget? leading;
+  final bool selected;
+
+  /// Defaults to a chevron when [onTap] is set.
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final muted = AppColors.of(context).muted;
+    final end = trailing ?? (onTap == null ? null : const Chev());
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: selected ? AppColors.of(context).selectedRow : null,
+        constraints: const BoxConstraints(minHeight: 60),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: Gap.sm,
+          ),
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: Gap.md),
+              ] else if (icon != null) ...[
+                AppIcon(icon!, size: 22, color: muted),
+                const SizedBox(width: Gap.md),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    translateTitle
+                        ? Text(title, style: text.bodyLarge)
+                        : w.Text(title, style: text.bodyLarge),
+                    if (subtitle != null)
+                      Text(subtitle!, style: text.bodyMedium),
+                  ],
+                ),
+              ),
+              if (end != null) ...[const SizedBox(width: Gap.md), end],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A country flag from assets/flags. The country name next to it is what
+/// screen readers announce, and the artwork is never mirrored for Urdu.
+class CountryFlag extends StatelessWidget {
+  const CountryFlag(this.asset, {super.key});
+
+  final String asset;
+
+  // 4:3, the ratio of the flag files.
+  static const double width = 32;
+  static const double height = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      // Keeps white flag areas visible on the page background.
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: AppColors.of(context).controlBorder),
+      ),
+      child: SvgPicture.asset(
+        asset,
+        width: width,
+        height: height,
+        excludeFromSemantics: true,
+      ),
+    );
+  }
+}
+
+/// Equal-width choices: theme, radius (one selected) or prayers (many).
+class ChoiceRow extends StatelessWidget {
+  const ChoiceRow({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final List<String> labels;
+  final Set<int> selected;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final border = AppColors.of(context).controlBorder;
+    return Row(
+      children: [
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: selected.contains(i),
+              child: Material(
+                color: selected.contains(i)
+                    ? scheme.primary
+                    : Colors.transparent,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Corner.control),
+                  side: BorderSide(
+                    color: selected.contains(i) ? scheme.primary : border,
+                  ),
+                ),
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            labels[i],
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: selected.contains(i)
+                                  ? scheme.onPrimary
+                                  : scheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One entry of the prayer list. Set [isPrayer] to false for sunrise.
+@immutable
+class PrayerRowData {
+  const PrayerRowData({
+    required this.name,
+    required this.time,
+    this.arabicName,
+    this.isPrayer = true,
+    this.isPast = false,
+    this.isCurrent = false,
+    this.isNext = false,
+    this.ends,
+    this.jamaat,
+    this.jamaatFits = true,
+  });
+
+  final String name;
+  final String time;
+
+  /// "Ends 5:10 PM".
+  final String? ends;
+
+  /// "Jamaat 1:30 PM".
+  final String? jamaat;
+
+  /// False marks a jamaat time that is outside the time of the prayer.
+  final bool jamaatFits;
+  final String? arabicName;
+  final bool isPrayer;
+  final bool isPast;
+
+  /// Its time is running now. Never true for sunrise.
+  final bool isCurrent;
+  final bool isNext;
+}
+
+class PrayerTimesList extends StatelessWidget {
+  const PrayerTimesList({super.key, required this.entries});
+
+  final List<PrayerRowData> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return RowGroup(children: [for (final e in entries) _PrayerRow(entry: e)]);
+  }
+}
+
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({required this.entry});
+
+  final PrayerRowData entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final color = entry.isNext
+        ? theme.colorScheme.primary
+        : entry.isPast || !entry.isPrayer
+        ? colors.muted
+        : theme.colorScheme.onSurface;
+    final style = TextStyle(
+      fontSize: entry.isPrayer ? 17 : 14,
+      height: 1.4,
+      fontWeight: entry.isNext
+          ? FontWeight.w600
+          : entry.isPrayer
+          ? FontWeight.w500
+          : FontWeight.w400,
+      color: color,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final small = theme.textTheme.bodySmall;
+    return ColoredBox(
+      color: entry.isNext ? colors.selectedRow : Colors.transparent,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: entry.isPrayer ? 62 : 40),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.lg,
+            vertical: Gap.xs,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The time moves below the name when large fonts leave no room.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: Gap.sm,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: context.tr(entry.name),
+                        style: style,
+                        children: [
+                          if (entry.arabicName != null)
+                            TextSpan(
+                              text: '   ${entry.arabicName}',
+                              style: TextStyle(
+                                fontFamily: AppTheme.displayFont,
+                                fontSize: 18,
+                                height: 1.3,
+                                fontWeight: FontWeight.w400,
+                                color: colors.muted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Text(entry.time, style: style),
+                  ],
+                ),
+              ),
+              Wrap(
+                spacing: Gap.md,
+                children: [
+                  if (entry.isNext || entry.isCurrent)
+                    Text(
+                      entry.isNext ? 'Next' : 'Now',
+                      style: small?.copyWith(color: theme.colorScheme.primary),
+                    ),
+                  if (entry.ends case final ends?) Text(ends, style: small),
+                  if (entry.jamaat case final jamaat?)
+                    Text(
+                      jamaat,
+                      style: small?.copyWith(
+                        color: entry.jamaatFits
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.error,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Minus, a number and plus. Used for Hijri days and prayer minutes.
+class ValueStepper extends StatelessWidget {
+  const ValueStepper({
+    super.key,
+    required this.label,
+    this.onMinus,
+    this.onPlus,
+    this.numberWidth = 24,
+  });
+
+  final String label;
+
+  /// null disables the button.
+  final VoidCallback? onMinus, onPlus;
+  final double numberWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final border = AppColors.of(context).controlBorder;
+    Widget button(String label, String icon, VoidCallback? onPressed) =>
+        IconButton(
+          tooltip: context.tr(label),
+          constraints: const BoxConstraints.tightFor(
+            width: kTouchTarget,
+            height: kTouchTarget,
+          ),
+          onPressed: onPressed,
+          icon: AppIcon(
+            icon,
+            size: 24,
+            color: onPressed == null ? border : scheme.primary,
+          ),
+        );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button('Decrease', AppIcons.removeCircleOutline, onMinus),
+          SizedBox(
+            width: numberWidth,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+            ),
+          ),
+          button('Increase', AppIcons.addCircleOutline, onPlus),
+        ],
+      ),
+    );
+  }
+}
+
+/// "+5", "0" or "-5".
+String signed(int n) => n > 0 ? '+$n' : '$n';
+
+/// Prayed / not prayed mark with an outline that is visible (3:1) on cream.
+class PrayerCheck extends StatelessWidget {
+  const PrayerCheck({super.key, required this.value});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: value ? scheme.primary : Colors.transparent,
+        border: Border.all(
+          width: 2,
+          color: value ? scheme.primary : AppColors.of(context).controlBorder,
+        ),
+      ),
+      child: value
+          ? Icon(Icons.check, size: 16, color: scheme.onPrimary)
+          : null,
+    );
+  }
+}
+
+/// Eight-point star around a surah, juz or ayah number, as in a mushaf.
+class NumberMark extends StatelessWidget {
+  const NumberMark(this.n, {super.key, this.size = 36});
+
+  final int n;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = AppColors.of(context).gold;
+    final square = Container(
+      width: size * 0.68,
+      height: size * 0.68,
+      decoration: BoxDecoration(border: Border.all(color: gold, width: 1.2)),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Transform.rotate(angle: 0.785, child: square),
+          square,
+          w.Text(
+            '$n',
+            textScaler: TextScaler.noScaling, // must stay inside the star
+            style: TextStyle(
+              fontSize: size * (n > 99 ? 0.3 : 0.36),
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Text tabs with an underline on the active one.
+class TextTabs extends StatelessWidget {
+  const TextTabs({
+    super.key,
+    required this.labels,
+    required this.index,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = AppColors.of(context);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.hairline)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: Gap.xl),
+                child: Semantics(
+                  selected: i == index,
+                  button: true,
+                  child: InkWell(
+                    onTap: () => onChanged(i),
+                    child: Container(
+                      height: kTouchTarget,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: i == index
+                                ? scheme.primary
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        labels[i],
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: i == index
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: i == index ? scheme.onSurface : colors.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Search box with a clear button as soon as there is text.
+class SearchField extends StatefulWidget {
+  const SearchField({super.key, required this.hint, required this.onChanged});
+
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<SearchField> createState() => SearchFieldState();
+}
+
+class SearchFieldState extends State<SearchField> {
+  final _text = TextEditingController();
+
+  void clear() {
+    _text.clear();
+    setState(() {});
+    widget.onChanged('');
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.of(context).muted;
+    return TextField(
+      controller: _text,
+      textInputAction: TextInputAction.search,
+      onChanged: (v) {
+        setState(() {});
+        widget.onChanged(v);
+      },
+      decoration: InputDecoration(
+        isDense: true,
+        hintText: context.tr(widget.hint),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.all(Gap.md),
+          child: AppIcon(AppIcons.search, size: 20, color: muted),
+        ),
+        suffixIcon: _text.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: context.tr('Clear search'),
+                onPressed: clear,
+                icon: AppIcon(AppIcons.close, size: 20, color: muted),
+              ),
+      ),
+    );
+  }
+}
+
+/// Label, current number and slider. Used in Settings and in the reader sheet.
+class FontSizeSlider extends StatelessWidget {
+  const FontSizeSlider({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: text.bodyLarge)),
+            w.Text('${value.round()}', style: text.bodyMedium),
+          ],
+        ),
+        Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: 13,
+          semanticFormatterCallback: (v) => '${v.round()}',
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+class SurahRow extends StatelessWidget {
+  const SurahRow({
+    super.key,
+    required this.numberBadge,
+    required this.name,
+    required this.meaning,
+    required this.ayahCount,
+    required this.arabicName,
+    required this.onTap,
+  });
+
+  /// Pass your existing eight-point star widget.
+  final Widget numberBadge;
+  final String name;
+  final String meaning;
+  final int ayahCount;
+  final String arabicName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final showMeaning = meaning.isNotEmpty && meaning != name;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: 6),
+        child: Row(
+          children: [
+            numberBadge,
+            const SizedBox(width: Gap.md),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  // The count comes first, so it is never the part cut off.
+                  Text(
+                    showMeaning
+                        ? '$ayahCount ayahs, ${context.tr(meaning)}'
+                        : '$ayahCount ayahs',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Gap.md),
+            RowArabic(arabicName),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the 99 names. Height follows the content, so nothing overflows.
+class NameRow extends StatelessWidget {
+  const NameRow({
+    super.key,
+    required this.number,
+    required this.transliteration,
+    required this.meaning,
+    required this.arabic,
+  });
+
+  final int number;
+  final String transliteration;
+  final String meaning;
+  final String arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 36,
+            child: Text('$number', style: theme.textTheme.bodyMedium),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  transliteration,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(meaning, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+          const SizedBox(width: Gap.md),
+          RowArabic(arabic, size: 25),
+        ],
+      ),
+    );
+  }
+}
+
+/// Works as bottomNavigationBar on the Surah screen and above the tab bar.
+class MiniPlayer extends StatelessWidget {
+  const MiniPlayer({
+    super.key,
+    required this.title,
+    required this.reciter,
+    required this.isPlaying,
+    required this.isLoading,
+    required this.onPrevious,
+    required this.onPlayPause,
+    required this.onNext,
+    required this.onClose,
+    this.onTap,
+    this.error,
+    this.addBottomInset = false,
+  });
+
+  final String title;
+  final String reciter;
+  final bool isPlaying;
+  final bool isLoading;
+  final VoidCallback? onPrevious;
+  final VoidCallback onPlayPause;
+  final VoidCallback? onNext;
+  final VoidCallback onClose;
+
+  /// Opens the full player.
+  final VoidCallback? onTap;
+
+  /// Shown in place of the reciter when the recitation could not load.
+  final String? error;
+
+  /// True on the Surah screen, where no tab bar sits below the player.
+  final bool addBottomInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Material(
+      color: colors.brandCard,
+      child: InkWell(
+        onTap: onTap,
+        child: SafeArea(
+          top: false,
+          bottom: addBottomInset,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              Gap.page,
+              10,
+              Gap.xs,
+              10,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    // Without this the player fills the whole screen when it is
+                    // used directly as Scaffold.bottomNavigationBar.
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        error ?? reciter,
+                        maxLines: error == null ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: colors.onBrandCardMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  // Transport buttons keep their order in every language.
+                  textDirection: TextDirection.ltr,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _PlayerButton(
+                      icon: AppIcons.skipPreviousRounded,
+                      label: 'Previous ayah',
+                      onPressed: onPrevious,
+                    ),
+                    if (isLoading)
+                      const SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                              semanticsLabel: 'Loading recitation',
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      _PlayerButton(
+                        icon: isPlaying
+                            ? AppIcons.pauseCircleFilled
+                            : AppIcons.playCircleFill,
+                        label: isPlaying ? 'Pause' : 'Play',
+                        size: 30,
+                        onPressed: onPlayPause,
+                      ),
+                    _PlayerButton(
+                      icon: AppIcons.skipNextRounded,
+                      label: 'Next ayah',
+                      onPressed: onNext,
+                    ),
+                  ],
+                ),
+                _PlayerButton(
+                  icon: AppIcons.close,
+                  label: 'Stop recitation',
+                  onPressed: onClose,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayerButton extends StatelessWidget {
+  const _PlayerButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.size = 24,
+  });
+
+  final String icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: context.tr(label),
+      iconSize: size,
+      color: Colors.white,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      icon: AppIcon(
+        icon,
+        size: size,
+        color: onPressed == null ? Colors.white38 : Colors.white,
+      ),
+    );
+  }
+}
+
+/// Empty, error and permission states all use this one layout.
+class StateMessage extends StatelessWidget {
+  const StateMessage({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.primaryLabel,
+    this.onPrimary,
+    this.secondaryLabel,
+    this.onSecondary,
+  });
+
+  final String icon;
+  final String title;
+  final String message;
+  final String? primaryLabel;
+  final VoidCallback? onPrimary;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Gap.page),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppIcon(
+                icon,
+                size: 32,
+                color: AppColors.of(context).muted,
+              ),
+            ),
+            const SizedBox(height: Gap.lg),
+            Text(
+              title,
+              style: text.bodyLarge?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: Gap.xs),
+            Text(message, style: text.bodyMedium?.copyWith(fontSize: 16)),
+            if (primaryLabel != null) ...[
+              const SizedBox(height: Gap.page),
+              FilledButton(onPressed: onPrimary, child: Text(primaryLabel!)),
+            ],
+            if (secondaryLabel != null) ...[
+              const SizedBox(height: Gap.sm),
+              OutlinedButton(
+                onPressed: onSecondary,
+                child: Text(secondaryLabel!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

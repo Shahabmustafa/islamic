@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
-import '../../core/ui.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_icons.dart';
+import '../../core/my_events.dart';
 import '../../core/prayer_service.dart';
 import '../../core/settings.dart';
-import '../../core/theme.dart';
+import '../../core/format.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../../core/app_icon.dart';
-import '../../core/app_icons.dart';
+import '../more/notification_toggle.dart';
+import 'my_event_sheet.dart';
 
 class HijriScreen extends StatefulWidget {
   const HijriScreen({super.key});
@@ -46,133 +50,194 @@ class _HijriScreenState extends State<HijriScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
-    final cs = Theme.of(context).colorScheme;
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final cal = HijriCalendar();
     final len = cal.getDaysInMonth(_year, _month);
-    // Gregorian date of day 1 (undo the user's day adjustment).
-    final first = cal
-        .hijriToGregorian(_year, _month, 1)
-        .subtract(Duration(days: s.hijriOffset));
+    final first = gregorianFor(_year, _month, 1, s.hijriOffset);
+    final last = DateTime(first.year, first.month, first.day + len - 1);
     final lead = first.weekday - 1;
     final today = hijriFor(DateTime.now(), s.hijriOffset);
     final upcoming = upcomingEvents(DateTime.now(), s.hijriOffset, count: 5);
+    final mine = myEventsByDate(s.myEvents, DateTime.now(), s.hijriOffset);
+    final myDays = {
+      for (final e in s.myEvents)
+        if (e.month == _month) e.dayIn(_year),
+    };
 
     return Scaffold(
       appBar: AppBar(title: const Text('Hijri Calendar')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => _shift(-1),
-                icon: AppIcon(chevStart(context)),
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      '${hijriMonthsEn[_month - 1]} $_year AH',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      hijriMonthsUr[_month - 1],
-                      style: TextStyle(
-                        fontFamily: kUrduFont,
-                        color: cs.primary,
-                      ),
-                    ),
-                  ],
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: context.tr('Previous month'),
+                  onPressed: () => _shift(-1),
+                  icon: AppIcon(chevStart(context)),
                 ),
-              ),
-              IconButton(
-                onPressed: () => _shift(1),
-                icon: AppIcon(chevEnd(context)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final d in _days)
                 Expanded(
-                  child: Center(
-                    child: Text(
-                      d,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurface.withValues(alpha: 0.55),
-                        fontWeight: FontWeight.w700,
+                  child: Column(
+                    children: [
+                      Text(
+                        '${hijriMonthsEn[_month - 1]} $_year AH',
+                        textAlign: TextAlign.center,
+                        style: text.titleSmall,
                       ),
+                      Text(
+                        _gregorianSpan(first, last),
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.tr('Next month'),
+                  onPressed: () => _shift(1),
+                  icon: AppIcon(chevEnd(context)),
+                ),
+              ],
+            ),
+            const SizedBox(height: Gap.sm),
+            Row(
+              children: [
+                for (final d in _days)
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(context.tr(d), style: text.bodySmall),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 0.95,
-            children: [
-              for (var i = 0; i < lead; i++) const SizedBox.shrink(),
-              for (var d = 1; d <= len; d++)
-                _DayCell(
-                  hijriDay: d,
-                  greg: first.add(Duration(days: d - 1)),
-                  isToday:
-                      _year == today.hYear &&
-                      _month == today.hMonth &&
-                      d == today.hDay,
-                  hasEvent: islamicEvents.any(
-                    (e) => e.month == _month && e.day == d,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Upcoming events',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          for (final u in upcoming)
-            Card(
-              child: ListTile(
-                leading: const AppIcon(AppIcons.event, color: Brand.gold),
-                title: Text(
-                  u.event.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  '${L10n.isUr ? '' : '${u.event.urdu}\n'}${u.date.day}/${u.date.month}/${u.date.year}',
-                ),
-                isThreeLine: !L10n.isUr,
-                trailing: Text(
-                  u.daysAway == 0 ? 'Today' : '${u.daysAway} d',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: cs.primary,
-                  ),
-                ),
+              ],
+            ),
+            const SizedBox(height: Gap.xs),
+            GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisExtent: 48,
               ),
+              children: [
+                for (var i = 0; i < lead; i++) const SizedBox.shrink(),
+                for (var d = 1; d <= len; d++)
+                  _DayCell(
+                    hijriDay: d,
+                    greg: DateTime(first.year, first.month, first.day + d - 1),
+                    isToday:
+                        _year == today.hYear &&
+                        _month == today.hMonth &&
+                        d == today.hDay,
+                    hasEvent: islamicEvents.any(
+                      (e) => e.month == _month && e.day == d,
+                    ),
+                    hasMyEvent: myDays.contains(d),
+                    onTap: () => showMyEventSheet(
+                      context,
+                      year: _year,
+                      month: _month,
+                      day: d,
+                    ),
+                  ),
+              ],
             ),
-          const SizedBox(height: 8),
-          Text(
-            'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in More → Settings → Hijri date adjustment.',
-            style: TextStyle(
-              color: cs.onSurface.withValues(alpha: 0.55),
-              fontSize: 12.5,
-              height: 1.5,
+            const SectionTitle('My events'),
+            if (mine.isEmpty)
+              Text(
+                'Tap a day in the calendar to write your own event, such as a family date.',
+                style: text.bodyMedium,
+              )
+            else
+              RowList(
+                children: [
+                  for (final m in mine)
+                    AppRow(
+                      horizontalPadding: 0,
+                      title: m.event.title,
+                      translateTitle: false,
+                      subtitle: _myEventDate(m.event, m.date),
+                      trailing: Text(
+                        _daysAway(m.daysAway),
+                        style: text.titleSmall?.copyWith(
+                          color: m.daysAway < 0
+                              ? AppColors.of(context).muted
+                              : scheme.primary,
+                        ),
+                      ),
+                      onTap: () => showMyEventSheet(
+                        context,
+                        year: today.hYear,
+                        month: m.event.month,
+                        day: m.event.day,
+                        event: m.event,
+                      ),
+                    ),
+                ],
+              ),
+            const SizedBox(height: Gap.md),
+            OutlinedButton.icon(
+              onPressed: () => showMyEventSheet(
+                context,
+                year: today.hYear,
+                month: today.hMonth,
+                day: today.hDay,
+              ),
+              icon: const AppIcon(AppIcons.addCircleOutline, size: 20),
+              label: const Text('Add event'),
             ),
-          ),
-        ],
+            const SectionTitle('Upcoming events'),
+            RowList(
+              children: [
+                const EventAlertsRow(horizontalPadding: 0),
+                for (final u in upcoming)
+                  AppRow(
+                    horizontalPadding: 0,
+                    title: u.event.name,
+                    subtitle: u.event.isNight
+                        ? fmtNight(u.date)
+                        : fmtDate(u.date),
+                    trailing: Text(
+                      _daysAway(u.daysAway),
+                      style: text.titleSmall?.copyWith(color: scheme.primary),
+                    ),
+                  ),
+              ],
+            ),
+            const Divider(),
+            const SizedBox(height: Gap.md),
+            Text(
+              'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings → Hijri adjustment.',
+              style: text.bodySmall,
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  static String _daysAway(int days) => switch (days) {
+    < 0 => 'Passed',
+    0 => 'Today',
+    1 => 'Tomorrow',
+    _ => '$days days',
+  };
+
+  static String _myEventDate(MyEvent e, DateTime date) {
+    final day = '${e.day} ${hijriMonthsEn[e.month - 1]}';
+    return e.yearly
+        ? '$day every year, next ${fmtDate(date)}'
+        : '$day ${e.year}, ${fmtDate(date)}';
+  }
+
+  static String _gregorianSpan(DateTime a, DateTime b) {
+    final end = '${monthNames[b.month - 1]} ${b.year}';
+    if (a.month == b.month) return end;
+    final start = monthNames[a.month - 1];
+    return a.year == b.year ? '$start – $end' : '$start ${a.year} – $end';
   }
 }
 
@@ -182,44 +247,88 @@ class _DayCell extends StatelessWidget {
     required this.greg,
     required this.isToday,
     required this.hasEvent,
+    required this.hasMyEvent,
+    required this.onTap,
   });
   final int hijriDay;
   final DateTime greg;
   final bool isToday;
   final bool hasEvent;
 
+  /// Marked with a dot, as the background already marks Islamic days.
+  final bool hasMyEvent;
+  final VoidCallback onTap;
+
+  static const double _dot = 6;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
+    final scheme = Theme.of(context).colorScheme;
+    final colors = AppColors.of(context);
+    final ink = isToday ? scheme.onPrimary : scheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.all(1),
+      child: Material(
         color: isToday
-            ? cs.primary
-            : (hasEvent ? Brand.gold.withValues(alpha: 0.18) : null),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$hijriDay',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: isToday ? cs.onPrimary : cs.onSurface,
-            ),
-          ),
-          Text(
-            '${greg.day}',
-            style: TextStyle(
-              fontSize: 10.5,
-              color: (isToday ? cs.onPrimary : cs.onSurface).withValues(
-                alpha: 0.6,
+            ? scheme.primary
+            : hasEvent
+            ? colors.selectedRow
+            : Colors.transparent,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(Corner.control),
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(2),
+                // Large system fonts shrink to the cell instead of spilling over.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$hijriDay',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          height: 1.3,
+                          color: ink,
+                        ),
+                      ),
+                      Text(
+                        '${greg.day}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          color: isToday ? scheme.onPrimary : colors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              if (hasMyEvent)
+                PositionedDirectional(
+                  top: Gap.xs,
+                  end: Gap.xs,
+                  child: Semantics(
+                    label: context.tr('My events'),
+                    child: Container(
+                      width: _dot,
+                      height: _dot,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isToday ? scheme.onPrimary : scheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

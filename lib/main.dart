@@ -7,10 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/audio_controller.dart';
 import 'core/l10n.dart';
 import 'core/notification_service.dart';
+import 'core/qaza_log.dart';
 import 'core/quran_repo.dart';
+import 'core/quran_texts.dart';
+import 'core/recitation_downloads.dart';
 import 'core/settings.dart';
 import 'core/widget_service.dart';
-import 'core/theme.dart';
+import 'core/location_service.dart';
+import 'core/ui/app_theme.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell.dart';
 
@@ -20,6 +24,7 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.example.testing_project.recitation',
     androidNotificationChannelName: 'Quran recitation',
     androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/$notificationIcon',
   );
   final prefs = await SharedPreferences.getInstance();
   final repo = await QuranRepo.load();
@@ -50,7 +55,8 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _settings.onScheduleChanged = _sync;
-    _sync(); // top up the next 7 days of prayer alerts on every launch
+    nameCurrentPlace(_settings);
+    _sync(); // renews the saved prayer alerts on every launch
   }
 
   @override
@@ -71,15 +77,20 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _settings),
-        ChangeNotifierProvider(create: (_) => QuranAudio()),
+        ChangeNotifierProvider(create: (_) => QazaLog(widget.prefs)),
+        ChangeNotifierProvider(create: (_) => RecitationDownloads()),
+        ChangeNotifierProvider(
+          create: (c) => QuranAudio(c.read<RecitationDownloads>()),
+        ),
+        ChangeNotifierProvider(create: (_) => QuranTexts(repo)),
         Provider.value(value: repo),
       ],
       child: Consumer<AppSettings>(
         builder: (context, s, _) => MaterialApp(
-          title: 'Noor – Islamic Companion',
+          title: 'Noorvia – Islamic Companion',
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(Brightness.light),
-          darkTheme: buildTheme(Brightness.dark),
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
           themeMode: s.themeMode,
           locale: s.lang.locale,
           supportedLocales: [for (final l in AppLang.values) l.locale],

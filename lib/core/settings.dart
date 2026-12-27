@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
 import 'l10n.dart';
+import 'my_events.dart';
 
 class AppLocation {
   const AppLocation({
@@ -12,6 +15,9 @@ class AppLocation {
     required this.lon,
     this.utcOffsetHours,
   });
+
+  /// Shown until the city name of a GPS location is known.
+  static const unnamed = 'Current location';
 
   final String name;
   final double lat;
@@ -25,7 +31,9 @@ class AppLocation {
       : Duration(minutes: (utcOffsetHours! * 60).round());
 }
 
-/// Cities without daylight saving, so a fixed offset is always right.
+/// Shown before the user has chosen a country; the first one is the default.
+/// None has daylight saving, so a fixed offset is always right.
+/// Every other city comes from data/cities.dart.
 const cityList = <AppLocation>[
   AppLocation(
     name: 'Karachi, Pakistan',
@@ -156,6 +164,12 @@ const methodLabels = <CalculationMethod, String>{
   CalculationMethod.turkey: 'Diyanet – Türkiye',
 };
 
+/// The five obligatory prayers, in the order of the day.
+const fardKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+/// The Friday prayer has its own jamaat time.
+const jumuahKey = 'jumuah';
+
 class AppSettings extends ChangeNotifier {
   AppSettings(this._p) {
     themeMode = ThemeMode.values[_p.getInt('theme') ?? 0];
@@ -180,18 +194,31 @@ class AppSettings extends ChangeNotifier {
     prayed = (_p.getStringList('prayed') ?? []).toSet();
     lastSurah = _p.getInt('lastSurah');
     lastAyah = _p.getInt('lastAyah');
+    mushafPage = _p.getInt('mushafPage');
+    extraTranslations = (_p.getStringList('extraTranslations') ?? []).toList();
+    tafseerKey = _p.getString('tafseer');
     prayerAlerts = _p.getBool('prayerAlerts') ?? false;
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
+    eventAlerts = _p.getBool('eventAlerts') ?? false;
+    myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
     quranHour = _p.getInt('quranHour') ?? 21;
     quranMinute = _p.getInt('quranMinute') ?? 0;
+    prayerShift = {
+      for (final k in fardKeys)
+        if ((_p.getInt('shift_$k') ?? 0) != 0) k: _p.getInt('shift_$k')!,
+    };
+    jamaat = {
+      for (final k in [...fardKeys, jumuahKey])
+        if (_p.getInt('jamaat_$k') case final v?) k: v,
+    };
     final lat = _p.getDouble('locLat');
     location = lat == null
         ? cityList.first
         : AppLocation(
-            name: _p.getString('locName') ?? 'My location',
+            name: _cleanName(_p.getString('locName')),
             lat: lat,
             lon: _p.getDouble('locLon') ?? 0,
             utcOffsetHours: _p.getDouble('locOffset'),
@@ -199,6 +226,12 @@ class AppSettings extends ChangeNotifier {
   }
 
   final SharedPreferences _p;
+
+  /// Older versions saved "My location (34.17, 71.87)" as the name.
+  static String _cleanName(String? saved) =>
+      saved == null || saved.startsWith('My location')
+      ? AppLocation.unnamed
+      : saved;
 
   late ThemeMode themeMode;
   late String reciterId;
@@ -218,11 +251,27 @@ class AppSettings extends ChangeNotifier {
   late AppLocation location;
   int? lastSurah;
   int? lastAyah;
+  int? mushafPage;
+  late List<String> extraTranslations; // QuranEnc.com edition keys
+  String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
+  late bool eventAlerts; // Islamic days such as Eid ul-Fitr
+  late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
   late int quranHour;
   late int quranMinute;
+
+  /// Minutes the user moved a prayer from its calculated time, to match their
+  /// masjid. A prayer that was not moved has no entry.
+  late Map<String, int> prayerShift;
+
+  /// Jamaat times of the user's masjid, by prayer key or [jumuahKey]: minutes
+  /// after midnight. Maghrib is minutes after the azan instead, because its
+  /// jamaat follows the sunset and has no fixed clock time.
+  late Map<String, int> jamaat;
+
+  static const maxPrayerShift = 30;
 
   /// Set by the app; called when something that affects scheduled
   /// notifications changes (prayer inputs, alert toggles, reminder time).
@@ -262,6 +311,14 @@ class AppSettings extends ChangeNotifier {
     translationView = v;
     _p.setBool('translationView', v);
   });
+  void toggleTranslation(String key) => _save(() {
+    if (!extraTranslations.remove(key)) extraTranslations.add(key);
+    _p.setStringList('extraTranslations', extraTranslations);
+  });
+  void setTafseer(String key) => _save(() {
+    tafseerKey = key;
+    _p.setString('tafseer', key);
+  });
   void setMethod(CalculationMethod m) => _save(() {
     method = m;
     _p.setString('method', m.name);
@@ -273,6 +330,35 @@ class AppSettings extends ChangeNotifier {
   void setHijriOffset(int v) => _save(() {
     hijriOffset = v.clamp(-2, 2);
     _p.setInt('hijriOffset', hijriOffset);
+  }, reschedule: true);
+
+  void setPrayerShift(String key, int minutes) => _save(() {
+    final m = minutes.clamp(-maxPrayerShift, maxPrayerShift);
+    if (m == 0) {
+      prayerShift.remove(key);
+      _p.remove('shift_$key');
+    } else {
+      prayerShift[key] = m;
+      _p.setInt('shift_$key', m);
+    }
+  }, reschedule: true);
+
+  void resetPrayerShifts() => _save(() {
+    for (final k in fardKeys) {
+      _p.remove('shift_$k');
+    }
+    prayerShift.clear();
+  }, reschedule: true);
+
+  /// See [jamaat] for the unit. null removes the time.
+  void setJamaat(String key, int? minutes) => _save(() {
+    if (minutes == null) {
+      jamaat.remove(key);
+      _p.remove('jamaat_$key');
+    } else {
+      jamaat[key] = minutes;
+      _p.setInt('jamaat_$key', minutes);
+    }
   });
 
   void setLocation(AppLocation l) => _save(() {
@@ -287,6 +373,29 @@ class AppSettings extends ChangeNotifier {
     }
   }, reschedule: true);
 
+  /// Names a GPS [at] once its city is known. Does nothing if the user has
+  /// chosen another location in the meantime.
+  void namePlace(AppLocation at, {String? city, String? country}) {
+    if (location.lat != at.lat || location.lon != at.lon) return;
+    // Only fills in the label; method and Asr school stay as chosen.
+    if (countryCode == null && countryByCode(country) != null) {
+      countryCode = country;
+      _p.setString('country', country!);
+    }
+    if (city == null) {
+      notifyListeners();
+      return;
+    }
+    setLocation(
+      AppLocation(
+        name: city,
+        lat: at.lat,
+        lon: at.lon,
+        utcOffsetHours: at.utcOffsetHours,
+      ),
+    );
+  }
+
   void setPrayerAlerts(bool v) => _save(() {
     prayerAlerts = v;
     _p.setBool('prayerAlerts', v);
@@ -295,6 +404,39 @@ class AppSettings extends ChangeNotifier {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
   }, reschedule: true);
+  void setEventAlerts(bool v) => _save(() {
+    eventAlerts = v;
+    _p.setBool('eventAlerts', v);
+  }, reschedule: true);
+  static List<MyEvent> _readMyEvents(String? saved) {
+    try {
+      return [
+        for (final e in jsonDecode(saved ?? '[]') as List)
+          if (MyEvent.fromJson(e) case final event?) event,
+      ];
+    } on FormatException {
+      return [];
+    }
+  }
+
+  void _setMyEvents(List<MyEvent> events) => _save(() {
+    myEvents = events;
+    _p.setString('myEvents', jsonEncode([for (final e in events) e.toJson()]));
+  }, reschedule: true);
+
+  /// Adds [event], or replaces the saved one with the same id.
+  void saveMyEvent(MyEvent event) {
+    if (event.id != 0) {
+      _setMyEvents([for (final e in myEvents) e.id == event.id ? event : e]);
+      return;
+    }
+    final last = myEvents.fold(0, (max, e) => e.id > max ? e.id : max);
+    _setMyEvents([...myEvents, event.withId(last + 1)]);
+  }
+
+  void deleteMyEvent(int id) =>
+      _setMyEvents([for (final e in myEvents) if (e.id != id) e]);
+
   void setQuranReminder(bool v) => _save(() {
     quranReminder = v;
     _p.setBool('quranReminder', v);
@@ -317,15 +459,24 @@ class AppSettings extends ChangeNotifier {
     _p.setBool('showEnglish', showEnglish);
   }, reschedule: true);
 
-  /// Applies a country: its capital as the first city, the usual calculation method and Asr school.
-  void setCountry(Country c) {
+  /// Applies a country: the usual calculation method and Asr school, and [city].
+  /// Without a city it starts at the capital, so ask for the city right after.
+  void setCountry(Country c, {AppLocation? city}) {
     countryCode = c.code;
     _p.setString('country', c.code);
     method = c.method;
     _p.setString('method', c.method.name);
     hanafi = c.hanafi;
     _p.setBool('hanafi', c.hanafi);
-    setLocation(AppLocation(name: c.label, lat: c.lat, lon: c.lon, utcOffsetHours: c.utcOffsetHours));
+    setLocation(
+      city ??
+          AppLocation(
+            name: c.label,
+            lat: c.lat,
+            lon: c.lon,
+            utcOffsetHours: c.utcOffsetHours,
+          ),
+    );
   }
 
   void completeOnboarding() => _save(() {
@@ -371,6 +522,12 @@ class AppSettings extends ChangeNotifier {
     _p.setInt('lastSurah', surah);
     _p.setInt('lastAyah', ayah);
     // No notify: called while scrolling; home refreshes when it is rebuilt.
+  }
+
+  void setMushafPage(int page) {
+    mushafPage = page;
+    _p.setInt('mushafPage', page);
+    // No notify, like setLastRead: an open page must not be rebuilt by it.
   }
 
   bool isBookmarked(int surah, int ayah) => bookmarks.contains('$surah:$ayah');

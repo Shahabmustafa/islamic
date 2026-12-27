@@ -6,6 +6,7 @@ class AppIcons {
   static const mosqueFilled = 'assets/icons/mosque_filled.svg';
   static const accessTime = 'assets/icons/access_time.svg';
   static const accessTimeFilled = 'assets/icons/access_time_filled.svg';
+  static const add = 'assets/icons/add.svg';
   static const addCircleOutline = 'assets/icons/add_circle_outline.svg';
   static const arrowDropDownRounded =
       'assets/icons/arrow_drop_down_rounded.svg';
@@ -25,6 +26,7 @@ class AppIcons {
   static const darkMode = 'assets/icons/dark_mode.svg';
   static const deleteOutline = 'assets/icons/delete_outline.svg';
   static const directions = 'assets/icons/directions.svg';
+  static const download = 'assets/icons/download.svg';
   static const event = 'assets/icons/event.svg';
   static const explore = 'assets/icons/explore.svg';
   static const exploreOutlined = 'assets/icons/explore_outlined.svg';

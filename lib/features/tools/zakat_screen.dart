@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/services.dart';
+
 import '../../core/l10n.dart';
+import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 
 class ZakatScreen extends StatefulWidget {
   const ZakatScreen({super.key});
@@ -36,27 +40,54 @@ class _ZakatScreenState extends State<ZakatScreen> {
     super.dispose();
   }
 
-  double _v(String k) =>
-      double.tryParse(_c[k]!.text.replaceAll(',', '').trim()) ?? 0;
+  /// Null when the text is not a number of zero or more.
+  static double? _parse(String raw) {
+    final t = raw.replaceAll(',', '').trim();
+    if (t.isEmpty) return 0;
+    final v = double.tryParse(t);
+    return v == null || !v.isFinite || v < 0 ? null : v;
+  }
 
-  Widget _field(String k, String label, {String? hint, String? suffix}) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          controller: _c[k],
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: hint,
-            suffixText: suffix,
+  double _v(String k) => _parse(_c[k]!.text) ?? 0;
+
+  Widget _field(String k, String label, {String? suffix}) {
+    final invalid = _parse(_c[k]!.text) == null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Gap.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: Gap.xs),
+          Semantics(
+            label: context.tr(label),
+            child: TextField(
+              controller: _c[k],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                LengthLimitingTextInputFormatter(15),
+              ],
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                suffixText: suffix == null ? null : context.tr(suffix),
+                errorText: invalid
+                    ? context.tr('Enter a number, for example 1500.50')
+                    : null,
+              ),
+            ),
           ),
-        ),
-      );
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final goldValue = _v('goldG') * _v('goldPrice');
     final silverValue = _v('silverG') * _v('silverPrice');
     final assets =
@@ -71,32 +102,23 @@ class _ZakatScreenState extends State<ZakatScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Zakat Calculator')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
         children: [
           Text(
             'Enter today\'s market prices yourself so the nisab is always current. All amounts in your own currency.',
-            style: TextStyle(
-              color: cs.onSurface.withValues(alpha: 0.65),
-              height: 1.45,
-            ),
+            style: text.bodyMedium,
           ),
-          const SizedBox(height: 16),
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: true,
-                label: Text('Silver nisab (612.36 g)'),
-              ),
-              ButtonSegment(value: false, label: Text('Gold nisab (87.48 g)')),
-            ],
-            selected: {_silverBasis},
-            onSelectionChanged: (v) => setState(() => _silverBasis = v.first),
+          const SizedBox(height: Gap.lg),
+          ChoiceRow(
+            labels: const ['Silver nisab (612.36 g)', 'Gold nisab (87.48 g)'],
+            selected: {_silverBasis ? 0 : 1},
+            onTap: (i) => setState(() => _silverBasis = i == 0),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Gap.lg),
           _field('silverPrice', 'Silver price per gram', suffix: 'per g'),
           _field('goldPrice', 'Gold price per gram', suffix: 'per g'),
-          const Divider(height: 28),
+          const Divider(),
+          const SizedBox(height: Gap.lg),
           _field('cash', 'Cash in hand and bank'),
           _field('goldG', 'Gold you own', suffix: 'grams'),
           _field('silverG', 'Silver you own', suffix: 'grams'),
@@ -104,65 +126,78 @@ class _ZakatScreenState extends State<ZakatScreen> {
           _field('owed', 'Money others owe you (sure to be returned)'),
           _field('debts', 'Debts you owe (due now)'),
           const SizedBox(height: 8),
-          Card(
-            color: due ? cs.primary.withValues(alpha: 0.12) : null,
+          Material(
+            color: due ? AppColors.of(context).selectedRow : cs.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Corner.group),
+              side: BorderSide(color: AppColors.of(context).hairline),
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(Gap.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _row('Total zakatable wealth', assets),
                   _row('Less: debts', -_v('debts')),
-                  const Divider(),
+                  const Divider(height: Gap.lg),
                   _row('Net wealth', net),
                   _row('Nisab threshold', nisab),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Gap.md),
                   Text(
                     !ready
                         ? 'Enter the ${_silverBasis ? 'silver' : 'gold'} price to see the nisab.'
                         : due
                         ? 'Zakat due (2.5%)'
                         : 'Below nisab — zakat is not obligatory.',
-                    style: TextStyle(
-                      color: cs.onSurface.withValues(alpha: 0.7),
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: text.titleSmall,
                   ),
                   if (due)
-                    Text(
-                      zakat.toStringAsFixed(2),
-                      style: TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
-                        color: cs.primary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _money(zakat),
+                        style: TextStyle(
+                          fontSize: 32,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: cs.primary,
+                        ),
                       ),
                     ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Gap.md),
           Text(
             'Zakat is due on wealth held for a full lunar year. This is a guide only; please consult a trusted scholar for your situation.',
-            style: TextStyle(
-              color: cs.onSurface.withValues(alpha: 0.55),
-              fontSize: 12.5,
-              height: 1.5,
-            ),
+            style: text.bodySmall,
           ),
         ],
       ),
     );
   }
 
-  Widget _row(String l, double v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
+  /// "1,250,000.00"
+  static String _money(double v) => v
+      .toStringAsFixed(2)
+      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+\.)'), (m) => '${m[1]},');
+
+  Widget _row(String label, double v) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
     child: Row(
       children: [
-        Expanded(child: Text(l)),
-        Text(
-          v.toStringAsFixed(2),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        Expanded(child: Text(label)),
+        const SizedBox(width: Gap.sm),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _money(v == 0 ? 0 : v),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
         ),
       ],
     ),

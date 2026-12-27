@@ -1,0 +1,181 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:testing_project/core/audio_controller.dart';
+import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/core/qaza_log.dart';
+import 'package:testing_project/core/quran_repo.dart';
+import 'package:testing_project/core/quran_texts.dart';
+import 'package:testing_project/core/recitation_downloads.dart';
+import 'package:testing_project/core/settings.dart';
+import 'package:testing_project/core/ui/app_theme.dart';
+import 'package:testing_project/data/reciters.dart';
+
+/// Loads exactly the fonts that ship with the app, so that a font missing from
+/// pubspec.yaml shows up here the same way it does on a phone.
+Future<void> loadFonts() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final manifest =
+      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+  for (final family in manifest.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(family['family'] as String);
+    for (final font in family['fonts'] as List) {
+      loader.addFont(rootBundle.load((font as Map)['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+QuranRepo loadRepo() =>
+    QuranRepo(parseQuran(File('assets/data/quran.json').readAsStringSync()));
+
+/// A recitation that is "playing" without touching the audio plugin.
+class FakeAudio extends QuranAudio {
+  FakeAudio([Surah? s]) {
+    surah = s;
+    reciter = s == null ? null : reciters[4];
+    ayahIndex = s == null ? null : 1;
+    playing = s != null;
+  }
+}
+
+/// Downloads in a fixed state, without files or network.
+class FakeDownloads extends RecitationDownloads {
+  FakeDownloads([this.fixed = DownloadStatus.none])
+    : super(
+        client: MockClient((_) async => http.Response('', 404)),
+        root: () async => throw const FileSystemException('No files in tests'),
+      );
+  final DownloadStatus fixed;
+
+  @override
+  DownloadStatus status(Reciter r, Surah s) => fixed;
+}
+
+/// QuranEnc.com without network. Every ayah gets [body] as its text, or the
+/// request fails when [body] is null. Nothing is saved.
+class FakeTexts extends QuranTexts {
+  FakeTexts(super.repo, {String? body, String? notes})
+    : super(
+        root: () async => throw const FileSystemException('No files in tests'),
+        client: MockClient((r) async {
+          if (body == null) return http.Response('', 503);
+          final surah = int.tryParse(r.url.pathSegments.last);
+          if (surah == null) return http.Response('', 404);
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'result': [
+                  for (final a in repo.surah(surah).ayahs)
+                    {
+                      'sura': '$surah',
+                      'aya': '${a.number}',
+                      'translation': body,
+                      'footnotes': notes,
+                    },
+                ],
+              }),
+            ),
+            200,
+          );
+        }),
+      );
+}
+
+/// Answers every request with [body] and records the request bodies.
+class FakeOverpass {
+  FakeOverpass(this.body);
+  String body;
+  final List<String> requests = [];
+
+  late final http.Client client = MockClient((r) async {
+    requests.add(r.bodyFields['data']!);
+    return http.Response(
+      body,
+      200,
+      headers: {'content-type': 'text/plain; charset=utf-8'},
+    );
+  });
+}
+
+Future<AppSettings> makeSettings([
+  Map<String, Object> values = const {},
+]) async {
+  SharedPreferences.setMockInitialValues(values);
+  final prefs = await SharedPreferences.getInstance();
+  emptyQaza = QazaLog(prefs);
+  return AppSettings(prefs);
+}
+
+/// Nothing counted. Tests that change the counts pass their own log.
+late QazaLog emptyQaza;
+
+Widget app(
+  Widget home, {
+  required AppSettings settings,
+  required QuranRepo repo,
+  QuranAudio? audio,
+  RecitationDownloads? downloads,
+  QazaLog? qaza,
+  QuranTexts? texts,
+  double textScale = 1,
+}) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider.value(value: settings),
+    ChangeNotifierProvider.value(value: qaza ?? emptyQaza),
+    ChangeNotifierProvider<QuranAudio>(create: (_) => audio ?? FakeAudio()),
+    ChangeNotifierProvider<RecitationDownloads>(
+      create: (_) => downloads ?? FakeDownloads(),
+    ),
+    ChangeNotifierProvider<QuranTexts>(create: (_) => texts ?? FakeTexts(repo)),
+    Provider.value(value: repo),
+  ],
+  child: Consumer<AppSettings>(
+    builder: (_, s, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: s.themeMode,
+      locale: s.lang.locale,
+      supportedLocales: [for (final l in AppLang.values) l.locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: home,
+    ),
+  ),
+);
+
+/// Answers the plugins that screens call while a widget test runs.
+void mockPlugins({double? heading = 100}) {
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (_) async => Directory.systemTemp.path,
+  );
+  messenger.setMockStreamHandler(
+    const EventChannel('hemanthraj/flutter_compass'),
+    MockStreamHandler.inline(
+      onListen: (_, sink) => sink.success([heading, 0.0, 15.0]),
+    ),
+  );
+}
+
+void setScreen(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+}

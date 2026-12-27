@@ -6,6 +6,7 @@ import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/data/countries.dart';
 import 'package:testing_project/data/duas.dart';
 import 'package:testing_project/data/names.dart';
+import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
 
 void main() {
   tearDown(() => L10n.lang = AppLang.en);
@@ -50,6 +51,10 @@ void main() {
       }
       for (final m in hijriMonthsEn) {
         expect(tr('1 $m 1448') != '1 $m 1448', true, reason: m);
+      }
+      for (final s in beadStyles) {
+        expect(tr(s.name) != s.name, true, reason: s.name);
+        expect(tr(s.material.label) != s.material.label, true, reason: s.material.label);
       }
     });
   });

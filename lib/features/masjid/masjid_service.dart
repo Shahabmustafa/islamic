@@ -15,12 +15,16 @@ class Masjid {
   });
 
   final String id;
+
+  /// Empty when the map has no name for it.
   final String name;
   final double lat;
   final double lon;
   final String address;
   final double distanceM;
   final String? denomination;
+
+  String get displayName => name.isEmpty ? 'Masjid (name not known)' : name;
 
   String get distanceLabel => distanceM < 1000
       ? '${distanceM.round()} m'
@@ -46,14 +50,19 @@ class MasjidService {
     'https://overpass.kumi.systems/api/interpreter',
   ];
 
+  /// Overpass cuts a long answer by element id, not by distance, so a low limit
+  /// would drop near masajid at 20 and 30 km around a city.
+  static const _maxResults = 5000;
+
   static String buildQuery(double lat, double lon, int radiusM) =>
       '''
 [out:json][timeout:25];
 (
   nwr["amenity"="place_of_worship"]["religion"="muslim"](around:$radiusM,$lat,$lon);
   nwr["building"="mosque"](around:$radiusM,$lat,$lon);
+  nwr["amenity"="place_of_worship"][!"religion"]["name"~"masjid|mosque|مسجد",i](around:$radiusM,$lat,$lon);
 );
-out center tags 600;''';
+out center tags $_maxResults;''';
 
   Future<List<Masjid>> nearby(double lat, double lon, int radiusM) async {
     final key = '${lat.toStringAsFixed(3)},${lon.toStringAsFixed(3)},$radiusM';
@@ -113,7 +122,7 @@ out center tags 600;''';
       out.add(
         Masjid(
           id: id,
-          name: name.isEmpty ? 'Masjid' : name,
+          name: name,
           lat: la,
           lon: lo,
           address: address,
