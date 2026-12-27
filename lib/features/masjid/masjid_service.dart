@@ -50,6 +50,10 @@ class MasjidService {
     'https://overpass.kumi.systems/api/interpreter',
   ];
 
+  /// Overpass cuts a long answer by element id, not by distance, so a low limit
+  /// would drop near masajid at 20 and 30 km around a city.
+  static const _maxResults = 5000;
+
   static String buildQuery(double lat, double lon, int radiusM) =>
       '''
 [out:json][timeout:25];
@@ -58,7 +62,7 @@ class MasjidService {
   nwr["building"="mosque"](around:$radiusM,$lat,$lon);
   nwr["amenity"="place_of_worship"][!"religion"]["name"~"masjid|mosque|مسجد",i](around:$radiusM,$lat,$lon);
 );
-out center tags 600;''';
+out center tags $_maxResults;''';
 
   Future<List<Masjid>> nearby(double lat, double lon, int radiusM) async {
     final key = '${lat.toStringAsFixed(3)},${lon.toStringAsFixed(3)},$radiusM';
