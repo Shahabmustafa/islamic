@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
-import '../../core/notification_service.dart';
 import '../../core/settings.dart';
 import '../../core/quran_repo.dart';
 import '../../core/widget_service.dart';
@@ -14,6 +13,7 @@ import '../../data/countries.dart';
 import '../../data/reciters.dart';
 import '../prayer/location_sheet.dart';
 import '../quran/now_playing_screen.dart';
+import 'notification_toggle.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -144,7 +144,7 @@ class SettingsScreen extends StatelessWidget {
                           'Notify when each prayer begins, even if the app is closed',
                       value: s.prayerAlerts,
                       onChanged: (v) =>
-                          _toggleNotif(context, v, s.setPrayerAlerts),
+                          toggleNotification(context, v, s.setPrayerAlerts),
                     ),
                     if (s.prayerAlerts)
                       Padding(
@@ -165,13 +165,14 @@ class SettingsScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+                const EventAlertsRow(icon: AppIcons.calendarMonth),
                 _switchRow(
                   icon: AppIcons.menuBook,
                   title: 'Daily Quran reminder',
                   subtitle: 'A notification at your chosen time every day',
                   value: s.quranReminder,
                   onChanged: (v) =>
-                      _toggleNotif(context, v, s.setQuranReminder),
+                      toggleNotification(context, v, s.setQuranReminder),
                 ),
                 if (s.quranReminder)
                   AppRow(
@@ -316,29 +317,6 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _toggleNotif(
-    BuildContext context,
-    bool on,
-    void Function(bool) set,
-  ) async {
-    if (on) {
-      final ok = await NotificationService.instance.requestPermission();
-      if (!ok) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Notifications are blocked. Allow them in system settings.',
-              ),
-            ),
-          );
-        }
-        return;
-      }
-    }
-    set(on);
   }
 
   void _pickLanguage(BuildContext context, AppSettings s) {

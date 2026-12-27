@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../core/app_icon.dart';
+import '../more/notification_toggle.dart';
 
 class HijriScreen extends StatefulWidget {
   const HijriScreen({super.key});
@@ -134,6 +135,7 @@ class _HijriScreenState extends State<HijriScreen> {
             const SectionTitle('Upcoming events'),
             RowList(
               children: [
+                const EventAlertsRow(horizontalPadding: 0),
                 for (final u in upcoming)
                   AppRow(
                     horizontalPadding: 0,
