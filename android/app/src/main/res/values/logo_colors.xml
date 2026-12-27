@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Noor logo. The same in light and dark mode. -->
+<resources>
+    <color name="logo_background">#1F5A46</color>
+    <color name="logo_letters">#F5F1E6</color>
+    <color name="logo_dot">#E9C877</color>
+</resources>

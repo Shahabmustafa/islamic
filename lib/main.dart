@@ -22,6 +22,7 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.example.testing_project.recitation',
     androidNotificationChannelName: 'Quran recitation',
     androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/$notificationIcon',
   );
   final prefs = await SharedPreferences.getInstance();
   final repo = await QuranRepo.load();
