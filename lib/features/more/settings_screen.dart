@@ -141,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
                       icon: AppIcons.accessTime,
                       title: 'Prayer time alerts',
                       subtitle:
-                          'Notify when each prayer begins, even if the app is closed',
+                          'Says “Allahu Akbar” when each prayer begins, even if the app is closed',
                       value: s.prayerAlerts,
                       onChanged: (v) =>
                           toggleNotification(context, v, s.setPrayerAlerts),

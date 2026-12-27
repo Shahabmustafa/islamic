@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The prayer sound is only named from Dart, so release builds would strip it.
+     Recording: "Allahu Akbar" by florianreichelt, recorded in Morocco, CC0,
+     https://freesound.org/people/florianreichelt/sounds/469705/ -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/allahu_akbar" />
