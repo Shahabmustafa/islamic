@@ -1,23 +1,45 @@
-name: Build APK
+name: Check and build APK
 
-# Checks the code, builds an Android APK and publishes it on the Releases page
-# where a phone can download it directly. The main app is under the "test-apk"
-# tag; every other branch has its own "test-apk-<branch>" tag, so that branches
-# do not replace each other's build.
+# Every push is only checked: analyze and tests.
+#
+# An APK is built only when it is asked for: write [apk] in the message of the
+# last commit of a push, or use "Run workflow" (GitHub shows that button once
+# this file is on the default branch). The APK goes to the Releases page, where
+# a phone can download it directly. The main app is under the "test-apk" tag;
+# every other branch has its own "test-apk-<branch>" tag, so that branches do
+# not replace each other's build.
 on:
   push:
     branches: [main, 'claude/**']
   workflow_dispatch:
 
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      # A later push stops an older check, but not one that an APK waits for.
+      group: check-${{ github.ref }}${{ contains(github.event.head_commit.message, '[apk]') && '-apk' || '' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          channel: stable
+          flutter-version: 3.35.3
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
   build:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -35,8 +57,6 @@ jobs:
           cache: true
 
       - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
 
       # The release build is signed with the debug key. Keeping one key between
       # builds lets a new APK install over the previous one.
