@@ -40,8 +40,6 @@ jobs:
 
       # The release build is signed with the debug key. Keeping one key between
       # builds lets a new APK install over the previous one.
-      # Flutter itself is not cached: its 1.5 GB for each branch filled the 10 GB
-      # that GitHub allows, and GitHub then deleted this key.
       - uses: actions/cache@v6
         with:
           path: ~/.android/debug.keystore
@@ -58,9 +56,21 @@ jobs:
           fi
 
       - name: Build the APK
+        env:
+          # Gradle looks for the debug key here. Without this it uses another
+          # folder on GitHub's machines and makes a new key for every build.
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
           flutter build apk --release --build-number=$((GITHUB_RUN_NUMBER + 1))
           cp build/app/outputs/flutter-apk/app-release.apk islamic-app.apk
+
+      - name: Check that the APK is signed with the test key
+        run: |
+          key=$(keytool -exportcert -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs islamic-app.apk | tee certs.txt
+          grep -q "$key" certs.txt
 
       - uses: actions/upload-artifact@v7
         with:
