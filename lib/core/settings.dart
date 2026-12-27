@@ -236,6 +236,10 @@ class AppSettings extends ChangeNotifier {
   /// Reads everything again, after data from the account was saved.
   void reload() => _save(_read, reschedule: true);
 
+  /// False until the user picks a city or uses GPS. Prayer times are then for
+  /// the first city of [cityList], which may not be where the user is.
+  bool get hasLocation => _p.containsKey('locLat');
+
   /// Older versions saved "My location (34.17, 71.87)" as the name.
   static String _cleanName(String? saved) =>
       saved == null || saved.startsWith('My location')
