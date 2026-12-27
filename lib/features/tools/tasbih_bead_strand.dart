@@ -48,7 +48,8 @@ class BeadStrand extends StatefulWidget {
     required this.markerEvery,
     required this.semanticValue,
     required this.onCount,
-    required this.child,
+    required this.number,
+    required this.target,
   });
 
   final BeadStyle style;
@@ -61,8 +62,11 @@ class BeadStrand extends StatefulWidget {
   final String semanticValue;
   final VoidCallback onCount;
 
-  /// The number above the string. It is part of the touch area.
-  final Widget child;
+  /// The count above the string. A tap on it counts too.
+  final Widget number;
+
+  /// The button between the number and the string.
+  final Widget target;
 
   @override
   State<BeadStrand> createState() => _BeadStrandState();
@@ -155,26 +159,27 @@ class _BeadStrandState extends State<BeadStrand>
     final colors = AppColors.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final bead = (width * 0.16).clamp(kTouchTarget, 76.0);
-    return Semantics(
-      container: true,
-      button: true,
-      label: context.tr('Count one bead'),
-      value: widget.semanticValue,
-      onTap: () => _move(toRight: true),
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (d) =>
-            _move(toRight: d.localPosition.dx < context.size!.width / 2),
-        onHorizontalDragStart: (_) {
-          _dragged = 0;
-          _dragCounted = false;
-        },
-        onHorizontalDragUpdate: _drag,
-        child: Column(
-          children: [
-            widget.child,
-            SizedBox(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTapUp: (d) =>
+          _move(toRight: d.localPosition.dx < context.size!.width / 2),
+      onHorizontalDragStart: (_) {
+        _dragged = 0;
+        _dragCounted = false;
+      },
+      onHorizontalDragUpdate: _drag,
+      child: Column(
+        children: [
+          ExcludeSemantics(child: widget.number),
+          widget.target,
+          Semantics(
+            container: true,
+            button: true,
+            label: context.tr('Count one bead'),
+            value: widget.semanticValue,
+            onTap: () => _move(toRight: true),
+            child: SizedBox(
               width: double.infinity,
               height: _StrandPainter.heightFor(width, bead),
               child: CustomPaint(
@@ -190,8 +195,8 @@ class _BeadStrandState extends State<BeadStrand>
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
