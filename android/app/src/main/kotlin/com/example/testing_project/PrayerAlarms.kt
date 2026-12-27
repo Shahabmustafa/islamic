@@ -59,13 +59,16 @@ object PrayerAlarms {
         queueNext(context)
     }
 
-    private fun upcoming(context: Context): List<PrayerAlert> {
-        val now = System.currentTimeMillis()
-        return (prefs(context).getString("alerts", "") ?: "").lineSequence().mapNotNull { line ->
+    private fun saved(context: Context): Sequence<PrayerAlert> =
+        (prefs(context).getString("alerts", "") ?: "").lineSequence().mapNotNull { line ->
             val f = line.split("|", limit = 3)
             val at = f[0].toLongOrNull()
-            if (f.size < 3 || at == null || at <= now) null else PrayerAlert(at, f[1], f[2])
-        }.take(QUEUED).toList()
+            if (f.size < 3 || at == null) null else PrayerAlert(at, f[1], f[2])
+        }
+
+    private fun upcoming(context: Context): List<PrayerAlert> {
+        val now = System.currentTimeMillis()
+        return saved(context).filter { it.at > now }.take(QUEUED).toList()
     }
 
     fun queueNext(context: Context) {
@@ -112,8 +115,14 @@ object PrayerAlarms {
         )
     }
 
-    /** False when this alert was already shown, so that no prayer is announced twice. */
+    /**
+     * True when the alert should be shown now. False when it was shown already, so no prayer is
+     * announced twice, and when a later prayer has begun: a phone that held alarms back delivers
+     * them together in any order, and an old one must not replace the current one.
+     */
     fun claim(context: Context, at: Long): Boolean {
+        val now = System.currentTimeMillis()
+        if (saved(context).any { it.at > at && it.at <= now }) return false
         val p = prefs(context)
         if (p.getLong("lastShown", 0) == at) return false
         p.edit().putLong("lastShown", at).commit()
