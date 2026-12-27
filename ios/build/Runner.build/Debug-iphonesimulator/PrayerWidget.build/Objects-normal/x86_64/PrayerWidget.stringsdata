@@ -1,0 +1,16 @@
+{
+  "source": "/Users/shahabmustafa/Desktop/testing_project/ios/PrayerWidget/PrayerWidget.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Prayer times"
+      },
+      {
+        "comment": "",
+        "key": "Next prayer with a live countdown, and today's prayer times."
+      }
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,286 @@
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/widgets.dart' as w show Text;
+
+/// Languages the whole app (UI + Quran/dua translation) is available in.
+enum AppLang {
+  en('en', 'English', 'English'),
+  ur('ur', 'اردو', 'Urdu');
+
+  const AppLang(this.code, this.native, this.english);
+  final String code;
+  final String native;
+  final String english;
+
+  Locale get locale => Locale(code);
+  static AppLang fromCode(String? c) => AppLang.values.firstWhere((l) => l.code == c, orElse: () => AppLang.en);
+}
+
+class L10n {
+  L10n._();
+  static AppLang lang = AppLang.en;
+  static bool get isUr => lang == AppLang.ur;
+}
+
+/// Upper-case for English headings; Urdu has no case, so it is just translated.
+String trUpper(String s) => L10n.isUr ? tr(s) : s.toUpperCase();
+
+/// Translate a UI string. English is the source text, so anything unknown is returned unchanged.
+String tr(String s) {
+  if (L10n.lang == AppLang.en) return s;
+  final exact = _ur[s];
+  if (exact != null) return exact;
+  for (final p in _patterns) {
+    final m = p.$1.firstMatch(s);
+    if (m != null) return _tokens(p.$2(m));
+  }
+  return _tokens(s);
+}
+
+extension TrX on BuildContext {
+  /// Translate and subscribe this widget to language changes.
+  String tr(String s) {
+    Localizations.localeOf(this);
+    return _trImpl(s);
+  }
+}
+
+String _trImpl(String s) => tr(s);
+
+/// Date-like strings (short, with digits): swap month / weekday / era words.
+String _tokens(String s) {
+  if (s.length > 48 || !RegExp(r'\d').hasMatch(s)) return s;
+  return s.replaceAllMapped(_tokenRe, (m) => _tok[m[0]!] ?? m[0]!);
+}
+
+/// Drop-in replacement for [w.Text] that translates its string into the current language.
+class Text extends StatelessWidget {
+  const Text(
+    this.data, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.textDirection,
+    this.maxLines,
+    this.overflow,
+    this.softWrap,
+    this.semanticsLabel,
+    this.textScaler,
+    this.strutStyle,
+    this.textWidthBasis,
+  });
+
+  /// Rich text is passed through untouched (used for Arabic ayah text).
+  static Widget rich(
+    InlineSpan textSpan, {
+    Key? key,
+    TextStyle? style,
+    TextAlign? textAlign,
+    TextDirection? textDirection,
+    int? maxLines,
+    TextOverflow? overflow,
+    bool? softWrap,
+    TextScaler? textScaler,
+    TextWidthBasis? textWidthBasis,
+  }) =>
+      w.Text.rich(textSpan, key: key, style: style, textAlign: textAlign, textDirection: textDirection, maxLines: maxLines, overflow: overflow, softWrap: softWrap, textScaler: textScaler, textWidthBasis: textWidthBasis);
+
+  final String data;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final TextDirection? textDirection;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final bool? softWrap;
+  final String? semanticsLabel;
+  final TextScaler? textScaler;
+  final StrutStyle? strutStyle;
+  final TextWidthBasis? textWidthBasis;
+
+  @override
+  Widget build(BuildContext context) {
+    Localizations.localeOf(context); // rebuild when the language changes
+    return w.Text(
+      tr(data),
+      style: style,
+      textAlign: textAlign,
+      textDirection: textDirection,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      semanticsLabel: semanticsLabel,
+      textScaler: textScaler,
+      strutStyle: strutStyle,
+      textWidthBasis: textWidthBasis,
+    );
+  }
+}
+
+// ───────────────────────── dictionary ─────────────────────────
+
+final _patterns = <(RegExp, String Function(Match))>[
+  (RegExp(r'^Ayah (\d+) of (\d+)$'), (m) => 'آیت ${m[1]} از ${m[2]}'),
+  (RegExp(r'^in (\d\d:\d\d:\d\d)$'), (m) => '${m[1]} میں'),
+  (RegExp(r'^until (.+)$'), (m) => '${tr(m[1]!)} تک'),
+  (RegExp(r'^Turn right (\d+)°$'), (m) => 'دائیں مڑیں ${m[1]}°'),
+  (RegExp(r'^Turn left (\d+)°$'), (m) => 'بائیں مڑیں ${m[1]}°'),
+  (RegExp(r'^Qibla is (\d+)° clockwise from North$'), (m) => 'قبلہ شمال سے ${m[1]}° گھڑی کی سمت میں ہے'),
+  (RegExp(r'^(\d+) km$'), (m) => '${m[1]} کلومیٹر'),
+  (RegExp(r'^(\d+(?:\.\d+)?) m$'), (m) => '${m[1]} میٹر'),
+  (RegExp(r'^(\d+) d$'), (m) => '${m[1]} دن'),
+  (RegExp(r'^In (\d+) days$'), (m) => '${m[1]} دن بعد'),
+  (RegExp(r'^Rounds completed: (\d+)$'), (m) => 'مکمل چکر: ${m[1]}'),
+  (RegExp(r'^of (\d+)$'), (m) => '${m[1]} میں سے'),
+  (RegExp(r'^(.+)  •  Ayah (\d+)$'), (m) => '${m[1]}  •  آیت ${m[2]}'),
+  (RegExp(r'^(.+) • Ayah (\d+)$'), (m) => '${m[1]} • آیت ${m[2]}'),
+  (RegExp(r'^From (.+), ayah (\d+)$'), (m) => '${m[1]} سے، آیت ${m[2]}'),
+  (RegExp(r"^It's time for (.+)$"), (m) => '${tr(m[1]!)} کا وقت ہو گیا'),
+  (RegExp(r'^Continue from Surah (\d+), ayah (\d+)\.$'), (m) => 'سورۃ ${m[1]}، آیت ${m[2]} سے جاری رکھیں۔'),
+  (RegExp(r'^Juz (\d+)$'), (m) => 'پارہ ${m[1]}'),
+  (RegExp(r'^(\d+) ayahs$'), (m) => '${m[1]} آیات'),
+  (RegExp(r'^(.+)  ·  (\d+) ayahs$'), (m) => '${m[2]} آیات'),
+  (RegExp(r'^(.+)  ·  (Meccan|Medinan)  ·  (\d+) ayahs$'), (m) => '${m[2] == 'Meccan' ? 'مکی' : 'مدنی'}  ·  ${m[3]} آیات'),
+  (RegExp(r'^Listen • (.+)$'), (m) => 'سنیں • ${m[1]}'),
+  (RegExp(r'^(\d+) MASAJID WITHIN (\d+) KM$'), (m) => '${m[2]} کلومیٹر کے اندر ${m[1]} مساجد'),
+  (RegExp(r'^(\d+)/5 prayed$'), (m) => '${m[1]}/5 ادا کیں'),
+  (RegExp(r'^(\d+)-day streak$'), (m) => '${m[1]} دن کا تسلسل'),
+  (RegExp(r'^Enter the (silver|gold) price to see the nisab\.$'), (m) => 'نصاب دیکھنے کے لیے ${m[1] == 'silver' ? 'چاندی' : 'سونے'} کی قیمت درج کریں۔'),
+  (
+    RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in More → Settings\. Times can differ from your local masjid by a few minutes\.$'),
+    (m) => '${m[1]} · ${m[2] == 'Hanafi' ? 'حنفی' : 'معیاری'} عصر۔ ترتیبات میں تبدیل کریں۔ اوقات آپ کی مقامی مسجد سے چند منٹ مختلف ہو سکتے ہیں۔'
+  ),
+];
+
+const _tok = <String, String>{
+  'Monday': 'پیر', 'Tuesday': 'منگل', 'Wednesday': 'بدھ', 'Thursday': 'جمعرات', 'Friday': 'جمعہ', 'Saturday': 'ہفتہ', 'Sunday': 'اتوار',
+  'Mon': 'پیر', 'Tue': 'منگل', 'Wed': 'بدھ', 'Thu': 'جمعرات', 'Fri': 'جمعہ', 'Sat': 'ہفتہ', 'Sun': 'اتوار',
+  'January': 'جنوری', 'February': 'فروری', 'March': 'مارچ', 'April': 'اپریل', 'May': 'مئی', 'June': 'جون', 'July': 'جولائی', 'August': 'اگست',
+  'September': 'ستمبر', 'October': 'اکتوبر', 'November': 'نومبر', 'December': 'دسمبر',
+  'Jan': 'جنوری', 'Feb': 'فروری', 'Mar': 'مارچ', 'Apr': 'اپریل', 'Jun': 'جون', 'Jul': 'جولائی', 'Aug': 'اگست', 'Sep': 'ستمبر', 'Oct': 'اکتوبر', 'Nov': 'نومبر', 'Dec': 'دسمبر',
+  'Muharram': 'محرم', 'Safar': 'صفر', 'Rabi al-Awwal': 'ربیع الاول', 'Rabi al-Thani': 'ربیع الثانی', 'Jumada al-Awwal': 'جمادی الاول',
+  'Jumada al-Thani': 'جمادی الثانی', 'Rajab': 'رجب', 'Shaban': 'شعبان', 'Ramadan': 'رمضان', 'Shawwal': 'شوال', 'Dhul Qadah': 'ذوالقعدہ', 'Dhul Hijjah': 'ذوالحجہ',
+  'AH': 'ھ', 'Today': 'آج',
+  'Fajr': 'فجر', 'Sunrise': 'طلوعِ آفتاب', 'Dhuhr': 'ظہر', 'Asr': 'عصر', 'Maghrib': 'مغرب', 'Isha': 'عشاء',
+};
+
+final _tokenRe = RegExp('\\b(${(_tok.keys.toList()..sort((a, b) => b.length.compareTo(a.length))).map(RegExp.escape).join('|')})\\b');
+
+const _ur = <String, String>{
+  // navigation
+  'Home': 'ہوم', 'Quran': 'قرآن', 'Prayer': 'نماز', 'Qibla': 'قبلہ', 'Masjid': 'مسجد',
+  // prayers
+  'Fajr': 'فجر', 'Sunrise': 'طلوعِ آفتاب', 'Dhuhr': 'ظہر', 'Asr': 'عصر', 'Maghrib': 'مغرب', 'Isha': 'عشاء',
+  'NEXT PRAYER': 'اگلی نماز', 'NOW': 'ابھی', 'Prayer times': 'اوقاتِ نماز',
+  // home
+  'Assalamu Alaikum · Good morning': 'السلام علیکم · صبح بخیر',
+  'Assalamu Alaikum · Good afternoon': 'السلام علیکم · دوپہر بخیر',
+  'Assalamu Alaikum · Good evening': 'السلام علیکم · شام بخیر',
+  'Assalamu Alaikum · Good night': 'السلام علیکم · شب بخیر',
+  'Tahajjud time · Peace be with you': 'تہجد کا وقت · آپ پر سلامتی ہو',
+  'Continue reading': 'پڑھنا جاری رکھیں', 'Verse of the day': 'آج کی آیت', 'Tools': 'سہولیات',
+  'Masnoon duas': 'مسنون دعائیں', 'Daily supplications': 'روزمرہ کی دعائیں', 'Tasbih': 'تسبیح', 'Dhikr counter': 'ذکر کی گنتی',
+  '99 Names': '۹۹ نام', 'Asma ul-Husna': 'اسماء الحسنیٰ', 'Hijri calendar': 'ہجری کیلنڈر', 'Islamic events': 'اسلامی تقریبات',
+  'Zakat calculator': 'زکوٰۃ کیلکولیٹر', 'Nisab and amount due': 'نصاب اور واجب رقم',
+  "Today's prayers": 'آج کی نمازیں', 'Tap a prayer when you have prayed it': 'نماز ادا کرنے کے بعد اس پر ٹیپ کریں',
+  'All five prayers done. Alhamdulillah!': 'پانچوں نمازیں ادا ہو گئیں۔ الحمدللہ!',
+  'Coming up': 'آنے والا', 'Dua of the day': 'آج کی دعا',
+  "Jumu'ah Mubarak": 'جمعہ مبارک', 'Send blessings upon the Prophet ﷺ, read Surah Al-Kahf': 'نبی ﷺ پر درود بھیجیں، سورۃ الکہف پڑھیں',
+  'Read Surah Al-Kahf': 'سورۃ الکہف پڑھیں', 'Today': 'آج', 'Tomorrow': 'کل',
+  // quran
+  'Surah': 'سورۃ', 'Juz': 'پارہ', 'Bookmarks': 'نشانات', 'Search by name or number': 'نام یا نمبر سے تلاش کریں', 'No surah found': 'کوئی سورۃ نہیں ملی',
+  'Nothing saved yet': 'ابھی کچھ محفوظ نہیں', 'Tap any ayah while reading and choose Bookmark.': 'پڑھتے ہوئے کسی آیت پر ٹیپ کریں اور نشان لگائیں۔',
+  'Arabic': 'عربی', 'Translation': 'ترجمہ', 'Play from this ayah': 'اس آیت سے سنیں', 'Remove bookmark': 'نشان ہٹائیں', 'Bookmark': 'نشان لگائیں',
+  'Copy ayah with translation': 'ترجمے کے ساتھ آیت کاپی کریں', 'Copied': 'کاپی ہو گیا', 'Display settings': 'ڈسپلے کی ترتیبات',
+  'Display & recitation': 'ڈسپلے اور تلاوت', 'Arabic text size': 'عربی متن کا سائز', 'Translation text size': 'ترجمے کا سائز',
+  'Urdu translation (Fateh Muhammad Jalandhry)': 'اردو ترجمہ (فتح محمد جالندھری)', 'English translation (Sahih International)': 'انگریزی ترجمہ (صحیح انٹرنیشنل)',
+  'Reciter': 'قاری', 'Copy': 'کاپی',
+  // prayer / location
+  'Choose location': 'مقام منتخب کریں', 'Use my current location': 'میرا موجودہ مقام استعمال کریں', 'Or pick a city': 'یا شہر منتخب کریں',
+  // qibla
+  'Qibla bearing': 'قبلے کی سمت', 'Distance to Kaaba': 'کعبہ تک فاصلہ', 'from true north': 'حقیقی شمال سے', 'Makkah': 'مکہ مکرمہ',
+  'You are facing the Qibla': 'آپ کا رخ قبلے کی طرف ہے', 'Compass sensor not available on this device.': 'اس ڈیوائس میں کمپاس سینسر موجود نہیں۔',
+  'A live compass needs a phone with a magnetic sensor.': 'لائیو کمپاس کے لیے مقناطیسی سینسر والا فون درکار ہے۔',
+  'Keep the phone flat and away from metal or magnets. If the needle drifts, move the phone in a figure-8 to calibrate the compass.':
+      'فون کو سیدھا رکھیں اور دھات یا مقناطیس سے دور رکھیں۔ سوئی ہٹنے لگے تو فون کو ۸ کی شکل میں گھمائیں۔',
+  // masjid
+  'Near me': 'میرے قریب', 'Finding masajid…': 'مساجد تلاش ہو رہی ہیں…', 'SEARCHING': 'تلاش جاری ہے', 'Try again': 'دوبارہ کوشش کریں',
+  'No masjid found here. Try a larger distance.': 'یہاں کوئی مسجد نہیں ملی۔ زیادہ فاصلہ آزمائیں۔', 'Directions': 'راستہ', 'Could not open maps': 'نقشہ نہیں کھل سکا',
+  'Could not get location': 'مقام حاصل نہیں ہو سکا', 'OpenStreetMap contributors': 'اوپن اسٹریٹ میپ کے معاونین',
+  'Could not load nearby masajid. Check your internet connection and try again.': 'قریبی مساجد لوڈ نہیں ہو سکیں۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+  // location / audio errors
+  'Location services are turned off. Turn them on or pick a city.': 'لوکیشن سروس بند ہے۔ اسے آن کریں یا شہر منتخب کریں۔',
+  'Location permission was denied. You can pick a city instead.': 'لوکیشن کی اجازت نہیں دی گئی۔ آپ شہر منتخب کر سکتے ہیں۔',
+  'Location permission is blocked. Enable it in system settings or pick a city.': 'لوکیشن کی اجازت بلاک ہے۔ سسٹم سیٹنگز میں آن کریں یا شہر منتخب کریں۔',
+  'Could not get your location. Please pick a city instead.': 'آپ کا مقام حاصل نہیں ہو سکا۔ براہ کرم شہر منتخب کریں۔',
+  'Could not load the recitation. Please check your internet connection.': 'تلاوت لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کریں۔',
+  // tools
+  '99 Names of Allah': 'اللہ کے ۹۹ نام', 'Masnoon Duas': 'مسنون دعائیں', 'Search duas': 'دعائیں تلاش کریں', 'All': 'سب', 'No dua found': 'کوئی دعا نہیں ملی',
+  'Hijri Calendar': 'ہجری کیلنڈر', 'Upcoming events': 'آنے والی تقریبات',
+  'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in More → Settings → Hijri date adjustment.':
+      'ہجری تاریخیں حساب سے نکالی جاتی ہیں اور مقامی رویتِ ہلال سے ایک دن مختلف ہو سکتی ہیں۔ ترتیبات ← ہجری تاریخ کی تبدیلی میں درست کریں۔',
+  'Islamic New Year': 'اسلامی نیا سال', 'Day of Ashura': 'یومِ عاشورہ', 'First of Ramadan': 'آغازِ رمضان', 'Laylat al-Qadr (27th night, traditionally)': 'شبِ قدر (۲۷ویں رات)',
+  'Eid ul-Fitr': 'عید الفطر', 'Day of Arafah': 'یومِ عرفہ', 'Eid ul-Adha': 'عید الاضحیٰ',
+  'Vibration': 'وائبریشن', 'Total': 'کل', 'Now playing': 'اب چل رہا ہے', 'Choose reciter': 'قاری منتخب کریں', 'Change reciter': 'قاری تبدیل کریں', 'Stop': 'بند کریں', 'Open reader': 'پڑھنے کی اسکرین', 'Rounds': 'چکر', 'Left': 'باقی', 'Reset': 'ری سیٹ', 'Free counter': 'آزاد گنتی', 'tap to count': 'گننے کے لیے ٹیپ کریں',
+  'Zakat Calculator': 'زکوٰۃ کیلکولیٹر', 'Silver nisab (612.36 g)': 'چاندی کا نصاب (612.36 گرام)', 'Gold nisab (87.48 g)': 'سونے کا نصاب (87.48 گرام)',
+  "Enter today's market prices yourself so the nisab is always current. All amounts in your own currency.": 'آج کے بازاری نرخ خود درج کریں تاکہ نصاب ہمیشہ تازہ رہے۔ تمام رقوم اپنی کرنسی میں۔',
+  'Silver price per gram': 'چاندی کی قیمت فی گرام', 'Gold price per gram': 'سونے کی قیمت فی گرام', 'Cash in hand and bank': 'نقد رقم اور بینک میں',
+  'Gold you own': 'آپ کا سونا', 'Silver you own': 'آپ کی چاندی', 'Business stock (market value)': 'کاروباری مال (بازاری قیمت)',
+  'Money others owe you (sure to be returned)': 'دوسروں کے ذمے آپ کی رقم (جس کی واپسی یقینی ہو)', 'Debts you owe (due now)': 'آپ کے ذمے قرض (جو ابھی واجب ہو)',
+  'per g': 'فی گرام', 'grams': 'گرام', 'Total zakatable wealth': 'کل قابلِ زکوٰۃ مال', 'Less: debts': 'منہا: قرض', 'Net wealth': 'خالص مال', 'Nisab threshold': 'نصاب کی حد',
+  'Zakat due (2.5%)': 'واجب زکوٰۃ (2.5%)', 'Below nisab — zakat is not obligatory.': 'نصاب سے کم — زکوٰۃ فرض نہیں۔',
+  'Zakat is due on wealth held for a full lunar year. This is a guide only; please consult a trusted scholar for your situation.':
+      'زکوٰۃ اس مال پر واجب ہے جس پر پورا قمری سال گزر جائے۔ یہ صرف رہنمائی ہے؛ اپنی صورتِ حال کے لیے کسی مستند عالم سے رجوع کریں۔',
+  // settings
+  'Settings': 'ترتیبات', 'Appearance': 'ظاہری شکل', 'System': 'سسٹم', 'Light': 'روشن', 'Dark': 'تاریک', 'Urdu translation': 'اردو ترجمہ', 'English translation': 'انگریزی ترجمہ',
+  'Fateh Muhammad Jalandhry': 'فتح محمد جالندھری', 'Sahih International': 'صحیح انٹرنیشنل', 'Arabic size': 'عربی سائز', 'Translation size': 'ترجمے کا سائز',
+  'Location': 'مقام', 'Calculation method': 'حساب کا طریقہ', 'Hanafi Asr': 'حنفی عصر', 'Shadow twice the object (Hanafi)': 'سایہ شے سے دوگنا (حنفی)',
+  'Shadow once the object (Shafi, Maliki, Hanbali)': 'سایہ شے کے برابر (شافعی، مالکی، حنبلی)', 'Hijri date adjustment': 'ہجری تاریخ کی تبدیلی',
+  'Match your local moon sighting': 'اپنی مقامی رویتِ ہلال کے مطابق کریں', 'About & sources': 'تعارف اور ماخذ', 'Quran text': 'قرآنی متن', 'Recitation': 'تلاوت',
+  'Prayer & Qibla': 'نماز اور قبلہ', 'Duas': 'دعائیں', 'Uthmani script and translations from the Tanzil project via alquran.cloud.': 'عثمانی رسم الخط اور تراجم تنزیل پراجیکٹ سے، alquran.cloud کے ذریعے۔',
+  'Streams from everyayah.com, so an internet connection is needed to listen.': 'everyayah.com سے سٹریم ہوتی ہے، اس لیے سننے کے لیے انٹرنیٹ درکار ہے۔',
+  'Calculated offline on your device with the Adhan library.': 'آپ کی ڈیوائس پر Adhan لائبریری سے آف لائن حساب کیا جاتا ہے۔',
+  'Given with their hadith or Quran references; please verify with a qualified scholar.': 'حدیث یا قرآن کے حوالوں کے ساتھ دی گئی ہیں؛ براہ کرم کسی مستند عالم سے تصدیق کریں۔',
+  'In the name of Allah, the Entirely Merciful, the Especially Merciful.': 'شروع اللہ کے نام سے جو نہایت مہربان، بے حد رحم والا ہے۔',
+  'Prayer time alerts': 'نماز کے اوقات کی اطلاع', 'Notify when each prayer begins, even if the app is closed': 'ہر نماز کا وقت شروع ہونے پر اطلاع، ایپ بند ہو تب بھی',
+  'Daily Quran reminder': 'روزانہ قرآن کی یاد دہانی', 'A notification at your chosen time every day': 'آپ کے مقرر کردہ وقت پر روزانہ اطلاع', 'Reminder time': 'یاد دہانی کا وقت',
+  'Read a few ayahs of the Quran today.': 'آج قرآن کی چند آیات پڑھیں۔', 'Time for your Quran reading': 'قرآن پڑھنے کا وقت',
+  'Noor · Islamic Companion': 'نور · اسلامی ساتھی', 'Language': 'زبان', 'Country': 'ملک', 'Language & region': 'زبان اور ملک', 'Not set': 'مقرر نہیں', 'Open the app to load prayer times': 'نماز کے اوقات لوڈ کرنے کے لیے ایپ کھولیں', 'Home screen widget': 'ہوم اسکرین ویجٹ',
+  'Next prayer with a live countdown, right on your home screen': 'اگلی نماز اور لائیو کاؤنٹ ڈاؤن، سیدھا آپ کی ہوم اسکرین پر', 'Add': 'شامل کریں',
+  'Touch and hold your home screen, choose Widgets, then Noor.': 'ہوم اسکرین کو دبائے رکھیں، ویجٹس چنیں، پھر نور۔', 'Widget requested. Confirm it on your home screen.': 'ویجٹ کی درخواست بھیج دی گئی۔ اپنی ہوم اسکرین پر تصدیق کریں۔', 'Notifications': 'اطلاعات', 'Notifications are blocked. Allow them in system settings.': 'اطلاعات بلاک ہیں۔ سسٹم سیٹنگز میں انہیں اجازت دیں۔',
+  'HRS': 'گھنٹے', 'MIN': 'منٹ', 'SEC': 'سیکنڈ', 'Alert on': 'اطلاع آن', 'Alert off': 'اطلاع بند',
+  // onboarding
+  'Welcome': 'خوش آمدید', 'Choose your language': 'اپنی زبان منتخب کریں', 'The whole app and the Quran translation will use it.': 'پوری ایپ اور قرآن کا ترجمہ اسی زبان میں ہوگا۔',
+  'Choose your country': 'اپنا ملک منتخب کریں', 'We use it to set prayer times, calculation method and your first city.': 'اس سے نماز کے اوقات، حساب کا طریقہ اور آپ کا پہلا شہر طے ہوگا۔',
+  'Search country': 'ملک تلاش کریں', 'Continue': 'جاری رکھیں', 'Get started': 'شروع کریں', 'Skip for now': 'ابھی چھوڑیں', 'Back': 'واپس', 'No country found': 'کوئی ملک نہیں ملا',
+  'You can change these any time in Settings.': 'آپ انہیں کسی بھی وقت ترتیبات میں بدل سکتے ہیں۔',
+  // countries
+  'Pakistan': 'پاکستان', 'India': 'بھارت', 'Bangladesh': 'بنگلہ دیش', 'Saudi Arabia': 'سعودی عرب', 'United Arab Emirates': 'متحدہ عرب امارات', 'Qatar': 'قطر',
+  'Kuwait': 'کویت', 'Oman': 'عمان', 'Bahrain': 'بحرین', 'Turkey': 'ترکیہ', 'Egypt': 'مصر', 'Jordan': 'اردن', 'Iraq': 'عراق', 'Iran': 'ایران', 'Afghanistan': 'افغانستان',
+  'Indonesia': 'انڈونیشیا', 'Malaysia': 'ملائیشیا', 'Singapore': 'سنگاپور', 'Sri Lanka': 'سری لنکا', 'Morocco': 'مراکش', 'Algeria': 'الجزائر', 'Tunisia': 'تیونس',
+  'Nigeria': 'نائجیریا', 'United Kingdom': 'برطانیہ', 'United States': 'امریکہ', 'Canada': 'کینیڈا', 'Australia': 'آسٹریلیا', 'Germany': 'جرمنی', 'France': 'فرانس',
+  // dua categories
+  'Morning & Evening': 'صبح و شام', 'Sleep': 'نیند', 'Food': 'کھانا', 'Cleanliness': 'طہارت', 'Home & Travel': 'گھر اور سفر', 'Prayer & Masjid': 'نماز اور مسجد',
+  'Hardship & Forgiveness': 'مشکل اور مغفرت', 'Family & Knowledge': 'خاندان اور علم', 'Daily Life': 'روزمرہ زندگی', 'Ramadan': 'رمضان',
+  // misc
+  'Masajid': 'مساجد', 'Masjid Directions': 'مسجد کا راستہ',
+  // 99 names meanings
+  'The Most Gracious': 'نہایت مہربان', 'The Most Merciful': 'بے حد رحم کرنے والا', 'The King': 'بادشاہ', 'The Most Holy': 'نہایت پاک', 'The Source of Peace': 'سلامتی دینے والا',
+  'The Granter of Security': 'امن عطا کرنے والا', 'The Guardian': 'نگہبان', 'The Almighty': 'سب پر غالب', 'The Compeller': 'زبردست قوت والا', 'The Supreme': 'بڑائی والا',
+  'The Creator': 'پیدا کرنے والا', 'The Evolver': 'وجود بخشنے والا', 'The Fashioner': 'صورت گر', 'The Repeatedly Forgiving': 'بار بار بخشنے والا', 'The Subduer': 'سب کو مغلوب کرنے والا',
+  'The Bestower': 'بہت عطا کرنے والا', 'The Provider': 'رزق دینے والا', 'The Opener': 'کھولنے والا', 'The All-Knowing': 'سب کچھ جاننے والا', 'The Withholder': 'تنگی دینے والا',
+  'The Extender': 'کشادگی دینے والا', 'The Reducer': 'پست کرنے والا', 'The Exalter': 'بلند کرنے والا', 'The Honourer': 'عزت دینے والا', 'The Humbler': 'ذلت دینے والا',
+  'The All-Hearing': 'سب کچھ سننے والا', 'The All-Seeing': 'سب کچھ دیکھنے والا', 'The Judge': 'فیصلہ کرنے والا', 'The Utterly Just': 'کامل انصاف والا', 'The Subtle': 'باریک بین مہربان',
+  'The All-Aware': 'ہر بات سے باخبر', 'The Forbearing': 'بردبار', 'The Magnificent': 'عظمت والا', 'The Forgiving': 'بخشنے والا', 'The Appreciative': 'قدر دان',
+  'The Most High': 'بلند و بالا', 'The Most Great': 'سب سے بڑا', 'The Preserver': 'حفاظت کرنے والا', 'The Sustainer': 'روزی پہنچانے والا', 'The Reckoner': 'حساب لینے والا',
+  'The Majestic': 'جلال والا', 'The Generous': 'کرم کرنے والا', 'The Watchful': 'نگران', 'The Responsive': 'دعا قبول کرنے والا', 'The All-Encompassing': 'وسعت والا',
+  'The All-Wise': 'حکمت والا', 'The Loving': 'محبت کرنے والا', 'The Glorious': 'بزرگی والا', 'The Resurrector': 'دوبارہ اٹھانے والا', 'The Witness': 'ہر چیز کا گواہ',
+  'The Truth': 'سراسر حق', 'The Trustee': 'کارساز', 'The Most Strong': 'نہایت طاقتور', 'The Firm': 'مضبوط', 'The Protecting Friend': 'مددگار دوست',
+  'The Praiseworthy': 'لائقِ حمد', 'The Accounter': 'ہر چیز کا شمار رکھنے والا', 'The Originator': 'ابتدا کرنے والا', 'The Restorer': 'لوٹانے والا', 'The Giver of Life': 'زندگی دینے والا',
+  'The Bringer of Death': 'موت دینے والا', 'The Ever-Living': 'ہمیشہ زندہ', 'The Self-Subsisting': 'قائم رکھنے والا', 'The Perceiver': 'پانے والا', 'The Noble': 'شان والا',
+  'The One': 'ایک', 'The Unique': 'یکتا', 'The Eternal Refuge': 'بے نیاز', 'The Capable': 'قدرت والا', 'The Omnipotent': 'کامل اقتدار والا', 'The Expediter': 'آگے کرنے والا',
+  'The Delayer': 'پیچھے کرنے والا', 'The First': 'سب سے پہلے', 'The Last': 'سب کے بعد', 'The Manifest': 'ظاہر', 'The Hidden': 'پوشیدہ', 'The Governor': 'والی و مالک',
+  'The Self Exalted': 'نہایت بلند', 'The Source of Goodness': 'احسان کرنے والا', 'The Accepter of Repentance': 'توبہ قبول کرنے والا', 'The Avenger': 'بدلہ لینے والا',
+  'The Pardoner': 'معاف کرنے والا', 'The Compassionate': 'نہایت شفیق', 'Master of the Kingdom': 'بادشاہی کا مالک', 'Lord of Majesty and Generosity': 'جلال اور اکرام والا',
+  'The Equitable': 'انصاف کرنے والا', 'The Gatherer': 'جمع کرنے والا', 'The Self-Sufficient': 'بے پرواہ', 'The Enricher': 'غنی کرنے والا', 'The Preventer': 'روکنے والا',
+  'The Distresser': 'نقصان کا اختیار رکھنے والا', 'The Benefactor': 'نفع دینے والا', 'The Light': 'نور', 'The Guide': 'ہدایت دینے والا', 'The Incomparable Originator': 'بے مثال موجد',
+  'The Ever-Surviving': 'ہمیشہ باقی رہنے والا', 'The Inheritor': 'سب کا وارث', 'The Guide to the Right Path': 'راہِ راست دکھانے والا', 'The Patient': 'بہت صبر کرنے والا',
+};

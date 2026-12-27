@@ -1,0 +1,3586 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T03:21:51Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4734232085,
+  "lat": 24.8537966,
+  "lon": 66.9992745,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Muhammadi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4743756984,
+  "lat": 24.8458806,
+  "lon": 66.9927417,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Jinnah Bridge",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Port Grand Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4791991053,
+  "lat": 24.8536654,
+  "lon": 67.0061472,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "M.A. Jinnah Road",
+    "amenity": "place_of_worship",
+    "name": "Moti",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4791991069,
+  "lat": 24.8555698,
+  "lon": 67.0102238,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Dr. Ziauddin Road",
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5107406197,
+  "lat": 24.8605445,
+  "lon": 67.0182855,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Rāmchāndra Temple Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5107524359,
+  "lat": 24.8577095,
+  "lon": 67.0190970,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Shahrah-e-Liaquat,",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Green",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5119821466,
+  "lat": 24.8708887,
+  "lon": 67.0156895,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Olive Street",
+    "amenity": "place_of_worship",
+    "name": "Faizan e ajmer Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5121782748,
+  "lat": 24.8591212,
+  "lon": 67.0039095,
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "name": "Masjid and Imambargah Zainabia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5121933061,
+  "lat": 24.8553983,
+  "lon": 67.0046509,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Napier Road",
+    "amenity": "place_of_worship",
+    "name": "Al-Rehmat",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5123962223,
+  "lat": 24.8600790,
+  "lon": 67.0031772,
+  "tags": {
+    "addr:street": "Rehman Masjid Street",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Rehmat",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5123962237,
+  "lat": 24.8612873,
+  "lon": 67.0040300,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:place": "Bhimpura",
+    "addr:province": "Sindh",
+    "addr:street": "Police Line Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Mairaj-un-Nabi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5123962241,
+  "lat": 24.8601130,
+  "lon": 67.0023577,
+  "tags": {
+    "addr:province": "Sindh",
+    "addr:street": "Khatri Jamaat Khana Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Khatri Jamaat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5123962242,
+  "lat": 24.8608353,
+  "lon": 67.0017101,
+  "tags": {
+    "addr:province": "Sindh",
+    "addr:street": "Siddiq wahab Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Khatri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5123962243,
+  "lat": 24.8612630,
+  "lon": 67.0012835,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:province": "Sindh",
+    "addr:street": "Siddiq wahab Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Farooq e Azam Masjid - Lee Market",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5128213135,
+  "lat": 24.8570619,
+  "lon": 67.0018474,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Ali Akbar Street",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Khatri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5128462868,
+  "lat": 24.8431541,
+  "lon": 67.0023188,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:place": "Lalazar",
+    "addr:province": "Sindh",
+    "addr:street": "Port Ship Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Bahria Majid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5130374116,
+  "lat": 24.8716868,
+  "lon": 66.9888969,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Tannery Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Jama Masjid Gulzare Madinah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5130374117,
+  "lat": 24.8707075,
+  "lon": 66.9890189,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Atmaram Pritamdas Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Jamia Masjid Minhaj Ul Quran",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5142802037,
+  "lat": 24.8527925,
+  "lon": 66.9942308,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Nawab Mahabat Khanji Road",
+    "amenity": "place_of_worship",
+    "name": "Haidri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5142802042,
+  "lat": 24.8512566,
+  "lon": 66.9923620,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Nawab Mahabat Khanji Road",
+    "amenity": "place_of_worship",
+    "denomination": "shia",
+    "name": "Imambargah Shuhada E Karbala",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5160414127,
+  "lat": 24.8730839,
+  "lon": 67.0069521,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Mehrab Khan Essa Khan Road",
+    "amenity": "place_of_worship",
+    "name": "مدنی",
+    "name:en": "Madni",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5162670363,
+  "lat": 24.8704454,
+  "lon": 67.0014332,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Mewa Shah Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Hanfia",
+    "name:ar": "مسجد جامع",
+    "name:en": "Jamia Masjid",
+    "name:ur": "جامع مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5162670366,
+  "lat": 24.8656128,
+  "lon": 67.0007262,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Ghulam Shah Road",
+    "amenity": "place_of_worship",
+    "name": "Eidgaah Masjid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538103,
+  "lat": 24.8644137,
+  "lon": 67.0071621,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Abigail Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Ilyas",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538116,
+  "lat": 24.8588608,
+  "lon": 67.0002387,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Embarkment Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Ali Muavia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538117,
+  "lat": 24.8583448,
+  "lon": 67.0001140,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Embarkment Road",
+    "amenity": "place_of_worship",
+    "name": "Yasin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538118,
+  "lat": 24.8569624,
+  "lon": 67.0001964,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Embarkment Road",
+    "amenity": "place_of_worship",
+    "name": "Usman-e-Ghani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538119,
+  "lat": 24.8566419,
+  "lon": 67.0003314,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Embarkment Road",
+    "amenity": "place_of_worship",
+    "name": "Fatima",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232538120,
+  "lat": 24.8554654,
+  "lon": 66.9997469,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Embarkment Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "بلال",
+    "name:ar": "مسجد بلال",
+    "name:azb": "مسجد بلال",
+    "name:en": "Bilal",
+    "name:es": "Mezquita Bilal",
+    "name:fa": "مسجد بلال",
+    "name:fr": "Mosquée Bilal",
+    "name:ks": "مسجد بلال",
+    "name:pa": "ਬਿਲਾਲ ਮਸਜਿਦ",
+    "name:pnb": "مسجد بلال",
+    "name:ur": "مسجد بلال",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232539141,
+  "lat": 24.8645933,
+  "lon": 66.9872869,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Niazi Road",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Noorani Masjid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5232539142,
+  "lat": 24.8663908,
+  "lon": 66.9846103,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Mauripur Road",
+    "amenity": "place_of_worship",
+    "name": "Subhani Masjid Ahle Hadees",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 6765164649,
+  "lat": 24.8567378,
+  "lon": 66.9973365,
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "name": "ہنگورہ جماعت خانہ",
+    "name:en": "Hingora Jamaat Khana",
+    "name:ur": "ہنگورہ جماعت خانہ",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 7264240384,
+  "lat": 24.8499314,
+  "lon": 67.0155716,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 8633934896,
+  "lat": 24.8489366,
+  "lon": 66.9907002,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Khatem-ur-Rasool",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 8695299017,
+  "lat": 24.8685129,
+  "lon": 67.0157049,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V298+97H",
+    "addr:street": "Moosa jee St, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Taha",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12141756480,
+  "lat": 24.8735912,
+  "lon": 67.0146138,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2F7+CQP",
+    "addr:street": "Badshahi Rd, Garden West Azeem Plaza Garden",
+    "amenity": "place_of_worship",
+    "name": "عظیم پلازہ",
+    "name:en": "Azeem Plaza",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12142239639,
+  "lat": 24.8733976,
+  "lon": 67.0133572,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2F7+88R,",
+    "addr:street": "Badami St, Usmanabad Aramsiwara",
+    "amenity": "place_of_worship",
+    "name": "Faizan e Sardaar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12142279006,
+  "lat": 24.8709531,
+  "lon": 67.0125274,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C7+92M",
+    "addr:street": "Usmanabad Ghazi Nagar,",
+    "amenity": "place_of_worship",
+    "name": "مدینہ",
+    "name:en": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12145502364,
+  "lat": 24.8716862,
+  "lon": 67.0114099,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C6+PHC,",
+    "addr:street": "Narayan Temker Rd, Usmanabad Ghazi Nagar",
+    "amenity": "place_of_worship",
+    "name": "Siddique e Akbar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12145529399,
+  "lat": 24.8702575,
+  "lon": 67.0124777,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C6+2VP",
+    "addr:street": "Ghazi Nagar",
+    "amenity": "place_of_worship",
+    "name": "Bagdadi Ja-e-Namaz",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12145581014,
+  "lat": 24.8724800,
+  "lon": 67.0098183,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C5+WX",
+    "addr:street": "Jama Masjid Muzammil Plot No. 16/6 LY-31 Faqir Muhammad, Faqir M. Dura Khan Rd, Lyari Quarters",
+    "amenity": "place_of_worship",
+    "name": "Muzammil",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12145702185,
+  "lat": 24.8740742,
+  "lon": 67.0102842,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2F6+J58",
+    "addr:street": "Noor Muhammad Village,",
+    "amenity": "place_of_worship",
+    "name": "Faizan e Muzammil",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12145767431,
+  "lat": 24.8739376,
+  "lon": 67.0119026,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2F6+JPH",
+    "addr:street": ", Street 4, Usmanabad",
+    "amenity": "place_of_worship",
+    "name": "Qutb e Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12147972011,
+  "lat": 24.8724110,
+  "lon": 67.0154425,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C8+W5",
+    "addr:street": "LR-9/24P2 Orange Street, Garden West Garden West Area,",
+    "amenity": "place_of_worship",
+    "name": "دولت القرآن",
+    "name:en": "Daulat ul Quran",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12148175663,
+  "lat": 24.8733525,
+  "lon": 67.0143578,
+  "tags": {
+    "addr:housenumber": "V2F7+6QG",
+    "addr:street": "Garden West Azeem Plaza Garden,",
+    "amenity": "place_of_worship",
+    "name": "Islam Poora",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12153519013,
+  "lat": 24.8691985,
+  "lon": 67.0152664,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V298+P44",
+    "addr:street": ", Raghoo St, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Nimra",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12153533820,
+  "lat": 24.8709036,
+  "lon": 67.0167746,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V2C8+CM5",
+    "addr:street": "Ramswami Nistar Road, Mama Rd, Hashim Khan Haq Nagri,",
+    "amenity": "place_of_worship",
+    "name": "Allana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12154958554,
+  "lat": 24.8569079,
+  "lon": 67.0143309,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V247+RQG",
+    "addr:street": "Ram Talao Rd, Aram Bagh",
+    "amenity": "place_of_worship",
+    "name": "Bab-ul-Islam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12157785186,
+  "lat": 24.8555702,
+  "lon": 67.0160060,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Burns Road,",
+    "amenity": "place_of_worship",
+    "name": "Jinnah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12157947356,
+  "lat": 24.8562960,
+  "lon": 67.0164226,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Am 2, Burns Road,",
+    "amenity": "place_of_worship",
+    "name": "Sunehri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12158003467,
+  "lat": 24.8564005,
+  "lon": 67.0186436,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "AM 4, Burns Road,",
+    "amenity": "place_of_worship",
+    "name": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12158015382,
+  "lat": 24.8574165,
+  "lon": 67.0187630,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V249+XGP",
+    "addr:street": ", Court Rd, Saddar Town,",
+    "amenity": "place_of_worship",
+    "name": "Ahl-e-Hadees",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12161596153,
+  "lat": 24.8611572,
+  "lon": 67.0181021,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V269+C55",
+    "addr:street": "Boharpir,",
+    "amenity": "place_of_worship",
+    "name": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12161633226,
+  "lat": 24.8604751,
+  "lon": 67.0183121,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V269+37W",
+    "addr:street": ", Rambagh Quarter Rambagh Quarters,",
+    "amenity": "place_of_worship",
+    "name": "Sattar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12161634473,
+  "lat": 24.8609373,
+  "lon": 67.0195714,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V269+9RG,",
+    "addr:street": "MA Jinnah Rd, Saddar Town, Rambagh Quarters,",
+    "amenity": "place_of_worship",
+    "name": "Qudsia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12168603485,
+  "lat": 24.8524739,
+  "lon": 66.9939738,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Shahbaz St, Kharadar Ghulam Hussain Kasim Quarters,",
+    "amenity": "place_of_worship",
+    "name": "Haidri Masjid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12170207278,
+  "lat": 24.8593201,
+  "lon": 66.9916764,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "VX5R+QMM, Naw Abad Nawabad,",
+    "amenity": "place_of_worship",
+    "name": "Jama Masjid Abu Huraira Ahl e Hadees",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12170227239,
+  "lat": 24.8605090,
+  "lon": 66.9901628,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "VX6R+633, Daryabad",
+    "amenity": "place_of_worship",
+    "name": "Maryum Masjid مریم مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12170237506,
+  "lat": 24.8606927,
+  "lon": 66.9910600,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "VX6R+7CP, Naw Abad Nawabad,",
+    "amenity": "place_of_worship",
+    "name": "Masjid Noor-e-Habib",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12197671357,
+  "lat": 24.8669104,
+  "lon": 67.0157116,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V288+P6X",
+    "addr:street": "Razzak Mansion, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Faizan e Gareeb Nawaz",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12197723831,
+  "lat": 24.8675593,
+  "lon": 67.0146223,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V297+3VH",
+    "addr:street": ", Jeevan St, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Pakistan",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12197762333,
+  "lat": 24.8671873,
+  "lon": 67.0135728,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V287+WC4",
+    "addr:street": ", Raghoo St, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Najma",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12200001122,
+  "lat": 24.8688206,
+  "lon": 67.0153888,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V298+J55,",
+    "addr:street": "Pitember St, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "مسجد نمرہ",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12200279957,
+  "lat": 24.8658118,
+  "lon": 67.0179862,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V289+869",
+    "addr:street": ", Haji Chandu St, Jubilee Chowk",
+    "amenity": "place_of_worship",
+    "name": "Noor",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12203249219,
+  "lat": 24.8654344,
+  "lon": 67.0168602,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V288+5PG",
+    "addr:street": ", Marwaari Lines",
+    "amenity": "place_of_worship",
+    "name": "خلفاءراشدین",
+    "name:en": "Khulfa-e-Rashideen",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12203444399,
+  "lat": 24.8638558,
+  "lon": 67.0164282,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V278+GGH",
+    "addr:street": "Marwaari Lines",
+    "amenity": "place_of_worship",
+    "name": "Bangi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12205907874,
+  "lat": 24.8689549,
+  "lon": 67.0164898,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V298+MH",
+    "addr:street": "Razzak Mansion, Ramswamy Ramswami,",
+    "amenity": "place_of_worship",
+    "name": "Faizan e Milad",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12209942590,
+  "lat": 24.8650621,
+  "lon": 67.0199364,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V289+3W3",
+    "addr:street": "Preedy Quarters",
+    "amenity": "place_of_worship",
+    "name": "Kohinoor",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12252670128,
+  "lat": 24.8585004,
+  "lon": 67.0105808,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "V256+C63, Nanak Wara Nanakwar",
+    "amenity": "place_of_worship",
+    "name": "Civil Hospital Masjid سول ھسپتال مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12271759066,
+  "lat": 24.8644599,
+  "lon": 67.0202120,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V27C+R35",
+    "addr:street": "Mashal Khan Street, Bara Bandai, Kabal, Preedy Quarters,",
+    "amenity": "place_of_worship",
+    "name": "Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12271798144,
+  "lat": 24.8624157,
+  "lon": 67.0180105,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V269+X5",
+    "addr:street": "No 2, Hawk St, Ranchore Line Bazaar, Saddar Town,",
+    "amenity": "place_of_worship",
+    "name": "Chishtia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12271836205,
+  "lat": 24.8631102,
+  "lon": 67.0191982,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V279+6MQ,",
+    "addr:street": "Marston Rd, Saddar Town, Karachi, Sindh, Boharpir,",
+    "amenity": "place_of_worship",
+    "name": "Bismillah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12273371768,
+  "lat": 24.8662329,
+  "lon": 67.0147677,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "V287+FWJ, Shivdas St, Marwaari Lines",
+    "amenity": "place_of_worship",
+    "name": "Pakistan",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12312124827,
+  "lat": 24.8608435,
+  "lon": 67.0155562,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V268+86V",
+    "addr:street": "Iqbal Hoti Rd, Boharpir,",
+    "amenity": "place_of_worship",
+    "name": "Babul Jannat (Khuddam ul Masajid Dawateislami)",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12320209122,
+  "lat": 24.8570421,
+  "lon": 67.0111023,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:housenumber": "V246+WF5,",
+    "addr:street": "New Labour Colony Nanakwara,",
+    "amenity": "place_of_worship",
+    "name": "Dow Medical College Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12320237389,
+  "lat": 24.8570802,
+  "lon": 67.0117209,
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Opposite Khaliqdina Hall Muhammad Ali Jinnah Rd, Aram Bagh",
+    "amenity": "place_of_worship",
+    "name": "Liaquat",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13616328064,
+  "lat": 24.8690220,
+  "lon": 66.9894551,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "اُمِ کلثوم",
+    "name:en": "Umme Kulsoom",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14429753481,
+  "lat": 24.8680548,
+  "lon": 67.0042960,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Umrani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14432233970,
+  "lat": 24.8658530,
+  "lon": 66.9859452,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434597384,
+  "lat": 24.8670352,
+  "lon": 66.9937559,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ammi Aisha",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434597385,
+  "lat": 24.8679070,
+  "lon": 66.9933807,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Angara",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434597392,
+  "lat": 24.8721330,
+  "lon": 66.9905122,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "نورالعرفان",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434597394,
+  "lat": 24.8705870,
+  "lon": 66.9937530,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Muhammadi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434634322,
+  "lat": 24.8542038,
+  "lon": 66.9978035,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Khajori",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434634324,
+  "lat": 24.8545197,
+  "lon": 66.9985029,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "بادامی",
+    "name:en": "Badami",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434634325,
+  "lat": 24.8547070,
+  "lon": 66.9989651,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Faizane Jamal-e-Mustafa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434634326,
+  "lat": 24.8549348,
+  "lon": 66.9993641,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ibrahim Umm-e-Attar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434634327,
+  "lat": 24.8568443,
+  "lon": 67.0003454,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Usman-e-Ghani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434699845,
+  "lat": 24.8655492,
+  "lon": 67.0042920,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Noorani Timber",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434699847,
+  "lat": 24.8693124,
+  "lon": 67.0065490,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Ghosia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434735491,
+  "lat": 24.8650067,
+  "lon": 66.9836019,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "سکینہ",
+    "name:en": "Sakina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434735492,
+  "lat": 24.8655014,
+  "lon": 66.9820614,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "بسم الل",
+    "name:en": "Bismillah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434735493,
+  "lat": 24.8638717,
+  "lon": 66.9847850,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Syeda Amtari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434735498,
+  "lat": 24.8604193,
+  "lon": 66.9856046,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Tahha",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14434735499,
+  "lat": 24.8592172,
+  "lon": 66.9848097,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Bait-ul-Mukarram",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14453985410,
+  "lat": 24.8737697,
+  "lon": 67.0072711,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14454028087,
+  "lat": 24.8650040,
+  "lon": 66.9913416,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Kona",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14454063722,
+  "lat": 24.8756696,
+  "lon": 67.0049383,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Shabir Shah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14454063725,
+  "lat": 24.8764616,
+  "lon": 67.0032046,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "غفور",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459795015,
+  "lat": 24.8688857,
+  "lon": 67.0021104,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Khwaja Mulvi Umar Baloch",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459795020,
+  "lat": 24.8715341,
+  "lon": 67.0016742,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Nomania",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459807021,
+  "lat": 24.8779517,
+  "lon": 66.9977151,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "بسم اللّٰہ",
+    "name:en": "Bismillah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459830606,
+  "lat": 24.8737234,
+  "lon": 66.9987905,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459830607,
+  "lat": 24.8750106,
+  "lon": 66.9996912,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 14459830610,
+  "lat": 24.8736279,
+  "lon": 67.0009573,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Sarbazi Ground",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 339535484,
+  "center": {
+    "lat": 24.8604851,
+    "lon": 67.0183565
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sattar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 480074420,
+  "center": {
+    "lat": 24.8430101,
+    "lon": 67.0024886
+  },
+  "tags": {
+    "addr:city": "Karachi",
+    "addr:street": "Port Ship Road",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "building:levels": "1",
+    "denomination": "sunni",
+    "name": "Bahria Majid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 526478289,
+  "center": {
+    "lat": 24.8560406,
+    "lon": 67.0076357
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "KMC Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 539432953,
+  "center": {
+    "lat": 24.8494427,
+    "lon": 67.0059965
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "addr:street": "اسٹیشن روڈ",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "2",
+    "name": "شہر اسٹیشن مسجد",
+    "name:en": "City Station Masjid",
+    "name:ur": "شہر اسٹیشن مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 678824515,
+  "center": {
+    "lat": 24.8520783,
+    "lon": 66.9976108
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Bara Imam Bargah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681002397,
+  "center": {
+    "lat": 24.8528925,
+    "lon": 67.0031653
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Badri Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681014413,
+  "center": {
+    "lat": 24.8518201,
+    "lon": 66.9922777
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Ismaili Jamatkhana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681766641,
+  "center": {
+    "lat": 24.8592013,
+    "lon": 67.0138029
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "denomination": "shia",
+    "name": "Eidgah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681766642,
+  "center": {
+    "lat": 24.8594349,
+    "lon": 67.0137935
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Qasaban",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681767430,
+  "center": {
+    "lat": 24.8512429,
+    "lon": 67.0001036
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "name": "New Memon Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 681767507,
+  "center": {
+    "lat": 24.8547218,
+    "lon": 67.0055399
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Bohri Adam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 682018060,
+  "center": {
+    "lat": 24.8511108,
+    "lon": 67.0042963
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sindh Madrassa Mosque - Sunni",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 682018062,
+  "center": {
+    "lat": 24.8507200,
+    "lon": 67.0044104
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "سندھ مدرسہ شیعہ مسجد",
+    "name:en": "Sindh Madrassa Shia Masjid",
+    "name:ur": "سندھ مدرسہ شیعہ مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 682046807,
+  "center": {
+    "lat": 24.8487241,
+    "lon": 66.9947428
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Nakhuda",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 682047049,
+  "center": {
+    "lat": 24.8563598,
+    "lon": 66.9925161
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "denomination": "shia",
+    "name": "Eid Gah Khadda",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 682306643,
+  "center": {
+    "lat": 24.8551691,
+    "lon": 66.9975118
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "denomination": "shia",
+    "name": "Iranian Hussainia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 687673967,
+  "center": {
+    "lat": 24.8659573,
+    "lon": 67.0009134
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "denomination": "shia",
+    "name": "School Road Eid Gah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 687687105,
+  "center": {
+    "lat": 24.8511066,
+    "lon": 66.9965833
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Masoom Shah Bukhari Shrine Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 687688900,
+  "center": {
+    "lat": 24.8538629,
+    "lon": 67.0029235
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Muslehuddin Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 687690988,
+  "center": {
+    "lat": 24.8591304,
+    "lon": 67.0145379
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "name": "Shrine of Syed Alam Shah Bukhari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 688521084,
+  "center": {
+    "lat": 24.8506226,
+    "lon": 66.9928036
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Madina Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 688542694,
+  "center": {
+    "lat": 24.8526859,
+    "lon": 67.0085094
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Tayyebiyah Jamaat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 689546687,
+  "center": {
+    "lat": 24.8558882,
+    "lon": 67.0124637
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "آرام باغ",
+    "name:en": "Aram Bagh",
+    "name:ur": "آرام باغ مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 689872171,
+  "center": {
+    "lat": 24.8547579,
+    "lon": 67.0180324
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 689892483,
+  "center": {
+    "lat": 24.8587786,
+    "lon": 67.0198205
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Kutchi Memon",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 690074110,
+  "center": {
+    "lat": 24.8556452,
+    "lon": 67.0100876
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Gari Khata Memon Mosque",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 690117637,
+  "center": {
+    "lat": 24.8603682,
+    "lon": 67.0190443
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sadiq-e-Akbar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 690132065,
+  "center": {
+    "lat": 24.8657938,
+    "lon": 67.0179836
+  },
+  "tags": {
+    "addr:housenumber": "26",
+    "addr:street": "Yusuf Nabi Bux Street",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Bab Al-Noor",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 690147891,
+  "center": {
+    "lat": 24.8668075,
+    "lon": 67.0156876
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Madinah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 691832825,
+  "center": {
+    "lat": 24.8710377,
+    "lon": 67.0019677
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 691832826,
+  "center": {
+    "lat": 24.8724637,
+    "lon": 67.0013271
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "نور",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 691832834,
+  "center": {
+    "lat": 24.8730354,
+    "lon": 67.0069170
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 692095501,
+  "center": {
+    "lat": 24.8524895,
+    "lon": 67.0089283
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Mustafa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 692096746,
+  "center": {
+    "lat": 24.8518983,
+    "lon": 67.0133738
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "ٹیلی گراف",
+    "name:en": "Telegraph",
+    "name:ur": "ٹیلی گراف",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 692288316,
+  "center": {
+    "lat": 24.8571154,
+    "lon": 67.0117876
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Liaquat",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693839689,
+  "center": {
+    "lat": 24.8551460,
+    "lon": 67.0060763
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "بلال",
+    "name:ar": "مسجد بلال",
+    "name:azb": "مسجد بلال",
+    "name:en": "Bilal",
+    "name:es": "Mezquita Bilal",
+    "name:fa": "مسجد بلال",
+    "name:fr": "Mosquée Bilal",
+    "name:ks": "مسجد بلال",
+    "name:pa": "ਬਿਲਾਲ ਮਸਜਿਦ",
+    "name:pnb": "مسجد بلال",
+    "name:ur": "مسجد بلال",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693840020,
+  "center": {
+    "lat": 24.8591908,
+    "lon": 67.0086812
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693840032,
+  "center": {
+    "lat": 24.8576240,
+    "lon": 67.0085285
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Usman-e-Ghani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693880008,
+  "center": {
+    "lat": 24.8596228,
+    "lon": 67.0063164
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "پیر بخاری ہری",
+    "name:en": "Pir Bukhari Hari",
+    "name:ur": "پیر بخاری ہری",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693880124,
+  "center": {
+    "lat": 24.8574277,
+    "lon": 67.0034177
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Essa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 693894651,
+  "center": {
+    "lat": 24.8567198,
+    "lon": 67.0143488
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "باب الاسلام",
+    "name:en": "Bab-ul-Islam",
+    "name:ur": "باب الاسلام",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694360962,
+  "center": {
+    "lat": 24.8542601,
+    "lon": 67.0092394
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Badar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694361638,
+  "center": {
+    "lat": 24.8526256,
+    "lon": 67.0099086
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Saleh",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694363399,
+  "center": {
+    "lat": 24.8530536,
+    "lon": 67.0138730
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "عائشہ",
+    "name:en": "Aisha",
+    "name:ur": "عائشہ",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694364687,
+  "center": {
+    "lat": 24.8529347,
+    "lon": 67.0118969
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Dakhni Jamaat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694376357,
+  "center": {
+    "lat": 24.8511986,
+    "lon": 66.9973641
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "Mehfil-e-Jaffaria",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 694395887,
+  "center": {
+    "lat": 24.8512858,
+    "lon": 66.9999373
+  },
+  "tags": {
+    "building": "mosque"
+  }
+},
+{
+  "type": "way",
+  "id": 694603829,
+  "center": {
+    "lat": 24.8518417,
+    "lon": 66.9982409
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "Khoja",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 719121689,
+  "center": {
+    "lat": 24.8729084,
+    "lon": 66.9875076
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "جامع مسجد",
+    "name:en": "Jama Masjid",
+    "name:ur": "جامع مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 719267781,
+  "center": {
+    "lat": 24.8680453,
+    "lon": 67.0043146
+  },
+  "tags": {
+    "building": "mosque"
+  }
+},
+{
+  "type": "way",
+  "id": 720041525,
+  "center": {
+    "lat": 24.8659879,
+    "lon": 66.9974943
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Naghman",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720042953,
+  "center": {
+    "lat": 24.8673936,
+    "lon": 66.9894223
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "جونا",
+    "name:en": "Joona",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720042960,
+  "center": {
+    "lat": 24.8663424,
+    "lon": 66.9904347
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sheikh Kalri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720118730,
+  "center": {
+    "lat": 24.8784516,
+    "lon": 67.0018460
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720119139,
+  "center": {
+    "lat": 24.8639188,
+    "lon": 66.9984074
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720362266,
+  "center": {
+    "lat": 24.8757958,
+    "lon": 67.0064529
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720372498,
+  "center": {
+    "lat": 24.8631004,
+    "lon": 66.9909284
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "مسجد بلال",
+    "name:ar": "مسجد بلال",
+    "name:azb": "مسجد بلال",
+    "name:en": "Bilal Masjid",
+    "name:es": "Mezquita Bilal",
+    "name:fa": "مسجد بلال",
+    "name:fr": "Mosquée Bilal",
+    "name:ks": "مسجد بلال",
+    "name:pa": "ਬਿਲਾਲ ਮਸਜਿਦ",
+    "name:pnb": "مسجد بلال",
+    "name:ur": "مسجد بلال",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720376067,
+  "center": {
+    "lat": 24.8711510,
+    "lon": 67.0065915
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720376068,
+  "center": {
+    "lat": 24.8717469,
+    "lon": 67.0053453
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 720429242,
+  "center": {
+    "lat": 24.8695036,
+    "lon": 66.9981117
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Saify",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027410,
+  "center": {
+    "lat": 24.8578284,
+    "lon": 66.9972198
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Pathan Masjid",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027411,
+  "center": {
+    "lat": 24.8563439,
+    "lon": 66.9968588
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "Pattni Jamaat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027412,
+  "center": {
+    "lat": 24.8558456,
+    "lon": 66.9965239
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "امام راشدی",
+    "name:en": "Imam Rashdi",
+    "name:ur": "امام راشدی",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027413,
+  "center": {
+    "lat": 24.8570009,
+    "lon": 66.9963973
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Kausar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027416,
+  "center": {
+    "lat": 24.8589461,
+    "lon": 66.9987541
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Miran Pir Dargah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027417,
+  "center": {
+    "lat": 24.8581225,
+    "lon": 66.9990856
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Usama",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027419,
+  "center": {
+    "lat": 24.8600330,
+    "lon": 66.9992575
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "Lassi Jamaat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027420,
+  "center": {
+    "lat": 24.8598471,
+    "lon": 66.9970700
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Yusufi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027422,
+  "center": {
+    "lat": 24.8606669,
+    "lon": 66.9968908
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noor Muhammadi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027423,
+  "center": {
+    "lat": 24.8612823,
+    "lon": 66.9956173
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Gulzar-e-Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721027424,
+  "center": {
+    "lat": 24.8600735,
+    "lon": 66.9949201
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Baghdadi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030417,
+  "center": {
+    "lat": 24.8547660,
+    "lon": 66.9928732
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "مدینہ",
+    "name:en": "Madina",
+    "name:ur": "مدینہ",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030418,
+  "center": {
+    "lat": 24.8540374,
+    "lon": 66.9939698
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "addr:street": "شاہ ولی اللہ روڈ",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "محمد بن قاسم",
+    "name:en": "Muhammad Bin Qasim",
+    "name:ur": "محمد بن قاسم",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030419,
+  "center": {
+    "lat": 24.8562293,
+    "lon": 66.9938548
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Ali-ul-Murtaza",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030420,
+  "center": {
+    "lat": 24.8592638,
+    "lon": 66.9931052
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Hajiyani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030421,
+  "center": {
+    "lat": 24.8579993,
+    "lon": 66.9907605
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "Okhai Memon Jamat Khana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030422,
+  "center": {
+    "lat": 24.8574968,
+    "lon": 66.9910769
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Khulafa-e-Rashideen",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030423,
+  "center": {
+    "lat": 24.8581253,
+    "lon": 66.9901549
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Faizan-e-Auliya",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030424,
+  "center": {
+    "lat": 24.8549936,
+    "lon": 66.9891790
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "addr:street": "اسٹریٹ 3",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "language:ar": "yes",
+    "language:ur": "main",
+    "name": "مسجد فردوس",
+    "name:ar": "مسجد الفردوس",
+    "name:en": "Masdjid Firdous",
+    "name:ur": "مسجد فردوس",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030425,
+  "center": {
+    "lat": 24.8550075,
+    "lon": 66.9883049
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Karma Wali",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030426,
+  "center": {
+    "lat": 24.8566459,
+    "lon": 66.9881630
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Quba",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030427,
+  "center": {
+    "lat": 24.8570134,
+    "lon": 66.9894064
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Aqsa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030428,
+  "center": {
+    "lat": 24.8589056,
+    "lon": 66.9899525
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Siddiqui",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030429,
+  "center": {
+    "lat": 24.8598420,
+    "lon": 66.9885391
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030432,
+  "center": {
+    "lat": 24.8630497,
+    "lon": 66.9893264
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noorani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030433,
+  "center": {
+    "lat": 24.8628981,
+    "lon": 66.9930734
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Saifi Lane",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030434,
+  "center": {
+    "lat": 24.8609003,
+    "lon": 66.9968653
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Arbi Sheedi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030435,
+  "center": {
+    "lat": 24.8644366,
+    "lon": 66.9966554
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noor Muhammadi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030436,
+  "center": {
+    "lat": 24.8652333,
+    "lon": 66.9953670
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Haroonia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030437,
+  "center": {
+    "lat": 24.8661347,
+    "lon": 66.9996784
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Furqania",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030438,
+  "center": {
+    "lat": 24.8633728,
+    "lon": 67.0011022
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Mewa Shah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030439,
+  "center": {
+    "lat": 24.8633284,
+    "lon": 67.0021478
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Rehmania",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030440,
+  "center": {
+    "lat": 24.8700984,
+    "lon": 66.9959286
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Rangiwara Jama",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030441,
+  "center": {
+    "lat": 24.8658935,
+    "lon": 66.9930759
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Maqbool",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030442,
+  "center": {
+    "lat": 24.8656014,
+    "lon": 66.9921494
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Qayyumi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030443,
+  "center": {
+    "lat": 24.8693983,
+    "lon": 66.9918785
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Ahmed Shah Bukhari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030444,
+  "center": {
+    "lat": 24.8699748,
+    "lon": 66.9901540
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Haji Juma",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030445,
+  "center": {
+    "lat": 24.8685423,
+    "lon": 66.9893620
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "قاسمی",
+    "name:en": "Qasmi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030447,
+  "center": {
+    "lat": 24.8689688,
+    "lon": 66.9874109
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Ibrahimi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721030570,
+  "center": {
+    "lat": 24.8679961,
+    "lon": 66.9847369
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Rehmania - Baloch Road",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721100114,
+  "center": {
+    "lat": 24.8711840,
+    "lon": 66.9911865
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Idrees",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721101869,
+  "center": {
+    "lat": 24.8734574,
+    "lon": 66.9932814
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "shia",
+    "name": "ہزارہ",
+    "name:en": "Hazara",
+    "name:ur": "ہزارہ موٹروے",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721101870,
+  "center": {
+    "lat": 24.8749057,
+    "lon": 66.9948289
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Al-Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721101881,
+  "center": {
+    "lat": 24.8770585,
+    "lon": 66.9954173
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noorani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721101882,
+  "center": {
+    "lat": 24.8779388,
+    "lon": 66.9956405
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noor-e-Mustafa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721104133,
+  "center": {
+    "lat": 24.8744582,
+    "lon": 67.0031884
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Hari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721305318,
+  "center": {
+    "lat": 24.8660592,
+    "lon": 67.0095547
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "name": "Shrine of Chaman Shah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721305320,
+  "center": {
+    "lat": 24.8646546,
+    "lon": 67.0106790
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Quba",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721305322,
+  "center": {
+    "lat": 24.8656866,
+    "lon": 67.0135462
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sabri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 721520712,
+  "center": {
+    "lat": 24.8623699,
+    "lon": 67.0180209
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Chistia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 722429724,
+  "center": {
+    "lat": 24.8584948,
+    "lon": 67.0105757
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "check_date": "2024-12-03",
+    "name": "Civil Hospital",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 723064488,
+  "center": {
+    "lat": 24.8499231,
+    "lon": 67.0163770
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Sunehri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 723321934,
+  "center": {
+    "lat": 24.8515231,
+    "lon": 67.0025904
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 730051772,
+  "center": {
+    "lat": 24.8609310,
+    "lon": 67.0195643
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 731255994,
+  "center": {
+    "lat": 24.8662090,
+    "lon": 67.0147365
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Pakistani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 731261074,
+  "center": {
+    "lat": 24.8654262,
+    "lon": 67.0168666
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Khulfa-e-Rashideen",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 731827144,
+  "center": {
+    "lat": 24.8638634,
+    "lon": 67.0164295
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Bhangi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 731828597,
+  "center": {
+    "lat": 24.8632772,
+    "lon": 67.0168659
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Faizan-e-Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 732842504,
+  "center": {
+    "lat": 24.8579291,
+    "lon": 67.0123884
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "سروسز ہسپتال",
+    "name:en": "Services Hospital",
+    "name:ur": "سروسز ہسپتال مسجد",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 734617522,
+  "center": {
+    "lat": 24.8496410,
+    "lon": 67.0085340
+  },
+  "tags": {
+    "addr:city": "کراچی",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "دعوت اسلامی",
+    "name:en": "Dawat-e-Islami",
+    "name:ur": "دعوت اسلامی",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 734627405,
+  "center": {
+    "lat": 24.8563680,
+    "lon": 67.0186246
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Madina",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 734627406,
+  "center": {
+    "lat": 24.8551696,
+    "lon": 67.0198465
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Maleha Sulemania",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 734710894,
+  "center": {
+    "lat": 24.8548539,
+    "lon": 67.0158397
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Ghuraba Ahl-e-Hadis",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737425545,
+  "center": {
+    "lat": 24.8522528,
+    "lon": 67.0163554
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Gulzar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737428081,
+  "center": {
+    "lat": 24.8499132,
+    "lon": 67.0155679
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Abu Zar Ghaffar",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737739344,
+  "center": {
+    "lat": 24.8529865,
+    "lon": 66.9990987
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noor",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737742474,
+  "center": {
+    "lat": 24.8531293,
+    "lon": 66.9976281
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Afzal",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737795134,
+  "center": {
+    "lat": 24.8538101,
+    "lon": 66.9966329
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Shrine of Chuttan Shah Baba",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 737811392,
+  "center": {
+    "lat": 24.8548914,
+    "lon": 66.9991002
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 738067244,
+  "center": {
+    "lat": 24.8523148,
+    "lon": 66.9995015
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Siddiqui",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 738069106,
+  "center": {
+    "lat": 24.8532931,
+    "lon": 66.9994062
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Noor",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 738676987,
+  "center": {
+    "lat": 24.8539829,
+    "lon": 67.0001895
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Mubarak",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 740637571,
+  "center": {
+    "lat": 24.8526284,
+    "lon": 66.9965525
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Shaheed",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 740637574,
+  "center": {
+    "lat": 24.8526885,
+    "lon": 66.9968732
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Chota Imam Bara",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 746815129,
+  "center": {
+    "lat": 24.8519273,
+    "lon": 66.9968536
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Bismillah",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 746889424,
+  "center": {
+    "lat": 24.8530070,
+    "lon": 67.0019829
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Bukhari",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 746889440,
+  "center": {
+    "lat": 24.8537032,
+    "lon": 67.0015857
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Lal",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756088068,
+  "center": {
+    "lat": 24.8537351,
+    "lon": 67.0011894
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "no",
+    "name": "Shrine of Syed Noor Shah Ghazi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756091542,
+  "center": {
+    "lat": 24.8544308,
+    "lon": 67.0009661
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Adam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756091544,
+  "center": {
+    "lat": 24.8545283,
+    "lon": 67.0005161
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Shrine of Syed Miskeen Shah Gazi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756099375,
+  "center": {
+    "lat": 24.8604460,
+    "lon": 67.0002635
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Aqsa",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756183830,
+  "center": {
+    "lat": 24.8591383,
+    "lon": 67.0012635
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Turk",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 756194428,
+  "center": {
+    "lat": 24.8709860,
+    "lon": 67.0168652
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Allana",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 758630715,
+  "center": {
+    "lat": 24.8473553,
+    "lon": 66.9999009
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "SBP",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 758634932,
+  "center": {
+    "lat": 24.8574346,
+    "lon": 67.0187848
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Markazi Ahl-e-Hadith",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 758648728,
+  "center": {
+    "lat": 24.8634395,
+    "lon": 67.0091519
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Gulzar-e-Anbia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 758648749,
+  "center": {
+    "lat": 24.8618173,
+    "lon": 67.0100878
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Fire Brigade",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 784328630,
+  "center": {
+    "lat": 24.8535816,
+    "lon": 66.9969391
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Khatri",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 894785351,
+  "center": {
+    "lat": 24.8685218,
+    "lon": 66.9951439
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Idu Lane Jamia",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 931655344,
+  "center": {
+    "lat": 24.8731786,
+    "lon": 67.0033666
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "نبی داد لین",
+    "name:en": "Nabi Dad Lane",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1415321935,
+  "center": {
+    "lat": 24.8709666,
+    "lon": 67.0090857
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "sunni",
+    "name": "Haneefa Jafrani",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1543171818,
+  "center": {
+    "lat": 24.8560996,
+    "lon": 67.0003042
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "نورانی صرافہ بازار",
+    "name:en": "Noorani Sarafa Bazar",
+    "religion": "muslim"
+  }
+}
+
+  ]
+}
