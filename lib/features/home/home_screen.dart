@@ -18,6 +18,7 @@ import '../dua/dua_screen.dart';
 import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../prayer/fasting_times_screen.dart';
+import '../prayer/location_sheet.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
@@ -115,6 +116,13 @@ class _HomeScreenState extends State<HomeScreen> {
           onAlertTap: () => _push(const SettingsScreen()),
         ),
 
+        if (!s.hasLocation)
+          AppRow(
+            horizontalPadding: 0,
+            title: 'Choose your city',
+            subtitle: 'These prayer times are for Karachi',
+            onTap: () => showLocationSheet(context),
+          ),
         if (s.prayerAlerts) const AlertProblemNotice(),
         _Tracker(day: today, now: _now, next: next, settings: s),
         const SizedBox(height: Gap.sm),

@@ -510,7 +510,7 @@ const _ur = <String, String>{
   // onboarding
   'Welcome': 'خوش آمدید', 'Choose your language': 'اپنی زبان منتخب کریں', 'The whole app and the Quran translation will use it.': 'پوری ایپ اور قرآن کا ترجمہ اسی زبان میں ہوگا۔',
   'Choose your country': 'اپنا ملک منتخب کریں', 'It sets how prayer times are calculated. You choose your city next.': 'اس سے نماز کے اوقات کا حساب طے ہوگا۔ شہر آپ اگلے مرحلے میں چنیں گے۔',
-  'Choose your city': 'اپنا شہر منتخب کریں', 'Prayer times change by several minutes from one city to the next.': 'ہر شہر میں نماز کا وقت چند منٹ مختلف ہوتا ہے۔',
+  'Choose your city': 'اپنا شہر منتخب کریں', 'These prayer times are for Karachi': 'نماز کے یہ اوقات کراچی کے ہیں', 'Prayer times change by several minutes from one city to the next.': 'ہر شہر میں نماز کا وقت چند منٹ مختلف ہوتا ہے۔',
   'City locations': 'شہروں کے مقامات', 'From GeoNames (geonames.org), licensed under CC BY 4.0.': 'GeoNames (geonames.org) سے، لائسنس CC BY 4.0۔',
   'Search country': 'ملک تلاش کریں', 'Continue': 'جاری رکھیں', 'Get started': 'شروع کریں', 'Skip for now': 'ابھی چھوڑیں', 'Back': 'واپس', 'No country found': 'کوئی ملک نہیں ملا',
   'You can change these any time in Settings.': 'آپ انہیں کسی بھی وقت ترتیبات میں بدل سکتے ہیں۔',

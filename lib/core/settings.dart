@@ -227,6 +227,10 @@ class AppSettings extends ChangeNotifier {
 
   final SharedPreferences _p;
 
+  /// False until the user picks a city or uses GPS. Prayer times are then for
+  /// the first city of [cityList], which may not be where the user is.
+  bool get hasLocation => _p.containsKey('locLat');
+
   /// Older versions saved "My location (34.17, 71.87)" as the name.
   static String _cleanName(String? saved) =>
       saved == null || saved.startsWith('My location')
