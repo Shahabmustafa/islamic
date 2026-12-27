@@ -21,7 +21,10 @@ import 'package:testing_project/features/tools/hijri_screen.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:testing_project/features/tools/tasbih_history_screen.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
+import 'package:testing_project/features/tools/tasbih_store.dart';
+import 'package:testing_project/features/tools/tasbih_target_sheet.dart';
 import 'package:testing_project/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
@@ -68,6 +71,16 @@ void main() {
     'duas': () => const DuaScreen(),
     'onboarding': () => const OnboardingScreen(),
     'location sheet': () => sheet(showLocationSheet),
+    'tasbih history': () => TasbihHistoryScreen(
+      days: [
+        for (var i = 0; i < 9; i++)
+          TasbihDay(DateTime(2026, 12, 27 - i), [
+            for (final d in dhikrs) (d, 99999),
+          ]),
+      ],
+    ),
+    'empty tasbih history': () => const TasbihHistoryScreen(days: []),
+    'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),

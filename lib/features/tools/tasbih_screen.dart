@@ -10,24 +10,9 @@ import '../../core/ui/app_widgets.dart';
 import 'tasbih_bead_picker.dart';
 import 'tasbih_bead_strand.dart';
 import 'tasbih_bead_styles.dart';
-
-class _Dhikr {
-  const _Dhikr(this.id, this.arabic, this.label, this.target);
-  final String id;
-  final String arabic;
-  final String label;
-  final int target;
-}
-
-const _dhikrs = [
-  _Dhikr('subhanallah', 'سُبْحَانَ اللَّهِ', 'SubhanAllah', 33),
-  _Dhikr('alhamdulillah', 'الْحَمْدُ لِلَّهِ', 'Alhamdulillah', 33),
-  _Dhikr('allahuakbar', 'اللَّهُ أَكْبَرُ', 'Allahu Akbar', 34),
-  _Dhikr('istighfar', 'أَسْتَغْفِرُ اللَّهَ', 'Astaghfirullah', 100),
-  _Dhikr('durood', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', 'Durood', 100),
-  _Dhikr('kalima', 'لَا إِلَهَ إِلَّا اللَّهُ', 'La ilaha illallah', 100),
-  _Dhikr('free', 'ذِكْر', 'Free counter', 0),
-];
+import 'tasbih_history_screen.dart';
+import 'tasbih_store.dart';
+import 'tasbih_target_sheet.dart';
 
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
@@ -39,8 +24,10 @@ class TasbihScreen extends StatefulWidget {
 class _TasbihScreenState extends State<TasbihScreen>
     with SingleTickerProviderStateMixin {
   SharedPreferences? _p;
+  TasbihStore? _store;
   int _sel = 0;
   final Map<String, int> _counts = {};
+  final Map<String, int> _targets = {};
   bool _vibrate = true;
   BeadStyle _beads = beadStyleById(null);
 
@@ -57,8 +44,9 @@ class _TasbihScreenState extends State<TasbihScreen>
     super.dispose();
   }
 
-  _Dhikr get d => _dhikrs[_sel];
+  Dhikr get d => dhikrs[_sel];
   int get count => _counts[d.id] ?? 0;
+  int get target => _targets[d.id] ?? d.defaultTarget;
 
   @override
   void initState() {
@@ -67,8 +55,10 @@ class _TasbihScreenState extends State<TasbihScreen>
       if (!mounted) return;
       setState(() {
         _p = p;
-        for (final x in _dhikrs) {
-          _counts[x.id] = p.getInt('tasbih_${x.id}') ?? 0;
+        final store = _store = TasbihStore(p);
+        for (final x in dhikrs) {
+          _counts[x.id] = store.count(x);
+          _targets[x.id] = store.target(x);
         }
         _vibrate = p.getBool('tasbih_vibrate') ?? true;
         _beads = beadStyleById(p.getString('tasbih_beads'));
@@ -78,10 +68,12 @@ class _TasbihScreenState extends State<TasbihScreen>
   }
 
   void _tap() {
+    final store = _store;
+    if (store == null) return; // The saved count is not loaded yet.
     final next = count + 1;
     setState(() => _counts[d.id] = next);
-    _p?.setInt('tasbih_${d.id}', next);
-    final roundDone = d.target > 0 && next % d.target == 0;
+    store.addOne(d, next, DateTime.now());
+    final roundDone = target > 0 && next % target == 0;
     if (roundDone) _pulse.forward(from: 0);
     if (_vibrate) {
       if (roundDone) {
@@ -99,12 +91,33 @@ class _TasbihScreenState extends State<TasbihScreen>
     _p?.setString('tasbih_beads', picked.id);
   }
 
+  Future<void> _editTarget() async {
+    final picked = await showTargetSheet(context, target);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _targets[d.id] = picked;
+      _restring++;
+    });
+    _store?.setTarget(d, picked);
+  }
+
+  void _openHistory() {
+    final store = _store;
+    if (store == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TasbihHistoryScreen(days: store.history()),
+      ),
+    );
+  }
+
   void _reset() {
     setState(() {
       _counts[d.id] = 0;
       _restring++;
     });
-    _p?.setInt('tasbih_${d.id}', 0);
+    _store?.reset(d);
   }
 
   @override
@@ -112,7 +125,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     final cs = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    final target = d.target;
+    final target = this.target;
     final rounds = target > 0 ? count ~/ target : 0;
     final inRound = target > 0 ? count % target : count;
     final shown = target > 0 ? inRound : count;
@@ -122,6 +135,11 @@ class _TasbihScreenState extends State<TasbihScreen>
       appBar: AppBar(
         title: const Text('Tasbih'),
         actions: [
+          IconButton(
+            tooltip: context.tr('History'),
+            icon: const AppIcon(AppIcons.accessTime),
+            onPressed: _openHistory,
+          ),
           IconButton(
             tooltip: context.tr('Vibration'),
             icon: AppIcon(
@@ -157,13 +175,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ),
                     child: Row(
                       children: [
-                        for (var i = 0; i < _dhikrs.length; i++)
+                        for (var i = 0; i < dhikrs.length; i++)
                           Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Gap.xs,
                             ),
                             child: ChoiceChip(
-                              label: Text(_dhikrs[i].label),
+                              label: Text(dhikrs[i].label),
                               selected: i == _sel,
                               onSelected: (_) => setState(() => _sel = i),
                             ),
@@ -195,7 +213,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                           markerEvery: target > 0 ? target : 33,
                           semanticValue: '$count',
                           onCount: _tap,
-                          child: _number(shown, target),
+                          number: _number(shown),
+                          target: _TargetButton(
+                            target: target,
+                            onPressed: _editTarget,
+                          ),
                         ),
                         const SizedBox(height: Gap.sm),
                         BeadStyleButton(style: _beads, onPressed: _chooseBeads),
@@ -229,40 +251,62 @@ class _TasbihScreenState extends State<TasbihScreen>
     );
   }
 
-  Widget _number(int shown, int target) {
+  /// Grows and turns gold for a moment when a round is complete.
+  Widget _number(int shown) {
     final cs = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Grows and turns gold for a moment when a round is complete.
-        AnimatedBuilder(
-          animation: _pulse,
-          builder: (_, _) {
-            final t = _pulse.isAnimating
-                ? 1 - Curves.easeOut.transform(_pulse.value)
-                : 0.0;
-            return Transform.scale(
-              scale: 1 + 0.12 * t,
-              child: Text(
-                '$shown',
-                maxLines: 1,
-                style: text.headlineMedium?.copyWith(
-                  fontSize: 72,
-                  height: 1.2,
-                  color: Color.lerp(cs.primary, colors.gold, t),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (_, _) {
+        final t = _pulse.isAnimating
+            ? 1 - Curves.easeOut.transform(_pulse.value)
+            : 0.0;
+        return Transform.scale(
+          scale: 1 + 0.12 * t,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$shown',
+              maxLines: 1,
+              style: text.headlineMedium?.copyWith(
+                fontSize: 72,
+                height: 1.2,
+                color: Color.lerp(cs.primary, colors.gold, t),
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-            );
-          },
-        ),
-        Text(
-          target > 0 ? 'of $target' : 'tap to count',
-          style: text.bodyLarge?.copyWith(color: colors.muted),
-        ),
-      ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// "of 33" under the number. Opens the sheet that changes it.
+class _TargetButton extends StatelessWidget {
+  const _TargetButton({required this.target, required this.onPressed});
+
+  final int target;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = target > 0 ? 'of $target' : 'No limit';
+    return TextButton(
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            semanticsLabel:
+                '${context.tr(label)}, ${context.tr('Change target')}',
+          ),
+          const SizedBox(width: Gap.xs),
+          const AppIcon(AppIcons.arrowDropDownRounded, size: 20),
+        ],
+      ),
     );
   }
 }
