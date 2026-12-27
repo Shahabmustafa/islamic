@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +7,9 @@ import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import 'tasbih_bead_picker.dart';
+import 'tasbih_bead_strand.dart';
+import 'tasbih_bead_styles.dart';
 
 class _Dhikr {
   const _Dhikr(this.id, this.arabic, this.label, this.target);
@@ -41,10 +42,13 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _sel = 0;
   final Map<String, int> _counts = {};
   bool _vibrate = true;
-  bool _down = false;
+  BeadStyle _beads = beadStyleById(null);
+
+  /// Changes when the string has to start again from the saved count.
+  int _restring = 0;
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 500),
   );
 
   @override
@@ -67,6 +71,8 @@ class _TasbihScreenState extends State<TasbihScreen>
           _counts[x.id] = p.getInt('tasbih_${x.id}') ?? 0;
         }
         _vibrate = p.getBool('tasbih_vibrate') ?? true;
+        _beads = beadStyleById(p.getString('tasbih_beads'));
+        _restring++;
       });
     });
   }
@@ -75,9 +81,10 @@ class _TasbihScreenState extends State<TasbihScreen>
     final next = count + 1;
     setState(() => _counts[d.id] = next);
     _p?.setInt('tasbih_${d.id}', next);
+    final roundDone = d.target > 0 && next % d.target == 0;
+    if (roundDone) _pulse.forward(from: 0);
     if (_vibrate) {
-      if (d.target > 0 && next % d.target == 0) {
-        _pulse.forward(from: 0);
+      if (roundDone) {
         HapticFeedback.heavyImpact();
       } else {
         HapticFeedback.selectionClick();
@@ -85,8 +92,18 @@ class _TasbihScreenState extends State<TasbihScreen>
     }
   }
 
+  Future<void> _chooseBeads() async {
+    final picked = await showBeadPicker(context, _beads);
+    if (picked == null || !mounted) return;
+    setState(() => _beads = picked);
+    _p?.setString('tasbih_beads', picked.id);
+  }
+
   void _reset() {
-    setState(() => _counts[d.id] = 0);
+    setState(() {
+      _counts[d.id] = 0;
+      _restring++;
+    });
     _p?.setInt('tasbih_${d.id}', 0);
   }
 
@@ -99,9 +116,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     final rounds = target > 0 ? count ~/ target : 0;
     final inRound = target > 0 ? count % target : count;
     final shown = target > 0 ? inRound : count;
-    final progress = target > 0
-        ? (count > 0 && inRound == 0 ? 1.0 : inRound / target)
-        : 0.0;
     final left = target > 0 ? (inRound == 0 ? target : target - inRound) : 0;
 
     return Scaffold(
@@ -172,11 +186,20 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: Gap.lg),
-                    child: _counter(
-                      shown: shown,
-                      target: target,
-                      progress: progress,
-                      inRound: inRound,
+                    child: Column(
+                      children: [
+                        BeadStrand(
+                          key: ValueKey('${d.id} $_restring'),
+                          style: _beads,
+                          start: inRound,
+                          markerEvery: target > 0 ? target : 33,
+                          semanticValue: '$count',
+                          onCount: _tap,
+                          child: _number(shown, target),
+                        ),
+                        const SizedBox(height: Gap.sm),
+                        BeadStyleButton(style: _beads, onPressed: _chooseBeads),
+                      ],
                     ),
                   ),
                   Padding(
@@ -206,107 +229,40 @@ class _TasbihScreenState extends State<TasbihScreen>
     );
   }
 
-  Widget _counter({
-    required int shown,
-    required int target,
-    required double progress,
-    required int inRound,
-  }) {
+  Widget _number(int shown, int target) {
     final cs = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
-    final size = (MediaQuery.sizeOf(context).shortestSide - 2 * Gap.page).clamp(
-      200.0,
-      288.0,
-    );
-    final disc = size - 62;
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (_, _) {
-        final t = Curves.easeOut.transform(_pulse.value);
-        return Semantics(
-          button: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => setState(() => _down = true),
-            onTapCancel: () => setState(() => _down = false),
-            onTapUp: (_) => setState(() => _down = false),
-            onTap: _tap,
-            child: SizedBox.square(
-              dimension: size,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (_pulse.isAnimating)
-                    Container(
-                      width: disc + (size - disc) * t,
-                      height: disc + (size - disc) * t,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colors.gold.withValues(alpha: 0.7 * (1 - t)),
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                  SizedBox.expand(
-                    child: CustomPaint(
-                      painter: _RingPainter(
-                        progress: progress,
-                        ticks: target > 0 && target <= 100 ? target : 0,
-                        done: inRound,
-                        track: colors.hairline,
-                        active: colors.gold,
-                        tick: colors.controlBorder,
-                      ),
-                    ),
-                  ),
-                  AnimatedScale(
-                    scale: _down ? 0.95 : 1,
-                    duration: const Duration(milliseconds: 110),
-                    curve: Curves.easeOut,
-                    child: Container(
-                      width: disc,
-                      height: disc,
-                      padding: const EdgeInsets.all(Gap.xl),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: cs.primary,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$shown',
-                              style: TextStyle(
-                                color: cs.onPrimary,
-                                fontSize: 72,
-                                height: 1.2,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              target > 0 ? 'of $target' : 'tap to count',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: cs.onPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+    final text = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Grows and turns gold for a moment when a round is complete.
+        AnimatedBuilder(
+          animation: _pulse,
+          builder: (_, _) {
+            final t = _pulse.isAnimating
+                ? 1 - Curves.easeOut.transform(_pulse.value)
+                : 0.0;
+            return Transform.scale(
+              scale: 1 + 0.12 * t,
+              child: Text(
+                '$shown',
+                maxLines: 1,
+                style: text.headlineMedium?.copyWith(
+                  fontSize: 72,
+                  height: 1.2,
+                  color: Color.lerp(cs.primary, colors.gold, t),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+        Text(
+          target > 0 ? 'of $target' : 'tap to count',
+          style: text.bodyLarge?.copyWith(color: colors.muted),
+        ),
+      ],
     );
   }
 }
@@ -331,58 +287,4 @@ class _Stat extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Track + gold progress arc, with one small bead mark per count in the round.
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.progress,
-    required this.ticks,
-    required this.done,
-    required this.track,
-    required this.active,
-    required this.tick,
-  });
-  final double progress;
-  final int ticks, done;
-  final Color track, active, tick;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2 - 8;
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round
-      ..color = track;
-    canvas.drawCircle(c, r, base);
-    if (progress > 0) {
-      canvas.drawArc(
-        rect,
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        base..color = active,
-      );
-    }
-    if (ticks > 0) {
-      final dot = Paint()..style = PaintingStyle.fill;
-      for (var i = 0; i < ticks; i++) {
-        final a = -math.pi / 2 + 2 * math.pi * i / ticks;
-        final pos = c + Offset(math.cos(a), math.sin(a)) * (r - 14);
-        dot.color = i < done ? active : tick;
-        canvas.drawCircle(pos, i < done ? 1.8 : 1.3, dot);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter o) =>
-      o.progress != progress ||
-      o.ticks != ticks ||
-      o.done != done ||
-      o.track != track ||
-      o.active != active;
 }
