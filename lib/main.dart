@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/audio_controller.dart';
+import 'core/auth/account.dart';
+import 'core/auth/supabase_auth_service.dart';
 import 'core/l10n.dart';
 import 'core/notification_service.dart';
 import 'core/qaza_log.dart';
@@ -12,6 +14,8 @@ import 'core/quran_repo.dart';
 import 'core/quran_texts.dart';
 import 'core/recitation_downloads.dart';
 import 'core/settings.dart';
+import 'core/sync/account_sync.dart';
+import 'core/sync/supabase_remote_data.dart';
 import 'core/widget_service.dart';
 import 'core/location_service.dart';
 import 'core/ui/app_theme.dart';
@@ -29,14 +33,18 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final repo = await QuranRepo.load();
   await NotificationService.instance.init();
-  runApp(NoorApp(prefs: prefs, repo: repo));
+  final auth = await SupabaseAuthService.start();
+  runApp(NoorApp(prefs: prefs, repo: repo, auth: auth));
 }
 
 class NoorApp extends StatefulWidget {
-  const NoorApp({super.key, required this.prefs, required this.repo});
+  const NoorApp({super.key, required this.prefs, required this.repo, this.auth});
 
   final SharedPreferences prefs;
   final QuranRepo repo;
+
+  /// null while login is not set up.
+  final SupabaseAuthService? auth;
 
   @override
   State<NoorApp> createState() => _NoorAppState();
@@ -44,6 +52,20 @@ class NoorApp extends StatefulWidget {
 
 class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
   late final AppSettings _settings = AppSettings(widget.prefs);
+  late final QazaLog _qaza = QazaLog(widget.prefs);
+  late final Account _account = Account(widget.auth);
+  late final AccountSync _accountSync = AccountSync(
+    prefs: widget.prefs,
+    account: _account,
+    remote: switch (widget.auth) {
+      final auth? => SupabaseRemoteData(auth.client),
+      null => null,
+    },
+    onApplied: () {
+      _settings.reload();
+      _qaza.reload();
+    },
+  );
 
   void _sync() {
     NotificationService.instance.sync(_settings);
@@ -57,17 +79,24 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     _settings.onScheduleChanged = _sync;
     nameCurrentPlace(_settings);
     _sync(); // renews the saved prayer alerts on every launch
+    _accountSync.syncIfNeeded();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Refresh when coming back (new day, new last-read position, new timezone).
     if (state == AppLifecycleState.resumed) _sync();
+    if (state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.paused) {
+      _accountSync.syncIfNeeded();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _accountSync.dispose();
+    _account.dispose();
     super.dispose();
   }
 
@@ -77,7 +106,9 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _settings),
-        ChangeNotifierProvider(create: (_) => QazaLog(widget.prefs)),
+        ChangeNotifierProvider.value(value: _qaza),
+        ChangeNotifierProvider.value(value: _account),
+        ChangeNotifierProvider.value(value: _accountSync),
         ChangeNotifierProvider(create: (_) => RecitationDownloads()),
         ChangeNotifierProvider(
           create: (c) => QuranAudio(c.read<RecitationDownloads>()),

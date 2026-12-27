@@ -6,12 +6,14 @@ import 'package:provider/provider.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/audio_controller.dart';
+import '../../core/auth/account.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/takbir_preview.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/takbir_voices.dart';
+import '../account/login_screen.dart';
 
 /// Lets the user hear the recordings of "Allahu Akbar" and choose the one that
 /// prayer alerts play.
@@ -63,6 +65,17 @@ class _TakbirSheetState extends State<_TakbirSheet> {
       _playing = null;
       _failed = failed;
     });
+  }
+
+  /// Anyone can listen with the play button. Choosing needs a login.
+  Future<void> _choose(TakbirVoice voice) async {
+    final settings = context.read<AppSettings>();
+    if (voice != settings.takbirVoice) {
+      if (_playing != null) _stop();
+      if (!await requireLogin(context, LoginFeature.azanVoice)) return;
+      settings.setTakbirVoice(voice);
+    }
+    if (mounted) await _play(voice);
   }
 
   void _stop() {
@@ -133,10 +146,7 @@ class _TakbirSheetState extends State<_TakbirSheet> {
                         trailing: s.takbirVoice == v
                             ? AppIcon(AppIcons.checkCircle, color: primary)
                             : const SizedBox.shrink(),
-                        onTap: () {
-                          s.setTakbirVoice(v);
-                          _play(v);
-                        },
+                        onTap: () => _choose(v),
                       ),
                     ),
                 ],

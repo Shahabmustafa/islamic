@@ -17,6 +17,7 @@ import '../prayer/masjid_times_screen.dart';
 
 import '../quran/editions_screen.dart';
 import '../quran/now_playing_screen.dart';
+import '../account/account_screen.dart';
 import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
 import 'takbir_sheet.dart';
@@ -47,6 +48,7 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
           children: [
+            const AccountRow(),
             const SectionTitle('Appearance'),
             ChoiceRow(
               labels: const ['System', 'Light', 'Dark'],

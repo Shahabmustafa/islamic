@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:hijri/hijri_calendar.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/auth/account.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/my_events.dart';
@@ -10,6 +11,7 @@ import '../../core/prayer_service.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import '../account/login_screen.dart';
 
 /// Adds an event on the given Hijri day, or edits [event].
 Future<void> showMyEventSheet(
@@ -90,12 +92,18 @@ class _MyEventSheetState extends State<_MyEventSheet> {
     });
   }
 
-  void _save() {
+  Future<void> _save() async {
     final event = _draft;
     if (event.title.isEmpty) {
       setState(() => _titleMissing = true);
       return;
     }
+    // Events that are already on the phone can be changed without a login.
+    if (widget.event == null &&
+        !await requireLogin(context, LoginFeature.myEvents)) {
+      return;
+    }
+    if (!mounted) return;
     context.read<AppSettings>().saveMyEvent(event);
     Navigator.pop(context);
   }

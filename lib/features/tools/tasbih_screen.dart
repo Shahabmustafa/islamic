@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
+import '../../core/auth/account.dart';
+import '../../core/sync/account_sync.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import '../account/login_screen.dart';
 import 'tasbih_bead_picker.dart';
 import 'tasbih_bead_strand.dart';
 import 'tasbih_bead_styles.dart';
@@ -33,6 +37,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   /// Changes when the string has to start again from the saved count.
   int _restring = 0;
+  late final AccountSync _sync = context.read<AccountSync>();
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 500),
@@ -40,6 +45,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   @override
   void dispose() {
+    _sync.removeListener(_syncChanged);
     _pulse.dispose();
     super.dispose();
   }
@@ -51,20 +57,37 @@ class _TasbihScreenState extends State<TasbihScreen>
   @override
   void initState() {
     super.initState();
+    _sync.addListener(_syncChanged);
     SharedPreferences.getInstance().then((p) {
-      if (!mounted) return;
-      setState(() {
-        _p = p;
-        final store = _store = TasbihStore(p);
-        for (final x in dhikrs) {
-          _counts[x.id] = store.count(x);
-          _targets[x.id] = store.target(x);
-        }
-        _vibrate = p.getBool('tasbih_vibrate') ?? true;
-        _beads = beadStyleById(p.getString('tasbih_beads'));
-        _restring++;
-      });
+      if (mounted) _read(p);
     });
+  }
+
+  void _read(SharedPreferences p) => setState(() {
+    _p = p;
+    final store = _store = TasbihStore(p);
+    for (final x in dhikrs) {
+      _counts[x.id] = store.count(x);
+      _targets[x.id] = store.target(x);
+    }
+    _vibrate = p.getBool('tasbih_vibrate') ?? true;
+    _beads = beadStyleById(p.getString('tasbih_beads'));
+    _restring++;
+  });
+
+  /// Counts from another phone may have arrived. Without a change the string
+  /// is left alone, so that it does not jump under the finger.
+  void _syncChanged() {
+    final p = _p, store = _store;
+    if (p == null || store == null || _sync.busy) return;
+    final changed =
+        _beads.id != beadStyleById(p.getString('tasbih_beads')).id ||
+        dhikrs.any(
+          (x) =>
+              _counts[x.id] != store.count(x) ||
+              _targets[x.id] != store.target(x),
+        );
+    if (changed) _read(p);
   }
 
   void _tap() {
@@ -86,14 +109,18 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   Future<void> _chooseBeads() async {
     final picked = await showBeadPicker(context, _beads);
-    if (picked == null || !mounted) return;
+    if (picked == null || picked.id == _beads.id || !mounted) return;
+    if (!await requireLogin(context, LoginFeature.beads) || !mounted) return;
     setState(() => _beads = picked);
     _p?.setString('tasbih_beads', picked.id);
   }
 
   Future<void> _editTarget() async {
     final picked = await showTargetSheet(context, target);
-    if (picked == null || !mounted) return;
+    if (picked == null || picked == target || !mounted) return;
+    if (!await requireLogin(context, LoginFeature.tasbihTarget) || !mounted) {
+      return;
+    }
     setState(() {
       _targets[d.id] = picked;
       _restring++;
