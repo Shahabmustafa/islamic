@@ -156,7 +156,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   jamaatFits: jamaats[e.key]?.fits ?? true,
                   name: e.name,
                   time: fmtTime(e.wall),
-                  arabicName: L10n.isUr || !e.isFard ? null : e.arabic,
+                  // Already in Arabic letters in a right-to-left language.
+                  arabicName: L10n.lang.isRtl || !e.isFard ? null : e.arabic,
                   isPrayer: e.isFard,
                   isCurrent: current?.key == e.key,
                   isPast:

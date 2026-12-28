@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +8,7 @@ import 'core/audio_controller.dart';
 import 'core/auth/account.dart';
 import 'core/auth/supabase_auth_service.dart';
 import 'core/l10n.dart';
+import 'core/l10n_delegates.dart';
 import 'core/notification_service.dart';
 import 'core/qaza_log.dart';
 import 'core/quran_repo.dart';
@@ -127,7 +127,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
           themeMode: s.themeMode,
           locale: s.lang.locale,
           supportedLocales: [for (final l in AppLang.values) l.locale],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: appLocalizationsDelegates,
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppTheme.systemBars(Theme.of(context).brightness),
             child: child!,

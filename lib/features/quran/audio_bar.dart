@@ -23,7 +23,7 @@ class AudioBar extends StatelessWidget {
     final ay = audio.ayahIndex;
     return MiniPlayer(
       title: ay == null ? s.englishName : '${s.englishName}, ayah ${ay + 1}',
-      reciter: audio.reciter?.label(urdu: L10n.isUr) ?? '',
+      reciter: audio.reciter?.label(L10n.lang) ?? '',
       error: audio.error,
       isPlaying: audio.playing,
       isLoading: audio.loading,

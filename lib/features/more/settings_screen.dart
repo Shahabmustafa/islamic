@@ -10,6 +10,7 @@ import '../../core/widget_service.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
+import '../../data/quran_editions.dart';
 import '../../data/reciters.dart';
 import '../../data/takbir_voices.dart';
 import '../prayer/location_sheet.dart';
@@ -80,7 +81,7 @@ class SettingsScreen extends StatelessWidget {
                 AppRow(
                   icon: AppIcons.mic,
                   title: 'Reciter',
-                  subtitle: reciterById(s.reciterId).label(urdu: L10n.isUr),
+                  subtitle: reciterById(s.reciterId).label(L10n.lang),
                   onTap: () => showReciterPicker(context),
                 ),
                 _switchRow(
@@ -121,7 +122,8 @@ class SettingsScreen extends StatelessWidget {
                         size: s.arabicSize,
                         isQuran: true,
                       ),
-                      if (s.showEnglish) ...[
+                      if (s.showEnglish ||
+                          editionForLanguage(s.lang.code) != null) ...[
                         const SizedBox(height: Gap.sm),
                         Text(
                           'In the name of Allah, the Entirely Merciful, the Especially Merciful.',

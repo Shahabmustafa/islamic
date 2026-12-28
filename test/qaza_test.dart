@@ -193,6 +193,9 @@ void main() {
             100,
             scrollable: find.byType(Scrollable).first,
           );
+          // A long label can leave the middle of the button off the screen.
+          await tester.ensureVisible(finder);
+          await tester.pump();
           await tester.tap(finder);
           await tester.pumpAndSettle();
           tester.view.viewInsets = const FakeViewPadding(bottom: 260);

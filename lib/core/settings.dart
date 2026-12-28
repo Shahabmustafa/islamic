@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
+import '../data/quran_editions.dart';
 import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'my_events.dart';
@@ -469,16 +470,30 @@ class AppSettings extends ChangeNotifier {
     _p.setInt('quranMinute', m);
   }, reschedule: true);
 
-  /// Changes the app language. The Quran translation follows it: Urdu app → Urdu translation, English → English.
+  /// Changes the app language. The Quran translation follows it.
   void setLang(AppLang l) => _save(() {
+    final before = editionForLanguage(lang.code);
+    if (l != lang) extraTranslations.remove(before?.key);
     lang = l;
     L10n.lang = l;
     _p.setString('lang', l.code);
-    showUrdu = l == AppLang.ur;
-    showEnglish = l == AppLang.en;
+    _followLanguage();
+  }, reschedule: true);
+
+  /// Turns on the Quran translation of [lang] and turns the bundled ones for
+  /// other languages off. A language without its own edition gets the English
+  /// one; Arabic needs none.
+  void _followLanguage() {
+    final edition = editionForLanguage(lang.code);
+    showUrdu = lang == AppLang.ur;
+    showEnglish = !showUrdu && lang != AppLang.ar && edition == null;
+    if (edition != null && !extraTranslations.contains(edition.key)) {
+      extraTranslations.add(edition.key);
+    }
     _p.setBool('showUrdu', showUrdu);
     _p.setBool('showEnglish', showEnglish);
-  }, reschedule: true);
+    _p.setStringList('extraTranslations', extraTranslations);
+  }
 
   /// Applies a country: the usual calculation method and Asr school, and [city].
   /// Without a city it starts at the capital, so ask for the city right after.
@@ -505,10 +520,7 @@ class AppSettings extends ChangeNotifier {
     _p.setBool('onboarded', true);
     // Lock in the chosen language (also when the default English was kept) and its translation.
     _p.setString('lang', lang.code);
-    showUrdu = lang == AppLang.ur;
-    showEnglish = lang == AppLang.en;
-    _p.setBool('showUrdu', showUrdu);
-    _p.setBool('showEnglish', showEnglish);
+    _followLanguage();
   });
 
   // ── Daily prayer tracker

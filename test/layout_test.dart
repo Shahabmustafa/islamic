@@ -49,7 +49,7 @@ import 'package:testing_project/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
 
-/// Every screen, on small and wide phones, with large fonts, in both languages
+/// Every screen, on small and wide phones, with large fonts, in every language
 /// and themes. A RenderFlex overflow fails the test by itself.
 void main() {
   final repo = loadRepo();
@@ -163,6 +163,8 @@ void main() {
     (Size(640, 360), 1.3),
   ];
 
+  const tightest = <(Size, double)>[(Size(320, 568), 2), (Size(640, 360), 1.3)];
+
   for (final MapEntry(key: name, value: build) in screens.entries) {
     testWidgets('$name fits every screen size, font size and language', (
       tester,
@@ -170,7 +172,10 @@ void main() {
       mockPlugins();
       for (final lang in AppLang.values) {
         for (final translation in [false, if (name == 'reader') true]) {
-          for (final (size, scale) in variants) {
+          // The newer languages only on the tightest screens: 15 languages on
+          // every size would take minutes.
+          final all = lang == AppLang.en || lang == AppLang.ur;
+          for (final (size, scale) in all ? variants : tightest) {
             setScreen(tester, size);
             final settings = await makeSettings({
               'lang': lang.code,

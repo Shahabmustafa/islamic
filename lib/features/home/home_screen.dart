@@ -10,6 +10,7 @@ import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
 import '../../core/prayer_streak.dart';
 import '../../core/qaza_log.dart';
+import '../../core/quran_texts.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
@@ -20,6 +21,8 @@ import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../prayer/fasting_times_screen.dart';
 import '../prayer/location_sheet.dart';
+import '../quran/ayah_meaning.dart';
+import '../quran/edition_text.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
@@ -572,6 +575,9 @@ class _Verse extends StatelessWidget {
     // The translation follows the chosen language and the reader's switches.
     final showUr = s.showUrdu || (!s.showEnglish && s.lang == AppLang.ur);
     final showEn = s.showEnglish || (!s.showUrdu && s.lang == AppLang.en);
+    final own = s.lang == AppLang.ur || s.lang == AppLang.en
+        ? null
+        : ayahMeaning(context.watch<QuranTexts>(), surah.number, ayah);
     return InkWell(
       onTap: () => openSurah(context, surah, ayah: ayah.number),
       child: Column(
@@ -579,6 +585,10 @@ class _Verse extends StatelessWidget {
         children: [
           ArabicText(ayah.arabic, isQuran: true),
           const SizedBox(height: Gap.sm),
+          if (own != null && !(showEn && own.code == AppLang.en.code)) ...[
+            EditionText(own.text, code: own.code, size: 16),
+            if (showUr || showEn) const SizedBox(height: Gap.sm),
+          ],
           if (showUr) UrduText(ayah.urdu),
           if (showUr && showEn) const SizedBox(height: Gap.sm),
           if (showEn)
@@ -617,8 +627,12 @@ class _DuaOfTheDay extends StatelessWidget {
           const SizedBox(height: Gap.sm),
           if (ur)
             UrduText(dua.urdu)
-          else
-            Text(dua.english, style: text.bodyLarge),
+          else if (L10n.lang != AppLang.ar)
+            Text(
+              dua.english,
+              textDirection: TextDirection.ltr,
+              style: text.bodyLarge,
+            ),
           const SizedBox(height: Gap.sm),
           _Reference(dua.reference),
         ],

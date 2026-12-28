@@ -131,7 +131,7 @@ void main() {
   });
 
   test('two recordings of one reciter keep different Urdu names', () {
-    final names = [for (final r in reciters) r.label(urdu: true)];
+    final names = [for (final r in reciters) r.label(AppLang.ur)];
     expect(names.toSet(), hasLength(reciters.length));
   });
 

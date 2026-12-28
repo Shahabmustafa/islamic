@@ -7,9 +7,11 @@ import '../../core/app_icons.dart';
 import '../../core/audio_controller.dart';
 import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
+import '../../core/quran_texts.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import 'ayah_meaning.dart';
 import '../../data/reciters.dart';
 import 'tafseer_screen.dart';
 
@@ -62,10 +64,18 @@ Future<void> showAyahActions(BuildContext context, Surah s, Ayah a) {
                 () => settings.toggleBookmark(s.number, a.number),
               ),
               action(AppIcons.copy, 'Copy ayah with translation', () {
+                final meaning = ayahMeaning(
+                  context.read<QuranTexts>(),
+                  s.number,
+                  a,
+                );
                 Clipboard.setData(
                   ClipboardData(
-                    text:
-                        '${a.arabic}\n\n${L10n.isUr ? a.urdu : a.english}\n\n— Quran ${s.number}:${a.number} (${s.englishName})',
+                    text: [
+                      a.arabic,
+                      ?meaning?.text,
+                      '— Quran ${s.number}:${a.number} (${s.englishName})',
+                    ].join('\n\n'),
                   ),
                 );
                 ScaffoldMessenger.of(

@@ -63,7 +63,7 @@ class WidgetService {
         'countdown_format',
         tr('in %s'),
       );
-      await HomeWidget.saveWidgetData<String>('rtl', L10n.isUr ? '1' : '0');
+      await HomeWidget.saveWidgetData<String>('rtl', L10n.lang.isRtl ? '1' : '0');
       await HomeWidget.saveWidgetData<String>(
         'label_open',
         tr('Open the app to load prayer times'),

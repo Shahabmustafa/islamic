@@ -168,7 +168,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   ),
                   icon: const AppIcon(AppIcons.playArrowRounded, size: 22),
                   label: Text(
-                    'Listen, ${reciterById(settings.reciterId).label(urdu: L10n.isUr)}',
+                    'Listen, ${reciterById(settings.reciterId).label(L10n.lang)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -536,7 +536,7 @@ class _ReaderSettingsSheet extends StatelessWidget {
             AppRow(
               horizontalPadding: Gap.page,
               title: 'Reciter',
-              subtitle: reciter.label(urdu: L10n.isUr),
+              subtitle: reciter.label(L10n.lang),
               onTap: () => showReciterPicker(context),
             ),
           ],

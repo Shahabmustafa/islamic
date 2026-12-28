@@ -984,7 +984,8 @@ class SurahRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Gap.md),
-            RowArabic(arabicName),
+            // Arabic, Persian and Pashto already have the name in these letters.
+            if (context.tr(name) == name) RowArabic(arabicName),
           ],
         ),
       ),

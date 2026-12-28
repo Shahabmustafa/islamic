@@ -36,7 +36,12 @@ List<PrayerAlert> prayerAlertsFor(AppSettings s, DateTime now, int days) {
         PrayerAlert(
           prayer: e,
           title: tr("It's time for ${e.name}"),
-          body: '${L10n.isUr ? e.name : e.urdu} · ${s.location.name}',
+          body: [
+            // The name in the other language, for the two that have one.
+            if (L10n.isUr) e.name,
+            if (L10n.lang == AppLang.en) e.urdu,
+            s.location.name,
+          ].join(' · '),
         ),
       );
     }

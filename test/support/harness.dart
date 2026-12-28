@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -14,6 +13,7 @@ import 'package:testing_project/core/audio_controller.dart';
 import 'package:testing_project/core/auth/account.dart';
 import 'package:testing_project/core/auth/auth_service.dart';
 import 'package:testing_project/core/l10n.dart';
+import 'package:testing_project/core/l10n_delegates.dart';
 import 'package:testing_project/core/qaza_log.dart';
 import 'package:testing_project/core/quran_repo.dart';
 import 'package:testing_project/core/quran_texts.dart';
@@ -301,7 +301,7 @@ Widget app(
       themeMode: s.themeMode,
       locale: s.lang.locale,
       supportedLocales: [for (final l in AppLang.values) l.locale],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: appLocalizationsDelegates,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,

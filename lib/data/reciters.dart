@@ -1,3 +1,5 @@
+import '../core/l10n.dart';
+
 class Reciter {
   const Reciter(
     this.id,
@@ -141,11 +143,12 @@ Reciter reciterById(String id) =>
     reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
 
 extension ReciterLook on Reciter {
-  /// The name for an English or an Urdu line. Two reciters have a second
-  /// recording, which the Arabic name alone would not tell apart.
-  String label({required bool urdu}) => !urdu
+  /// The name in the letters of [lang]. Two reciters have a second recording,
+  /// which the Arabic name alone would not tell apart.
+  String label(AppLang lang) => !lang.isRtl
       ? name
       : switch (id) {
+          'husary_muallim' when lang != AppLang.ur => '$arabic (المعلم)',
           'basit' => '$arabic (مرتل)',
           'basit_mujawwad' => '$arabic (مجود)',
           'husary_muallim' => '$arabic (سیکھنے کے لیے)',

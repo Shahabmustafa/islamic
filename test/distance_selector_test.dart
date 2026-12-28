@@ -96,7 +96,7 @@ void main() {
         expect(
           tester.getSemantics(option(km)),
           containsSemantics(
-            label: lang == AppLang.ur ? '$km کلومیٹر' : '$km km',
+            label: tr('$km km'),
             isButton: true,
             isSelected: true,
             isInMutuallyExclusiveGroup: true,
@@ -107,7 +107,7 @@ void main() {
       // The scale starts on the reading side.
       final first = tester.getCenter(option(1)).dx;
       final last = tester.getCenter(option(30)).dx;
-      expect(first < last, lang != AppLang.ur);
+      expect(first < last, !lang.isRtl);
       expect(tester.takeException(), isNull);
       handle.dispose();
     });
