@@ -3,7 +3,6 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
     android:orientation="vertical">
 
     <TextView
@@ -95,6 +94,7 @@
         android:id="@+id/row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/widget_times"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="8dp"
