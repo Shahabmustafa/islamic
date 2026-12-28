@@ -4,7 +4,7 @@ import '../../core/ui/app_theme.dart';
 import '../../data/reciters.dart';
 
 /// Round portrait of a reciter. Without a free-licence photo it is a plain
-/// tinted circle with Arabic initials. To add a photo, save it as
+/// green circle with Arabic initials. To add a photo, save it as
 /// `assets/reciters/<id>.jpg` and set [Reciter.photoCredit].
 class ReciterAvatar extends StatelessWidget {
   const ReciterAvatar(this.reciter, {super.key, this.size = 48});
@@ -13,15 +13,9 @@ class ReciterAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final tint = HSLColor.fromAHSL(
-      1,
-      reciter.hue.toDouble(),
-      0.35,
-      dark ? 0.28 : 0.32,
-    ).toColor();
+    final colors = AppColors.of(context);
     final initials = ColoredBox(
-      color: tint,
+      color: colors.brandCard,
       child: Center(
         child: Text(
           reciter.monogram,
@@ -32,7 +26,7 @@ class ReciterAvatar extends StatelessWidget {
             fontSize: size * 0.34,
             height: 1,
             leadingDistribution: TextLeadingDistribution.even,
-            color: Colors.white,
+            color: colors.goldOnBrandCard,
           ),
         ),
       ),

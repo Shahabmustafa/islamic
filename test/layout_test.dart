@@ -38,6 +38,7 @@ import 'package:testing_project/features/quran/reader_screen.dart';
 import 'package:testing_project/features/quran/tafseer_screen.dart';
 import 'package:testing_project/features/shell.dart';
 import 'package:testing_project/features/tools/hijri_screen.dart';
+import 'package:testing_project/features/tools/leaderboard_screen.dart';
 import 'package:testing_project/features/tools/my_event_sheet.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/qaza_screen.dart';
@@ -120,6 +121,7 @@ void main() {
     'duas': () => const DuaScreen(),
     'qaza': () => const QazaScreen(),
     'streak': () => const StreakScreen(),
+    'leaderboard logged out': () => const LeaderboardScreen(),
     'onboarding': () => const OnboardingScreen(),
     'city picker': () => tab(
       CityPicker(
@@ -233,7 +235,13 @@ void main() {
                   notes: '[1] ${note.join(' ')}\n[2] ${note.first}',
                 ),
                 auth: switch (name) {
-                  'login' || 'masjid login' => FakeAuth(),
+                  // With login the leaderboard is on Home.
+                  'login' ||
+                  'masjid login' ||
+                  'shell' ||
+                  'home' ||
+                  'streak' ||
+                  'leaderboard logged out' => FakeAuth(),
                   'account' || 'settings' => FakeAuth(user: FakeAuth.ali),
                   _ => null,
                 },

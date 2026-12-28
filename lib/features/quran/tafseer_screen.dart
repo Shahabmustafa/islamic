@@ -50,8 +50,7 @@ class _TafseerScreenState extends State<TafseerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
-        title: const Text('Tafseer'),
+        title: const ScreenTitle('Tafseer'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(kTouchTarget + 1),
           child: Align(

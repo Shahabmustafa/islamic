@@ -117,8 +117,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
-        title: Text(s.englishName),
+        title: ScreenTitle(s.englishName),
         actions: [
           IconButton(
             icon: const AppIcon(AppIcons.menuBookOutlined),

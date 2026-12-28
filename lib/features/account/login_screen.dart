@@ -11,6 +11,7 @@ import '../../core/auth/account.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/l10n.dart';
 import '../../core/ui/app_theme.dart';
+import '../../core/ui/app_widgets.dart';
 import '../more/privacy_screen.dart';
 
 /// Lets the user log in when [feature] needs it. Returns true when the feature
@@ -150,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(switch (_step) {
+          title: ScreenTitle(switch (_step) {
             _Step.logIn => 'Log in',
             _Step.signUp => 'Create an account',
             _Step.confirmEmail => 'Confirm your email',

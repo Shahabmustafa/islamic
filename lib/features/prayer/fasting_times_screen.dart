@@ -46,7 +46,7 @@ class _FastingTimesScreenState extends State<FastingTimesScreen> {
     final days = DateTime(_month.year, _month.month + 1, 0).day;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sehri and iftar')),
+      appBar: AppBar(title: const ScreenTitle('Sehri and iftar')),
       body: SafeArea(
         top: false,
         child: Column(
@@ -84,6 +84,8 @@ class _FastingTimesScreenState extends State<FastingTimesScreen> {
                           style: text.bodyMedium,
                         ),
                         TextButton(
+                          // Ends where the times below it end.
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
                           onPressed: () => _goToRamadan(s.hijriOffset),
                           child: const Text('Go to Ramadan'),
                         ),

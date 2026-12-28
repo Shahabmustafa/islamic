@@ -32,10 +32,13 @@ class AppIcons {
   static const exploreOutlined = 'assets/icons/explore_outlined.svg';
   static const gridViewOutlined = 'assets/icons/grid_view_outlined.svg';
   static const gridViewRounded = 'assets/icons/grid_view_rounded.svg';
+  static const flame = 'assets/icons/flame.svg'; // drawn for this app
   static const handCoin = 'assets/icons/hand_coin.svg';
   static const home = 'assets/icons/home.svg';
   static const homeOutlined = 'assets/icons/home_outlined.svg';
   static const kaaba = 'assets/icons/kaaba.svg';
+  static const leaderboard =
+      'assets/icons/leaderboard.svg'; // drawn for this app
   static const lightMode = 'assets/icons/light_mode.svg';
   static const lightModeOutlined = 'assets/icons/light_mode_outlined.svg';
   static const list = 'assets/icons/list.svg';

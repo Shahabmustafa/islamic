@@ -159,9 +159,8 @@ extension ReciterLook on Reciter {
   String get monogram {
     final w = arabic.split(' ').where((x) => x.isNotEmpty).toList();
     if (w.length < 2) return w.first.substring(0, 1);
-    return '${w.first.substring(0, 1)} ${w.last.substring(0, 1)}';
+    // "The" is not an initial: الحصري gives ح.
+    final last = w.last.replaceFirst(RegExp('^ال(?=..)'), '');
+    return '${w.first.substring(0, 1)} ${last.substring(0, 1)}';
   }
-
-  /// A stable accent colour per reciter.
-  int get hue => (id.codeUnits.fold<int>(7, (a, c) => a * 31 + c) % 360).abs();
 }

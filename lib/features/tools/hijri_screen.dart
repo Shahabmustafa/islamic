@@ -66,7 +66,7 @@ class _HijriScreenState extends State<HijriScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hijri Calendar')),
+      appBar: AppBar(title: const ScreenTitle('Hijri Calendar')),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -155,11 +155,10 @@ class _HijriScreenState extends State<HijriScreen> {
                 style: text.bodyMedium,
               )
             else
-              RowList(
+              RowGroup(
                 children: [
                   for (final m in mine)
                     AppRow(
-                      horizontalPadding: 0,
                       title: m.event.title,
                       translateTitle: false,
                       subtitle: _myEventDate(m.event, m.date),
@@ -193,12 +192,11 @@ class _HijriScreenState extends State<HijriScreen> {
               label: const Text('Add event'),
             ),
             const SectionTitle('Upcoming events'),
-            RowList(
+            RowGroup(
               children: [
-                const EventAlertsRow(horizontalPadding: 0),
+                const EventAlertsRow(),
                 for (final u in upcoming)
                   AppRow(
-                    horizontalPadding: 0,
                     title: u.event.name,
                     subtitle: u.event.isNight
                         ? fmtNight(u.date)
@@ -210,7 +208,6 @@ class _HijriScreenState extends State<HijriScreen> {
                   ),
               ],
             ),
-            const Divider(),
             const SizedBox(height: Gap.md),
             Text(
               'Hijri dates are calculated and can differ by a day from local moon sighting. Adjust in Settings, Hijri adjustment.',

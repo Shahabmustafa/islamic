@@ -193,7 +193,7 @@ void main() {
       for (final t in ['0.00', '214,326.00', '1,250,000.00'])
         tester.getRect(find.text(t).last).right.round(),
     };
-    expect(ends, {360 - 20});
+    expect(ends, {360 - 20 - 16}); // page margin and group padding
   });
 
   test('two recordings of one reciter keep different Urdu names', () {

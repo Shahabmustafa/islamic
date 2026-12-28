@@ -34,7 +34,7 @@ class _DuaScreenState extends State<DuaScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Masnoon Duas')),
+      appBar: AppBar(title: const ScreenTitle('Masnoon Duas')),
       body: Column(
         children: [
           Padding(

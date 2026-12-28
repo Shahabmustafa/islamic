@@ -131,7 +131,7 @@ class NowPlayingScreen extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Now playing'),
+        title: const ScreenTitle('Now playing'),
         actions: [
           IconButton(
             tooltip: context.tr('Open reader'),

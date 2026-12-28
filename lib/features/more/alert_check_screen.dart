@@ -161,7 +161,7 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Prayer alert check')),
+    appBar: AppBar(title: const ScreenTitle('Prayer alert check')),
     body: SafeArea(
       top: false,
       child: ValueListenableBuilder(

@@ -224,6 +224,8 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        // Every screen with an app bar has a back button in front of the title.
+        titleSpacing: 0,
         titleTextStyle: text(22, 30, FontWeight.w700, family: displayFont),
       ),
       navigationBarTheme: NavigationBarThemeData(

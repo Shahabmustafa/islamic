@@ -25,7 +25,7 @@ class AzanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Azan for each prayer')),
+      appBar: AppBar(title: const ScreenTitle('Azan for each prayer')),
       body: SafeArea(
         top: false,
         child: ListView(

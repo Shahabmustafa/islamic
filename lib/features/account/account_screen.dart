@@ -159,7 +159,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final sync = context.watch<AccountSync>();
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Account')),
+      appBar: AppBar(title: const ScreenTitle('Account')),
       body: SafeArea(
         top: false,
         child: ListView(
