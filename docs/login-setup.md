@@ -1,15 +1,21 @@
 # Turning on login
 
 The app has login (Google, email and password, Apple on iPhone) and keeps a
-copy of a logged-in user's data in Supabase. Until the keys below are filled in,
-none of it is active: no feature asks for a login and nothing is sent.
+copy of a logged-in user's data in Supabase. The project URL and key are filled
+in, so login is on. (With both empty, no feature asks for a login and nothing is
+sent.)
+
+On Android the extras (beads, masjid search, voices and so on) need an account:
+do not release before the Google and email steps below work.
 
 ## 1. Supabase
 
-1. Create or choose a project, and run `supabase/migrations/*.sql` on it.
-2. Copy the project URL and the publishable key (Project Settings, API keys)
-   into `lib/core/auth/auth_config.dart`. Never use a secret or `service_role`
-   key there.
+1. Done on 28 Dec 2026: `supabase/migrations/*.sql` has been run on the project
+   "Noorvia". Run every new migration there too, and give the file the version
+   number that the project lists for it.
+2. Done: the project URL and the publishable key are in
+   `lib/core/auth/auth_config.dart`. Never put a secret or `service_role` key
+   there.
 3. Authentication, Sign In / Providers, Email: on, with "Confirm email" on and
    a minimum password length of 8.
 4. Authentication, Emails, SMTP: add your own SMTP sender (Resend, Brevo, ...).
