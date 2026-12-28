@@ -4,6 +4,7 @@ import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/prayer_streak.dart';
 import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/features/home/home_screen.dart';
+import 'package:testing_project/features/tools/streak_screen.dart';
 
 import 'support/harness.dart';
 
@@ -105,6 +106,135 @@ void main() {
     s.onPrayedChanged = () => calls++;
     s.togglePrayed(day(27), 'fajr');
     expect(calls, 1);
+  });
+
+  group('history', () {
+    PrayerHistory history(int hour) => PrayerHistory(s, at(hour));
+
+    test('a full day is a point, and the longest streak stays', () {
+      full([1, 2, 3, 10, 11, 26]);
+      s.markPrayed(day(25), all.take(4));
+      expect(history(1).points, 6);
+      expect(history(1).longest, 3);
+    });
+
+    test('every point is kept, also after more than a year', () {
+      s.markPrayed(DateTime(2024, 1, 1), all);
+      full([26]);
+      expect(history(1).points, 2);
+    });
+
+    test('a prayer is qaza once its time ends without a mark', () {
+      full([25]);
+      s.markPrayed(day(26), all.where((k) => k != 'asr'));
+      expect(history(17).marksOf(day(26)), [
+        for (final k in all) k == 'asr' ? PrayerMark.qaza : PrayerMark.prayed,
+      ]);
+      expect(history(17).marksOf(day(27)), [
+        PrayerMark.qaza,
+        PrayerMark.qaza,
+        PrayerMark.open,
+        PrayerMark.upcoming,
+        PrayerMark.upcoming,
+      ]);
+      expect(history(17).markOf(day(28), 'fajr'), PrayerMark.upcoming);
+    });
+
+    test('Isha of yesterday is qaza only after Fajr', () {
+      s.markPrayed(day(26), all.take(4));
+      expect(history(1).markOf(day(26), 'isha'), PrayerMark.open);
+      expect(history(10).markOf(day(26), 'isha'), PrayerMark.qaza);
+    });
+
+    test('nothing is qaza before the first mark', () {
+      expect(history(23).marksOf(day(27)).toSet(), {
+        PrayerMark.untracked,
+        PrayerMark.open,
+      });
+      s.togglePrayed(day(26), 'asr');
+      expect(history(1).marksOf(day(26)), [
+        PrayerMark.untracked,
+        PrayerMark.untracked,
+        PrayerMark.prayed,
+        PrayerMark.qaza,
+        PrayerMark.open,
+      ]);
+      expect(history(1).markOf(day(25), 'isha'), PrayerMark.untracked);
+    });
+  });
+
+  group('Streak screen', () {
+    setUpAll(loadFonts);
+
+    for (final (name, lang, dark, scale) in [
+      ('en', AppLang.en, false, 1.0),
+      ('ur-dark', AppLang.ur, true, 1.0),
+      ('en-320-large', AppLang.en, false, 1.6),
+      ('ta-320-large', AppLang.ta, false, 1.6),
+    ]) {
+      testWidgets('a missed prayer can be ticked in the calendar: $name', (
+        tester,
+      ) async {
+        setScreen(tester, Size(name.contains('320') ? 320 : 360, 1200));
+        s.setLang(lang);
+        s.setThemeMode(dark ? ThemeMode.dark : ThemeMode.light);
+        full([2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 15, 16, 17, 18, 20, 21, 22, 23, 24, 26]);
+        s.markPrayed(day(9), all.take(3));
+        s.markPrayed(day(13), all.skip(1));
+        s.markPrayed(day(19), ['fajr', 'maghrib']);
+        s.markPrayed(day(25), all.where((k) => k != 'asr'));
+        s.markPrayed(day(27), all.take(3));
+        await tester.pumpWidget(
+          app(
+            StreakScreen(clock: () => at(17)),
+            settings: s,
+            repo: loadRepo(),
+            textScale: scale,
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text(tr('1-day streak')), findsOneWidget);
+
+        final cell = find.text('25');
+        await tester.scrollUntilVisible(cell, 100, scrollable: find.byType(Scrollable).first);
+        await tester.tap(cell);
+        await tester.pump();
+        expect(find.text(tr('4 prayed, 1 qaza')), findsOneWidget);
+
+        final asr = find.text(tr('Asr'));
+        await tester.scrollUntilVisible(asr, 100, scrollable: find.byType(Scrollable).first);
+        await tester.tap(asr);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(s.isPrayed(day(25), 'asr'), true);
+        expect(prayerStreakAt(s, at(17)).days, 7);
+      });
+    }
+  });
+
+  testWidgets('every part of the streak screen fits in every language', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFonts);
+    // High enough to show the whole list at once.
+    setScreen(tester, const Size(320, 3000));
+    full([25]);
+    s.markPrayed(day(26), all.skip(1));
+    for (final lang in AppLang.values) {
+      s.setLang(lang);
+      await tester.pumpWidget(
+        app(
+          StreakScreen(key: ValueKey(lang), clock: () => at(17)),
+          settings: s,
+          repo: loadRepo(),
+          textScale: 2,
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: lang.code);
+      expect(find.text(tr('Isha')), findsOneWidget);
+    }
   });
 
   group('Home', () {

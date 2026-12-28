@@ -49,7 +49,7 @@ class PrayerStreak {
       : '';
 }
 
-const _keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const prayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
@@ -75,7 +75,7 @@ PrayerStreak prayerStreakAt(AppSettings s, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final yesterday = _addDays(today, -1);
   List<String> unmarked(DateTime day) => [
-    for (final k in _keys)
+    for (final k in prayerKeys)
       if (!s.isPrayed(day, k)) k,
   ];
 
@@ -132,4 +132,87 @@ String encodeStreak(AppSettings s, DateTime now) {
     lines.add('${t.millisecondsSinceEpoch}|$label');
   }
   return lines.join('\n');
+}
+
+/// How a prayer of a day stands in the history.
+enum PrayerMark {
+  prayed,
+
+  /// Its time ended without a mark.
+  qaza,
+
+  /// It has begun and its time is not over.
+  open,
+  upcoming,
+
+  /// Before the first mark ever made, when the app was not in use yet.
+  untracked,
+}
+
+/// The days behind the streak. It is worked out from the marks alone, so there
+/// is nothing else to save or to sync.
+class PrayerHistory {
+  PrayerHistory(this._s, this._now) {
+    final counts = <String, int>{};
+    for (final mark in _s.prayed) {
+      final day = mark.substring(0, 10);
+      counts[day] = (counts[day] ?? 0) + 1;
+      final order = _order(day, mark.substring(11));
+      if (_first == null || order.compareTo(_first!) < 0) _first = order;
+    }
+    final full = [
+      for (final e in counts.entries)
+        if (e.value == prayerKeys.length) DateTime.parse(e.key),
+    ]..sort();
+    var run = 0;
+    for (final (i, day) in full.indexed) {
+      run = i > 0 && _addDays(full[i - 1], 1) == day ? run + 1 : 1;
+      if (run > longest) longest = run;
+    }
+    points = full.length;
+  }
+
+  final AppSettings _s;
+  final DateTime _now;
+
+  /// The first mark ever made, as [_order].
+  String? _first;
+
+  /// One for every day with all five prayers.
+  late final int points;
+
+  /// Most days in a row.
+  int longest = 0;
+
+  late final DateTime today = DateTime(_now.year, _now.month, _now.day);
+  late final _todayTimes = computePrayerDay(_s, today);
+  late final _endsToday = _ends(_s, today);
+  late final _ishaEndYesterday = _ends(_s, _addDays(today, -1))['isha']!;
+
+  static String _order(String day, String key) =>
+      '$day${prayerKeys.indexOf(key)}';
+
+  PrayerMark markOf(DateTime day, String key) {
+    if (_s.isPrayed(day, key)) return PrayerMark.prayed;
+    if (day.isAfter(today)) return PrayerMark.upcoming;
+    if (day == today) {
+      if (_todayTimes.byKey(key).instant.isAfter(_now)) {
+        return PrayerMark.upcoming;
+      }
+      if (_endsToday[key]!.isAfter(_now)) return PrayerMark.open;
+    } else if (key == 'isha' &&
+        day == _addDays(today, -1) &&
+        _ishaEndYesterday.isAfter(_now)) {
+      return PrayerMark.open;
+    }
+    final first = _first;
+    final order = _order(day.toIso8601String().substring(0, 10), key);
+    return first == null || order.compareTo(first) < 0
+        ? PrayerMark.untracked
+        : PrayerMark.qaza;
+  }
+
+  List<PrayerMark> marksOf(DateTime day) => [
+    for (final k in prayerKeys) markOf(day, k),
+  ];
 }

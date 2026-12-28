@@ -27,6 +27,7 @@ import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
 import '../tools/qaza_screen.dart';
+import '../tools/streak_screen.dart';
 import '../tools/tasbih_screen.dart';
 import '../tools/zakat_screen.dart';
 
@@ -445,6 +446,9 @@ class _Tracker extends StatelessWidget {
             DateTime(now.year, now.month, now.day - 1),
             keys,
           ),
+          onOpen: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const StreakScreen()),
+          ),
         ),
       ],
     );
@@ -511,9 +515,14 @@ class _Tracker extends StatelessWidget {
 
 /// The prayer streak, and what keeps it going or broke it.
 class _Streak extends StatelessWidget {
-  const _Streak({required this.streak, required this.onMarkYesterday});
+  const _Streak({
+    required this.streak,
+    required this.onMarkYesterday,
+    required this.onOpen,
+  });
   final PrayerStreak streak;
   final ValueChanged<List<String>> onMarkYesterday;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -545,13 +554,32 @@ class _Streak extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          streak.label.isEmpty ? 'No streak' : streak.label,
-          style: text.titleSmall?.copyWith(
-            color: streak.days > 0 ? scheme.primary : null,
+        InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        streak.label.isEmpty ? 'No streak' : streak.label,
+                        style: text.titleSmall?.copyWith(
+                          color: streak.days > 0 ? scheme.primary : null,
+                        ),
+                      ),
+                      Text(detail, style: text.bodyMedium),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Gap.md),
+                const Chev(),
+              ],
+            ),
           ),
         ),
-        Text(detail, style: text.bodyMedium),
         if (action != null)
           TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
