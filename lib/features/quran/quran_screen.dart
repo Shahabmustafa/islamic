@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/widgets.dart' as w show Text;
 import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
@@ -6,10 +7,12 @@ import '../../core/app_icons.dart';
 import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
 import '../../core/quran_search.dart';
+import '../../core/quran_texts.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../shell.dart';
+import 'ayah_meaning.dart';
 import 'mushaf_screen.dart';
 import 'search_results.dart';
 
@@ -166,6 +169,7 @@ class _BookmarkList extends StatelessWidget {
       );
     }
     final text = Theme.of(context).textTheme;
+    final texts = context.watch<QuranTexts>();
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: Gap.lg),
       itemCount: settings.bookmarks.length,
@@ -176,6 +180,7 @@ class _BookmarkList extends StatelessWidget {
         final sur = repo.surah(int.parse(parts[0]));
         final n = int.parse(parts[1]);
         final ay = sur.ayahs[n - 1];
+        final meaning = ayahMeaning(texts, sur.number, ay);
         return InkWell(
           onTap: () => openSurah(context, sur, ayah: n),
           child: Padding(
@@ -194,12 +199,16 @@ class _BookmarkList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(sur.englishName, style: text.bodyLarge),
-                      Text(
-                        L10n.isUr ? ay.urdu : ay.english,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodyMedium,
-                      ),
+                      if (meaning != null)
+                        w.Text(
+                          meaning.text,
+                          textDirection: isRtlCode(meaning.code)
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodyMedium,
+                        ),
                     ],
                   ),
                 ),

@@ -10,6 +10,7 @@ import '../../core/widget_service.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
+import '../../data/quran_editions.dart';
 import '../../data/reciters.dart';
 import '../../data/takbir_voices.dart';
 import '../prayer/location_sheet.dart';
@@ -20,7 +21,7 @@ import '../quran/now_playing_screen.dart';
 import '../account/account_screen.dart';
 import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
-import 'takbir_sheet.dart';
+import 'azan_screen.dart';
 import 'privacy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -78,9 +79,9 @@ class SettingsScreen extends StatelessWidget {
             RowGroup(
               children: [
                 AppRow(
-                  icon: AppIcons.volunteerActivism,
+                  icon: AppIcons.mic,
                   title: 'Reciter',
-                  subtitle: reciterById(s.reciterId).name,
+                  subtitle: reciterById(s.reciterId).label(L10n.lang),
                   onTap: () => showReciterPicker(context),
                 ),
                 _switchRow(
@@ -121,7 +122,8 @@ class SettingsScreen extends StatelessWidget {
                         size: s.arabicSize,
                         isQuran: true,
                       ),
-                      if (s.showEnglish) ...[
+                      if (s.showEnglish ||
+                          editionForLanguage(s.lang.code) != null) ...[
                         const SizedBox(height: Gap.sm),
                         Text(
                           'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
@@ -185,9 +187,11 @@ class SettingsScreen extends StatelessWidget {
                 if (s.prayerAlerts) ...[
                   AppRow(
                     icon: AppIcons.playCircleFill,
-                    title: 'Allahu Akbar voice',
-                    subtitle: s.takbirVoice.title,
-                    onTap: () => showTakbirPicker(context),
+                    title: 'Azan for each prayer',
+                    subtitle: 'Choose a voice for each prayer, or mute it',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AzanScreen()),
+                    ),
                   ),
                   const AlertCheckRow(),
                 ],
@@ -412,7 +416,8 @@ class SettingsScreen extends StatelessWidget {
           for (final l in AppLang.values)
             _Option(
               title: l.native,
-              subtitle: l.english,
+              translateTitle: false,
+              subtitle: l.subtitle,
               selected: s.lang == l,
               onTap: () {
                 s.setLang(l);
@@ -560,7 +565,9 @@ class _Option extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.leading,
+    this.translateTitle = true,
   });
+  final bool translateTitle;
   final String title;
   final String? subtitle;
   final Widget? leading;
@@ -572,6 +579,7 @@ class _Option extends StatelessWidget {
     horizontalPadding: Gap.page,
     leading: leading,
     title: title,
+    translateTitle: translateTitle,
     subtitle: subtitle,
     selected: selected,
     trailing: selected

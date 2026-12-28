@@ -2,7 +2,9 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/audio_controller.dart';
+import '../../core/l10n.dart';
 import '../../core/ui/app_widgets.dart';
+import '../../data/reciters.dart';
 import 'now_playing_screen.dart';
 
 /// Connects [MiniPlayer] to the active recitation. Tapping it opens the full
@@ -21,7 +23,7 @@ class AudioBar extends StatelessWidget {
     final ay = audio.ayahIndex;
     return MiniPlayer(
       title: ay == null ? s.englishName : '${s.englishName}, ayah ${ay + 1}',
-      reciter: audio.reciter?.name ?? '',
+      reciter: audio.reciter?.label(L10n.lang) ?? '',
       error: audio.error,
       isPlaying: audio.playing,
       isLoading: audio.loading,

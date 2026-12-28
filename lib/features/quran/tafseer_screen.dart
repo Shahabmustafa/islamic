@@ -9,6 +9,7 @@ import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/quran_editions.dart';
+import 'ayah_meaning.dart';
 import 'edition_text.dart';
 
 /// Tafseer of one ayah, with the ayah and its translation above it.
@@ -68,23 +69,15 @@ class _TafseerScreenState extends State<TafseerScreen> {
         padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, Gap.xl),
         children: [
           ArabicText(a.arabic, size: settings.arabicSize, isQuran: true),
-          const SizedBox(height: Gap.sm),
-          if (L10n.isUr)
-            UrduText(
-              a.urdu,
+          if (ayahMeaning(texts, s.number, a) case final meaning?) ...[
+            const SizedBox(height: Gap.sm),
+            EditionText(
+              meaning.text,
+              code: meaning.code,
               size: settings.transSize,
               color: AppColors.of(context).muted,
-            )
-          else
-            Text(
-              a.english,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                fontSize: settings.transSize,
-                height: 1.5,
-                color: AppColors.of(context).muted,
-              ),
             ),
+          ],
           const SizedBox(height: Gap.lg),
           const Divider(),
           const SizedBox(height: Gap.lg),

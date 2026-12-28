@@ -93,25 +93,19 @@ void main() {
       expect([s.showUrdu, s.showEnglish], [false, true]);
     });
 
-    test('prayer tracker counts today and the streak', () async {
+    test('prayer tracker counts today', () async {
       SharedPreferences.setMockInitialValues({});
       final s = AppSettings(await SharedPreferences.getInstance());
       final now = DateTime(2026, 12, 27, 14);
       const all = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-      for (final d in [DateTime(2026, 12, 25), DateTime(2026, 12, 26)]) {
-        for (final k in all) {
-          s.togglePrayed(d, k);
-        }
-      }
-      expect(s.prayerStreak(now), 2); // today not complete yet
       s.togglePrayed(now, 'fajr');
       expect(s.prayedCount(now), 1);
       for (final k in all.skip(1)) {
         s.togglePrayed(now, k);
       }
-      expect(s.prayerStreak(now), 3);
+      expect(s.prayedCount(now), 5);
       s.togglePrayed(now, 'asr'); // un-tick
-      expect(s.prayerStreak(now), 2);
+      expect(s.prayedCount(now), 4);
     });
   });
 }

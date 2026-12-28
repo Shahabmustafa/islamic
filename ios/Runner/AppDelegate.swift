@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import Flutter
 import UIKit
 import UserNotifications
@@ -6,6 +7,7 @@ import UserNotifications
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   private let takbirPreview = TakbirPreview()
+  private let beadSound = BeadSound()
 
   override func application(
     _ application: UIApplication,
@@ -21,7 +23,36 @@ import UserNotifications
         takbirPreview.handle(call, result: result)
       }
     }
+    if let registrar = registrar(forPlugin: "BeadSound") {
+      FlutterMethodChannel(
+        name: "noor/bead_sound", binaryMessenger: registrar.messenger()
+      ).setMethodCallHandler { [beadSound] call, result in
+        beadSound.handle(call, key: registrar.lookupKey(forAsset:), result: result)
+      }
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+}
+
+/// Plays the click of a tasbih bead. Used by lib/core/bead_sound.dart.
+/// A system sound follows the silent switch and does not stop a recitation.
+private final class BeadSound {
+  private var sound: SystemSoundID = 0
+
+  func handle(_ call: FlutterMethodCall, key: (String) -> String, result: @escaping FlutterResult) {
+    guard call.method == "prepare" || call.method == "play" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    if sound == 0, let asset = call.arguments as? String,
+      let path = Bundle.main.path(forResource: key(asset), ofType: nil)
+    {
+      AudioServicesCreateSystemSoundID(URL(fileURLWithPath: path) as CFURL, &sound)
+    }
+    if call.method == "play", sound != 0 {
+      AudioServicesPlaySystemSound(sound)
+    }
+    result(nil)
   }
 }
 

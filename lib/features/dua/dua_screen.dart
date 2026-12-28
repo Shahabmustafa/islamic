@@ -27,6 +27,7 @@ class _DuaScreenState extends State<DuaScreen> {
       if (_category != null && d.category != _category) return false;
       if (q.isEmpty) return true;
       return d.title.toLowerCase().contains(q) ||
+          tr(d.title).toLowerCase().contains(q) ||
           d.english.toLowerCase().contains(q) ||
           d.urduTitle.contains(q) ||
           d.urdu.contains(q);
@@ -129,8 +130,12 @@ class _DuaItem extends StatelessWidget {
           const SizedBox(height: Gap.sm),
           if (ur)
             UrduText(dua.urdu)
-          else
-            Text(dua.english, style: text.bodyLarge),
+          else if (L10n.lang != AppLang.ar)
+            Text(
+              dua.english,
+              textDirection: TextDirection.ltr,
+              style: text.bodyLarge,
+            ),
           Row(
             children: [
               Expanded(
@@ -144,6 +149,9 @@ class _DuaItem extends StatelessWidget {
               ),
               IconButton(
                 tooltip: context.tr('Copy'),
+                // The icon ends at the page margin, like the text above it.
+                alignment: AlignmentDirectional.centerEnd,
+                padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
                   width: kTouchTarget,
                   height: kTouchTarget,
@@ -152,8 +160,12 @@ class _DuaItem extends StatelessWidget {
                 onPressed: () {
                   Clipboard.setData(
                     ClipboardData(
-                      text:
-                          '${dua.arabic}\n\n${ur ? dua.urdu : dua.english}\n\n— ${dua.reference}',
+                      text: [
+                        dua.arabic,
+                        if (L10n.lang != AppLang.ar)
+                          ur ? dua.urdu : dua.english,
+                        '— ${dua.reference}',
+                      ].join('\n\n'),
                     ),
                   );
                   ScaffoldMessenger.of(

@@ -49,11 +49,17 @@ class AppIcons {
   static const myLocation = 'assets/icons/my_location.svg';
   static const navigation = 'assets/icons/navigation.svg';
   static const nightlightRound = 'assets/icons/nightlight_round.svg';
+  static const mic = 'assets/icons/mic.svg';
+  static const pause = 'assets/icons/pause.svg';
   static const pauseCircleFilled = 'assets/icons/pause_circle_filled.svg';
   static const person = 'assets/icons/person.svg';
   static const phoneAndroid = 'assets/icons/phone_android.svg';
   static const place = 'assets/icons/place.svg';
   static const playArrowRounded = 'assets/icons/play_arrow_rounded.svg';
+  static const notificationsOff = 'assets/icons/notifications_off.svg';
+  static const volumeOff = 'assets/icons/volume_off.svg';
+  static const volumeUp = 'assets/icons/volume_up.svg';
+  static const stopCircleFill = 'assets/icons/stop_circle_fill.svg';
   static const playCircleFill = 'assets/icons/play_circle_fill.svg';
   static const prayerMat = 'assets/icons/prayer_mat.svg';
   static const removeCircleOutline = 'assets/icons/remove_circle_outline.svg';

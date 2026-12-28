@@ -8,7 +8,9 @@ import '../../core/app_icons.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
+import '../../core/prayer_streak.dart';
 import '../../core/qaza_log.dart';
+import '../../core/quran_texts.dart';
 import '../../core/quran_repo.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
@@ -19,6 +21,8 @@ import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../prayer/fasting_times_screen.dart';
 import '../prayer/location_sheet.dart';
+import '../quran/ayah_meaning.dart';
+import '../quran/edition_text.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
 import '../tools/names_screen.dart';
@@ -27,8 +31,15 @@ import '../tools/tasbih_screen.dart';
 import '../tools/zakat_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onNavigate});
+  const HomeScreen({
+    super.key,
+    required this.onNavigate,
+    this.clock = DateTime.now,
+  });
   final ValueChanged<int> onNavigate;
+
+  /// The current time; tests pass a fixed one.
+  final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -36,13 +47,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final Timer _timer;
-  DateTime _now = DateTime.now();
+  late DateTime _now = widget.clock();
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (mounted) setState(() => _now = widget.clock());
     });
   }
 
@@ -311,12 +322,16 @@ class _NextPrayer extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Next prayer in $place',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.onBrandCardMuted,
+                    // Room above and below when a large font takes two lines.
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+                      child: Text(
+                        'Next prayer in $place',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(
+                          color: colors.onBrandCardMuted,
+                        ),
                       ),
                     ),
                   ),
@@ -402,9 +417,7 @@ class _Tracker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final count = settings.prayedCount(now);
-    final streak = settings.prayerStreak(now);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -415,14 +428,7 @@ class _Tracker extends StatelessWidget {
             const SizedBox(width: Gap.sm),
             Padding(
               padding: const EdgeInsets.only(bottom: Gap.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (streak > 0)
-                    Text('$streak-day streak', style: text.bodySmall),
-                  Text('$count of 5 prayed', style: text.bodySmall),
-                ],
-              ),
+              child: Text('$count of 5 prayed', style: text.bodySmall),
             ),
           ],
         ),
@@ -432,14 +438,14 @@ class _Tracker extends StatelessWidget {
             for (final e in day.fard) Expanded(child: _cell(context, e)),
           ],
         ),
-        if (count == 5)
-          Padding(
-            padding: const EdgeInsets.only(top: Gap.sm),
-            child: Text(
-              'All five prayers done. Alhamdulillah!',
-              style: text.bodyMedium?.copyWith(color: scheme.primary),
-            ),
+        const SizedBox(height: Gap.sm),
+        _Streak(
+          streak: prayerStreakAt(settings, now),
+          onMarkYesterday: (keys) => settings.markPrayed(
+            DateTime(now.year, now.month, now.day - 1),
+            keys,
           ),
+        ),
       ],
     );
   }
@@ -503,6 +509,60 @@ class _Tracker extends StatelessWidget {
   }
 }
 
+/// The prayer streak, and what keeps it going or broke it.
+class _Streak extends StatelessWidget {
+  const _Streak({required this.streak, required this.onMarkYesterday});
+  final PrayerStreak streak;
+  final ValueChanged<List<String>> onMarkYesterday;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final missed = streak.missed
+        .map((k) => '${k[0].toUpperCase()}${k.substring(1)}')
+        .join(', ');
+    final (detail, action) = switch (streak.status) {
+      StreakStatus.none => ('Mark all five prayers in a day to start one.', null),
+      StreakStatus.open => (
+        'Mark all five today to make it ${streak.days + 1} days.',
+        null,
+      ),
+      StreakStatus.complete => ('All five prayers done. Alhamdulillah!', null),
+      StreakStatus.ishaOpen => (
+        'Yesterday’s Isha is not marked yet. Its time lasts until Fajr.',
+        'Mark Isha',
+      ),
+      StreakStatus.brokenToday => (
+        'Not marked in time: $missed. If you prayed on time, tick it above.',
+        null,
+      ),
+      StreakStatus.brokenYesterday => (
+        'Not marked yesterday: $missed.',
+        'I prayed on time',
+      ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          streak.label.isEmpty ? 'No streak' : streak.label,
+          style: text.titleSmall?.copyWith(
+            color: streak.days > 0 ? scheme.primary : null,
+          ),
+        ),
+        Text(detail, style: text.bodyMedium),
+        if (action != null)
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () => onMarkYesterday(streak.missed),
+            child: Text(action),
+          ),
+      ],
+    );
+  }
+}
+
 class _Verse extends StatelessWidget {
   const _Verse({required this.surah, required this.ayah});
   final Surah surah;
@@ -515,6 +575,9 @@ class _Verse extends StatelessWidget {
     // The translation follows the chosen language and the reader's switches.
     final showUr = s.showUrdu || (!s.showEnglish && s.lang == AppLang.ur);
     final showEn = s.showEnglish || (!s.showUrdu && s.lang == AppLang.en);
+    final own = s.lang == AppLang.ur || s.lang == AppLang.en
+        ? null
+        : ayahMeaning(context.watch<QuranTexts>(), surah.number, ayah);
     return InkWell(
       onTap: () => openSurah(context, surah, ayah: ayah.number),
       child: Column(
@@ -522,6 +585,10 @@ class _Verse extends StatelessWidget {
         children: [
           ArabicText(ayah.arabic, isQuran: true),
           const SizedBox(height: Gap.sm),
+          if (own != null && !(showEn && own.code == AppLang.en.code)) ...[
+            EditionText(own.text, code: own.code, size: 16),
+            if (showUr || showEn) const SizedBox(height: Gap.sm),
+          ],
           if (showUr) UrduText(ayah.urdu),
           if (showUr && showEn) const SizedBox(height: Gap.sm),
           if (showEn)
@@ -560,8 +627,12 @@ class _DuaOfTheDay extends StatelessWidget {
           const SizedBox(height: Gap.sm),
           if (ur)
             UrduText(dua.urdu)
-          else
-            Text(dua.english, style: text.bodyLarge),
+          else if (L10n.lang != AppLang.ar)
+            Text(
+              dua.english,
+              textDirection: TextDirection.ltr,
+              style: text.bodyLarge,
+            ),
           const SizedBox(height: Gap.sm),
           _Reference(dua.reference),
         ],

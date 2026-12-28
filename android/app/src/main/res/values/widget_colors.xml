@@ -5,4 +5,8 @@
     <color name="widget_ink">#1D1B16</color>
     <color name="widget_muted">#5F5B4E</color>
     <color name="widget_primary">#1F5A46</color>
+    <color name="widget_panel">#1F5A46</color>
+    <color name="widget_on_panel">#FFFFFF</color>
+    <color name="widget_on_panel_muted">#C5DAD1</color>
+    <color name="widget_on_panel_gold">#E9C877</color>
 </resources>

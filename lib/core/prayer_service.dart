@@ -352,7 +352,7 @@ const islamicEvents = <IslamicEvent>[
   IslamicEvent('First of Ramadan', 'آغازِ رمضان', 9, 1),
   IslamicEvent(
     'Laylat al-Qadr (27th night, traditionally)',
-    'شبِ قدر (۲۷ویں رات)',
+    'شبِ قدر (27ویں رات)',
     9,
     27,
     isNight: true,

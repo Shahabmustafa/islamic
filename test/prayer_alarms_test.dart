@@ -76,7 +76,9 @@ void main() {
       expect(lines.length, alerts.length);
       for (final l in lines) {
         expect(l.split('|').length, 3);
-        expect(int.tryParse(l.split('|').first), isNotNull);
+        final [at, voice] = l.split('|').first.split(',');
+        expect(int.tryParse(at), isNotNull);
+        expect(voice, 'allahu_akbar');
       }
       expect(PrayerAlarms.encode(const []), '');
     });

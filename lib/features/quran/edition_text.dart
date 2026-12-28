@@ -6,24 +6,33 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/quran_editions.dart';
 
-/// Text of a QuranEnc.com edition, unchanged, in the font of its language.
+/// Text of a translation or tafseer, unchanged, in the font and direction of its
+/// language.
 class EditionText extends StatelessWidget {
-  const EditionText(this.text, {super.key, required this.code, this.size = 17});
+  const EditionText(
+    this.text, {
+    super.key,
+    required this.code,
+    this.size = 17,
+    this.color,
+  });
 
   final String text;
 
   /// Language code, such as "ps".
   final String code;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
+    final color = this.color ?? Theme.of(context).colorScheme.onSurface;
     return switch (code) {
-      'ur' => UrduText(text, size: size),
-      'en' => w.Text(
+      'ur' => UrduText(text, size: size, color: color),
+      _ when !isRtlCode(code) => w.Text(
         text,
         textDirection: TextDirection.ltr,
+        locale: Locale(code),
         style: TextStyle(fontSize: size, height: 1.5, color: color),
       ),
       // Amiri has every Pashto and Persian letter; Nastaliq is not used there.

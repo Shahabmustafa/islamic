@@ -115,9 +115,14 @@ final _settings = [
   _Setting.numbers('jamaat', 'jamaat_', const [...fardKeys, jumuahKey]),
   _Setting.list('alertPrayers'),
   _Setting.value<String>('takbirVoice'),
+  for (final k in fardKeys) ...[
+    _Setting.value<String>('azanVoice_$k'),
+    _Setting.value<bool>('azanMute_$k'),
+  ],
   _Setting.pair('quranTime', 'quranHour', 'quranMinute'),
   _Setting.value<String>('tasbih_beads'),
   _Setting.value<bool>('tasbih_vibrate'),
+  _Setting.value<bool>('tasbih_sound'),
   for (final d in dhikrs) _Setting.value<int>('tasbih_target_${d.id}'),
 ];
 

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/auth/account.dart';
+import '../../core/bead_sound.dart';
 import '../../core/sync/account_sync.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
@@ -14,6 +15,7 @@ import '../account/login_screen.dart';
 import 'tasbih_bead_picker.dart';
 import 'tasbih_bead_strand.dart';
 import 'tasbih_bead_styles.dart';
+import 'tasbih_feedback_sheet.dart';
 import 'tasbih_history_screen.dart';
 import 'tasbih_store.dart';
 import 'tasbih_target_sheet.dart';
@@ -33,6 +35,7 @@ class _TasbihScreenState extends State<TasbihScreen>
   final Map<String, int> _counts = {};
   final Map<String, int> _targets = {};
   bool _vibrate = true;
+  bool _sound = true;
   BeadStyle _beads = beadStyleById(null);
 
   /// Changes when the string has to start again from the saved count.
@@ -58,6 +61,7 @@ class _TasbihScreenState extends State<TasbihScreen>
   void initState() {
     super.initState();
     _sync.addListener(_syncChanged);
+    BeadSound.prepare();
     SharedPreferences.getInstance().then((p) {
       if (mounted) _read(p);
     });
@@ -71,6 +75,7 @@ class _TasbihScreenState extends State<TasbihScreen>
       _targets[x.id] = store.target(x);
     }
     _vibrate = p.getBool('tasbih_vibrate') ?? true;
+    _sound = p.getBool('tasbih_sound') ?? true;
     _beads = beadStyleById(p.getString('tasbih_beads'));
     _restring++;
   });
@@ -90,13 +95,15 @@ class _TasbihScreenState extends State<TasbihScreen>
     if (changed) _read(p);
   }
 
-  void _tap() {
+  bool _move(int by) {
     final store = _store;
-    if (store == null) return; // The saved count is not loaded yet.
-    final next = count + 1;
+    if (store == null) return false; // The saved count is not loaded yet.
+    final next = count + by;
+    if (next < 0) return false;
     setState(() => _counts[d.id] = next);
-    store.addOne(d, next, DateTime.now());
-    final roundDone = target > 0 && next % target == 0;
+    store.change(d, count: next, by: by, now: DateTime.now());
+    if (_sound) BeadSound.play();
+    final roundDone = by > 0 && target > 0 && next % target == 0;
     if (roundDone) _pulse.forward(from: 0);
     if (_vibrate) {
       if (roundDone) {
@@ -105,7 +112,24 @@ class _TasbihScreenState extends State<TasbihScreen>
         HapticFeedback.selectionClick();
       }
     }
+    return true;
   }
+
+  void _openFeedback() => showTasbihFeedback(
+    context,
+    sound: _sound,
+    vibrate: _vibrate,
+    onSound: (on) {
+      setState(() => _sound = on);
+      _p?.setBool('tasbih_sound', on);
+      if (on) BeadSound.play();
+    },
+    onVibrate: (on) {
+      setState(() => _vibrate = on);
+      _p?.setBool('tasbih_vibrate', on);
+      if (on) HapticFeedback.selectionClick();
+    },
+  );
 
   Future<void> _chooseBeads() async {
     final picked = await showBeadPicker(context, _beads);
@@ -149,8 +173,6 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final target = this.target;
     final rounds = target > 0 ? count ~/ target : 0;
@@ -168,15 +190,9 @@ class _TasbihScreenState extends State<TasbihScreen>
             onPressed: _openHistory,
           ),
           IconButton(
-            tooltip: context.tr('Vibration'),
-            icon: AppIcon(
-              _vibrate ? AppIcons.vibration : AppIcons.phoneAndroid,
-              color: _vibrate ? cs.primary : colors.muted,
-            ),
-            onPressed: () {
-              setState(() => _vibrate = !_vibrate);
-              _p?.setBool('tasbih_vibrate', _vibrate);
-            },
+            tooltip: context.tr('Sound and vibration'),
+            icon: const AppIcon(AppIcons.settings),
+            onPressed: _openFeedback,
           ),
           IconButton(
             tooltip: context.tr('Reset'),
@@ -238,8 +254,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                           style: _beads,
                           start: inRound,
                           markerEvery: target > 0 ? target : 33,
-                          semanticValue: '$count',
-                          onCount: _tap,
+                          count: count,
+                          onMove: _move,
                           number: _number(shown),
                           target: _TargetButton(
                             target: target,

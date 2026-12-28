@@ -14,6 +14,7 @@ import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:testing_project/features/more/azan_screen.dart';
 import 'package:testing_project/features/more/privacy_screen.dart';
 
 import 'package:testing_project/features/more/alert_check_screen.dart';
@@ -41,6 +42,7 @@ import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/qaza_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:testing_project/features/tools/tasbih_feedback_sheet.dart';
 import 'package:testing_project/features/tools/tasbih_history_screen.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
 import 'package:testing_project/features/tools/tasbih_store.dart';
@@ -49,7 +51,7 @@ import 'package:testing_project/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
 
-/// Every screen, on small and wide phones, with large fonts, in both languages
+/// Every screen, on small and wide phones, with large fonts, in every language
 /// and themes. A RenderFlex overflow fails the test by itself.
 void main() {
   final repo = loadRepo();
@@ -139,11 +141,24 @@ void main() {
       ],
     ),
     'empty tasbih history': () => const TasbihHistoryScreen(days: []),
+    'tasbih sound sheet': () => sheet(
+      (c) => showTasbihFeedback(
+        c,
+        sound: true,
+        vibrate: false,
+        onSound: (_) {},
+        onVibrate: (_) {},
+      ),
+    ),
     'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
     'takbir sheet': () => sheet(showTakbirPicker),
+    'prayer azan sheet': () => sheet(
+      (c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr')),
+    ),
+    'azan screen': () => const AzanScreen(),
   };
 
   // Longer than any note on the site, with the notes as the site writes them.
@@ -163,6 +178,8 @@ void main() {
     (Size(640, 360), 1.3),
   ];
 
+  const tightest = <(Size, double)>[(Size(320, 568), 2), (Size(640, 360), 1.3)];
+
   for (final MapEntry(key: name, value: build) in screens.entries) {
     testWidgets('$name fits every screen size, font size and language', (
       tester,
@@ -170,7 +187,10 @@ void main() {
       mockPlugins();
       for (final lang in AppLang.values) {
         for (final translation in [false, if (name == 'reader') true]) {
-          for (final (size, scale) in variants) {
+          // The newer languages only on the tightest screens: 15 languages on
+          // every size would take minutes.
+          final all = lang == AppLang.en || lang == AppLang.ur;
+          for (final (size, scale) in all ? variants : tightest) {
             setScreen(tester, size);
             final settings = await makeSettings({
               'lang': lang.code,

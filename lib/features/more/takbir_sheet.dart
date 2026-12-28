@@ -16,16 +16,22 @@ import '../../data/takbir_voices.dart';
 import '../account/login_screen.dart';
 
 /// Lets the user hear the recordings of "Allahu Akbar" and choose the one that
-/// prayer alerts play.
-Future<void> showTakbirPicker(BuildContext context) =>
+/// prayer alerts play: every one, or only that of [prayer], which can also be
+/// muted or turned off here.
+Future<void> showTakbirPicker(BuildContext context, {PrayerChoice? prayer}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const _TakbirSheet(),
+      builder: (_) => _TakbirSheet(prayer),
     );
 
+/// A fard prayer: its key in the settings and its name.
+typedef PrayerChoice = ({String key, String name});
+
 class _TakbirSheet extends StatefulWidget {
-  const _TakbirSheet();
+  const _TakbirSheet(this.prayer);
+
+  final PrayerChoice? prayer;
 
   @override
   State<_TakbirSheet> createState() => _TakbirSheetState();
@@ -70,10 +76,19 @@ class _TakbirSheetState extends State<_TakbirSheet> {
   /// Anyone can listen with the play button. Choosing needs a login.
   Future<void> _choose(TakbirVoice voice) async {
     final settings = context.read<AppSettings>();
-    if (voice != settings.takbirVoice) {
+    final prayer = widget.prayer?.key;
+    final current = prayer == null
+        ? settings.takbirVoice
+        : settings.voiceFor(prayer);
+    if (voice != current) {
       if (_playing != null) _stop();
       if (!await requireLogin(context, LoginFeature.azanVoice)) return;
+    }
+    // Also for the same voice: the prayer may be muted, or others may differ.
+    if (prayer == null) {
       settings.setTakbirVoice(voice);
+    } else {
+      settings.setPrayerVoice(prayer, voice);
     }
     if (mounted) await _play(voice);
   }
@@ -88,16 +103,24 @@ class _TakbirSheetState extends State<_TakbirSheet> {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final text = Theme.of(context).textTheme;
-    final primary = Theme.of(context).colorScheme.primary;
+    final prayer = widget.prayer?.key;
+    final off = prayer != null && !s.alertPrayers.contains(prayer);
+    final muted = prayer != null && !off && s.mutedPrayers.contains(prayer);
+    final TakbirVoice? chosen;
+    if (prayer != null) {
+      chosen = off || muted ? null : s.voiceFor(prayer);
+    } else {
+      chosen = s.oneVoice ? s.voiceFor(fardKeys.first) : null;
+    }
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHeader('Allahu Akbar voice'),
+            SheetHeader(widget.prayer?.name ?? 'Allahu Akbar voice'),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -115,46 +138,168 @@ class _TakbirSheetState extends State<_TakbirSheet> {
                       child: Text(
                         _failed
                             ? 'The voice could not be played. Please try again.'
-                            : 'Tap a voice to hear it and use it for prayer alerts.',
+                            : 'Tap the play button to listen. Tap a voice to use it for prayer alerts.',
                         style: text.bodyMedium,
                       ),
                     ),
                   ),
-                  for (final v in TakbirVoice.values)
-                    Semantics(
-                      selected: s.takbirVoice == v,
-                      child: AppRow(
-                        horizontalPadding: Gap.page,
-                        leading: IconButton(
-                          // The icon on the page margin, inside a full touch target.
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                          tooltip: context.tr(
-                            _playing == v ? 'Stop' : 'Listen',
-                          ),
-                          onPressed: () => _playing == v ? _stop() : _play(v),
-                          icon: AppIcon(
-                            _playing == v
-                                ? AppIcons.pauseCircleFilled
-                                : AppIcons.playCircleFill,
-                            color: primary,
-                          ),
-                        ),
-                        title: v.title,
-                        subtitle: v.detail,
-                        selected: s.takbirVoice == v,
-                        trailing: s.takbirVoice == v
-                            ? AppIcon(AppIcons.checkCircle, color: primary)
-                            : const SizedBox.shrink(),
-                        onTap: () => _choose(v),
+                  if (prayer != null) ...[
+                    _SilentRow(
+                      icon: AppIcons.volumeOff,
+                      title: 'Muted',
+                      subtitle: 'The notification comes without sound',
+                      chosen: muted,
+                      onTap: () {
+                        if (_playing != null) _stop();
+                        s.setPrayerMuted(prayer, true);
+                      },
+                    ),
+                    _SilentRow(
+                      icon: AppIcons.notificationsOff,
+                      title: 'Alert off',
+                      subtitle: 'No notification for this prayer',
+                      chosen: off,
+                      onTap: () {
+                        if (_playing != null) _stop();
+                        s.turnOffAlert(prayer);
+                      },
+                    ),
+                  ],
+                  for (final closeUp in [true, false]) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+                      child: SectionTitle(
+                        closeUp ? 'Recorded up close' : 'Recorded at mosques',
                       ),
                     ),
+                    for (final v in TakbirVoice.values)
+                      if (v.closeUp == closeUp)
+                        _VoiceRow(
+                          voice: v,
+                          chosen: chosen == v,
+                          playing: _playing == v,
+                          onListen: () => _playing == v ? _stop() : _play(v),
+                          onChoose: () => _choose(v),
+                        ),
+                  ],
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SilentRow extends StatelessWidget {
+  const _SilentRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final String icon;
+  final String title;
+  final String subtitle;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: chosen,
+    child: AppRow(
+      horizontalPadding: Gap.page,
+      // As wide as the play buttons below, so that the titles line up.
+      leading: SizedBox(
+        width: kTouchTarget,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppIcon(icon, color: AppColors.of(context).muted),
+        ),
+      ),
+      title: title,
+      subtitle: subtitle,
+      selected: chosen,
+      trailing: chosen
+          ? AppIcon(
+              AppIcons.checkCircle,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : const SizedBox.shrink(),
+      onTap: onTap,
+    ),
+  );
+}
+
+class _VoiceRow extends StatelessWidget {
+  const _VoiceRow({
+    required this.voice,
+    required this.chosen,
+    required this.playing,
+    required this.onListen,
+    required this.onChoose,
+  });
+
+  final TakbirVoice voice;
+  final bool chosen;
+  final bool playing;
+  final VoidCallback onListen;
+  final VoidCallback onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Stack(
+      children: [
+        Semantics(
+          selected: chosen,
+          child: AppRow(
+            horizontalPadding: Gap.page,
+            leading: IconButton(
+              // The icon on the page margin, inside a full touch target.
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              alignment: AlignmentDirectional.centerStart,
+              tooltip: context.tr(playing ? 'Stop' : 'Listen'),
+              onPressed: onListen,
+              icon: AppIcon(
+                playing ? AppIcons.stopCircleFill : AppIcons.playCircleFill,
+                color: primary,
+              ),
+            ),
+            title: voice.title,
+            subtitle: voice.detail,
+            selected: chosen,
+            trailing: chosen
+                ? AppIcon(AppIcons.checkCircle, color: primary)
+                : const SizedBox.shrink(),
+            onTap: onChoose,
+          ),
+        ),
+        if (playing)
+          PositionedDirectional(
+            start: Gap.page,
+            end: Gap.page,
+            bottom: 0,
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(
+                  milliseconds: (voice.seconds * 1000).round(),
+                ),
+                builder: (_, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 2,
+                  color: primary,
+                  backgroundColor: AppColors.of(context).hairline,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

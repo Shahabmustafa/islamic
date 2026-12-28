@@ -23,6 +23,8 @@ const _full = <String, Object>{
   'jamaat_isha': 1200,
   'alertPrayers': ['fajr', 'isha'],
   'takbirVoice': 'allahu_akbar_egypt',
+  'azanVoice_fajr': 'allahu_akbar_lebanon',
+  'azanMute_dhuhr': true,
   'tasbih_beads': 'metal_gold',
   'tasbih_target_durood': 50,
   'bookmarks': ['2:255', '1:1'],

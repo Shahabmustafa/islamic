@@ -6,6 +6,11 @@ String arabicDigits(int n) {
 
 String two(int n) => n.toString().padLeft(2, '0');
 
+/// Length of a recording, "4:07" or "1:02:09".
+String fmtLength(Duration d) => d.inHours > 0
+    ? '${d.inHours}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}'
+    : '${d.inMinutes}:${two(d.inSeconds % 60)}';
+
 /// 12-hour clock, e.g. "5:03 AM".
 String fmtTime(DateTime t) => '${fmtClock(t)} ${t.hour < 12 ? 'AM' : 'PM'}';
 
@@ -58,7 +63,5 @@ String fmtUntil(Duration d) {
 }
 
 /// "1,825"
-String fmtCount(int n) => '$n'.replaceAllMapped(
-  RegExp(r'(\d)(?=(\d{3})+$)'),
-  (m) => '${m[1]},',
-);
+String fmtCount(int n) =>
+    '$n'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');

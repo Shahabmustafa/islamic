@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
+import '../data/quran_editions.dart';
 import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'my_events.dart';
@@ -207,6 +208,15 @@ class AppSettings extends ChangeNotifier {
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
     takbirVoice = TakbirVoice.fromFile(_p.getString('takbirVoice'));
+    _prayerVoices = {
+      for (final k in fardKeys)
+        if (_p.getString('azanVoice_$k') case final file?)
+          k: TakbirVoice.fromFile(file),
+    };
+    mutedPrayers = {
+      for (final k in fardKeys)
+        if (_p.getBool('azanMute_$k') ?? false) k,
+    };
     eventAlerts = _p.getBool('eventAlerts') ?? false;
     myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
@@ -269,7 +279,17 @@ class AppSettings extends ChangeNotifier {
   String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
-  late TakbirVoice takbirVoice; // what a prayer alert plays
+  /// What a prayer alert plays, unless the prayer has a voice of its own.
+  late TakbirVoice takbirVoice;
+  late Map<String, TakbirVoice> _prayerVoices;
+
+  /// Fard prayer keys whose alert comes without sound.
+  late Set<String> mutedPrayers;
+
+  TakbirVoice voiceFor(String prayer) => _prayerVoices[prayer] ?? takbirVoice;
+
+  /// Every prayer has the same voice.
+  bool get oneVoice => fardKeys.map(voiceFor).toSet().length == 1;
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
   late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
@@ -290,6 +310,9 @@ class AppSettings extends ChangeNotifier {
   /// Set by the app; called when something that affects scheduled
   /// notifications changes (prayer inputs, alert toggles, reminder time).
   VoidCallback? onScheduleChanged;
+
+  /// Set by the app; called when a prayer is marked or unmarked.
+  VoidCallback? onPrayedChanged;
 
   void _save(void Function() change, {bool reschedule = false}) {
     change();
@@ -418,10 +441,50 @@ class AppSettings extends ChangeNotifier {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
   }, reschedule: true);
+
+  /// Gives every prayer this voice. Muted prayers stay muted.
   void setTakbirVoice(TakbirVoice v) => _save(() {
     takbirVoice = v;
     _p.setString('takbirVoice', v.file);
+    _prayerVoices.clear();
+    for (final k in fardKeys) {
+      _p.remove('azanVoice_$k');
+    }
   }, reschedule: true);
+
+  /// Gives one prayer its own voice, and makes sure that it is heard.
+  void setPrayerVoice(String prayer, TakbirVoice v) => _save(() {
+    _prayerVoices[prayer] = v;
+    _p.setString('azanVoice_$prayer', v.file);
+    _setAlert(prayer, on: true);
+    _setMuted(prayer, false);
+  }, reschedule: true);
+
+  /// The alert of a muted prayer still comes, without sound.
+  void setPrayerMuted(String prayer, bool muted) => _save(() {
+    _setAlert(prayer, on: true);
+    _setMuted(prayer, muted);
+  }, reschedule: true);
+
+  void turnOffAlert(String prayer) =>
+      _save(() => _setAlert(prayer, on: false), reschedule: true);
+
+  void _setMuted(String prayer, bool muted) {
+    if (muted) {
+      mutedPrayers.add(prayer);
+      _p.setBool('azanMute_$prayer', true);
+    } else {
+      mutedPrayers.remove(prayer);
+      _p.remove('azanMute_$prayer');
+    }
+  }
+
+  void _setAlert(String prayer, {required bool on}) {
+    if (alertPrayers.contains(prayer) == on) return;
+    on ? alertPrayers.add(prayer) : alertPrayers.remove(prayer);
+    _p.setStringList('alertPrayers', alertPrayers);
+  }
+
   void setEventAlerts(bool v) => _save(() {
     eventAlerts = v;
     _p.setBool('eventAlerts', v);
@@ -466,16 +529,30 @@ class AppSettings extends ChangeNotifier {
     _p.setInt('quranMinute', m);
   }, reschedule: true);
 
-  /// Changes the app language. The Quran translation follows it: Urdu app → Urdu translation, English → English.
+  /// Changes the app language. The Quran translation follows it.
   void setLang(AppLang l) => _save(() {
+    final before = editionForLanguage(lang.code);
+    if (l != lang) extraTranslations.remove(before?.key);
     lang = l;
     L10n.lang = l;
     _p.setString('lang', l.code);
-    showUrdu = l == AppLang.ur;
-    showEnglish = l == AppLang.en;
+    _followLanguage();
+  }, reschedule: true);
+
+  /// Turns on the Quran translation of [lang] and turns the bundled ones for
+  /// other languages off. A language without its own edition gets the English
+  /// one; Arabic needs none.
+  void _followLanguage() {
+    final edition = editionForLanguage(lang.code);
+    showUrdu = lang == AppLang.ur;
+    showEnglish = !showUrdu && lang != AppLang.ar && edition == null;
+    if (edition != null && !extraTranslations.contains(edition.key)) {
+      extraTranslations.add(edition.key);
+    }
     _p.setBool('showUrdu', showUrdu);
     _p.setBool('showEnglish', showEnglish);
-  }, reschedule: true);
+    _p.setStringList('extraTranslations', extraTranslations);
+  }
 
   /// Applies a country: the usual calculation method and Asr school, and [city].
   /// Without a city it starts at the capital, so ask for the city right after.
@@ -502,10 +579,7 @@ class AppSettings extends ChangeNotifier {
     _p.setBool('onboarded', true);
     // Lock in the chosen language (also when the default English was kept) and its translation.
     _p.setString('lang', lang.code);
-    showUrdu = lang == AppLang.ur;
-    showEnglish = lang == AppLang.en;
-    _p.setBool('showUrdu', showUrdu);
-    _p.setBool('showEnglish', showEnglish);
+    _followLanguage();
   });
 
   // ── Daily prayer tracker
@@ -513,25 +587,22 @@ class AppSettings extends ChangeNotifier {
   bool isPrayed(DateTime day, String key) => prayed.contains('${_dk(day)}:$key');
   int prayedCount(DateTime day) => const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].where((k) => isPrayed(day, k)).length;
 
-  void togglePrayed(DateTime day, String key) => _save(() {
-    final k = '${_dk(day)}:$key';
-    if (!prayed.remove(k)) prayed.add(k);
-    // Keep roughly the last 400 days only.
-    final cutoff = _dk(DateTime.now().subtract(const Duration(days: 400)));
-    prayed.removeWhere((e) => e.substring(0, 10).compareTo(cutoff) < 0);
-    _p.setStringList('prayed', prayed.toList());
-  });
+  void togglePrayed(DateTime day, String key) =>
+      _setPrayed(day, [key], !isPrayed(day, key));
 
-  /// Consecutive days on which all five prayers were marked; today only counts once complete.
-  int prayerStreak(DateTime now) {
-    var d = DateTime(now.year, now.month, now.day);
-    if (prayedCount(d) < 5) d = DateTime(d.year, d.month, d.day - 1);
-    var n = 0;
-    while (prayedCount(d) == 5) {
-      n++;
-      d = DateTime(d.year, d.month, d.day - 1);
-    }
-    return n;
+  void markPrayed(DateTime day, Iterable<String> keys) =>
+      _setPrayed(day, keys, true);
+
+  void _setPrayed(DateTime day, Iterable<String> keys, bool value) {
+    _save(() {
+      final marks = keys.map((k) => '${_dk(day)}:$k');
+      value ? prayed.addAll(marks) : prayed.removeAll(marks.toList());
+      // Keep roughly the last 400 days only.
+      final cutoff = _dk(DateTime.now().subtract(const Duration(days: 400)));
+      prayed.removeWhere((e) => e.substring(0, 10).compareTo(cutoff) < 0);
+      _p.setStringList('prayed', prayed.toList());
+    });
+    onPrayedChanged?.call();
   }
 
   void setLastRead(int surah, int ayah) {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:hijri/hijri_calendar.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_icon.dart';
+import '../../core/app_icons.dart';
 import '../../core/auth/account.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -149,6 +151,10 @@ class _MyEventSheetState extends State<_MyEventSheet> {
           initialValue: value,
           isExpanded: true,
           menuMaxHeight: 320,
+          icon: const Padding(
+            padding: EdgeInsetsDirectional.only(end: Gap.sm),
+            child: AppIcon(AppIcons.arrowDropDownRounded, size: 20),
+          ),
           // The default menu style has no Urdu letters.
           style: Theme.of(context).textTheme.bodyLarge,
           items: [

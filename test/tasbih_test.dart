@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
@@ -34,21 +35,44 @@ void main() {
     return Offset(left ? r.left + 40 : r.right - 40, r.bottom - 60);
   }
 
-  testWidgets('a tap on either side counts one and is saved', (tester) async {
+  /// Everything the screen asked the bead sound player to do.
+  List<String> soundCalls(WidgetTester tester) {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('noor/bead_sound'),
+      (call) async {
+        calls.add(call.method);
+        return null;
+      },
+    );
+    return calls;
+  }
+
+  testWidgets('right adds one, left takes one away, never below zero', (
+    tester,
+  ) async {
     final prefs = await open(tester);
-    await tester.tapAt(side(tester, left: true));
-    await tester.pumpAndSettle();
-    expect(prefs.getInt('tasbih_subhanallah'), 1);
-    await tester.tapAt(side(tester, left: false));
-    await tester.pumpAndSettle();
-    expect(prefs.getInt('tasbih_subhanallah'), 2);
-    expect(find.text('31'), findsOneWidget); // Left
+    final right = side(tester, left: false), left = side(tester, left: true);
+    for (final (at, count) in [
+      (left, null),
+      (right, 1),
+      (right, 2),
+      (left, 1),
+      (left, 0),
+      (left, 0),
+      (right, 1),
+    ]) {
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      expect(prefs.getInt('tasbih_subhanallah'), count);
+    }
+    expect(find.text('32'), findsOneWidget); // Left
   });
 
   testWidgets('quick taps are all counted', (tester) async {
     final prefs = await open(tester);
     for (var i = 0; i < 40; i++) {
-      await tester.tapAt(side(tester, left: true));
+      await tester.tapAt(side(tester, left: false));
       await tester.pump(const Duration(milliseconds: 40));
     }
     await tester.pumpAndSettle();
@@ -58,18 +82,55 @@ void main() {
 
   testWidgets('one swipe moves one bead', (tester) async {
     final prefs = await open(tester);
+    await tester.dragFrom(side(tester, left: false), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_subhanallah'), 1);
     await tester.dragFrom(side(tester, left: true), const Offset(200, 0));
     await tester.pumpAndSettle();
-    expect(prefs.getInt('tasbih_subhanallah'), 1);
+    expect(prefs.getInt('tasbih_subhanallah'), 0);
   });
 
-  testWidgets('a screen reader can count', (tester) async {
+  testWidgets('a screen reader can count and take back', (tester) async {
     final handle = tester.ensureSemantics();
     final prefs = await open(tester);
-    tester.semantics.tap(find.semantics.byLabel('Count one bead'));
+    final beads = find.semantics.byLabel('Count one bead');
+    tester.semantics.tap(beads);
     await tester.pumpAndSettle();
     expect(prefs.getInt('tasbih_subhanallah'), 1);
+    tester.semantics.decrease(beads);
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_subhanallah'), 0);
     handle.dispose();
+  });
+
+  testWidgets('each moved bead clicks until the sound is turned off', (
+    tester,
+  ) async {
+    final calls = soundCalls(tester);
+    final prefs = await open(tester);
+    await tester.tapAt(side(tester, left: true)); // Nothing to take back.
+    await tester.pumpAndSettle();
+    expect(calls, ['prepare']);
+    await tester.tapAt(side(tester, left: false));
+    await tester.tapAt(side(tester, left: true));
+    await tester.pumpAndSettle();
+    expect(calls, ['prepare', 'play', 'play']);
+
+    await tester.tap(find.byTooltip('Sound and vibration'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bead sound'));
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('tasbih_sound'), false);
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, false);
+    await tester.tap(find.text('Vibration'));
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('tasbih_vibrate'), false);
+    await tester.tapAt(const Offset(180, 20));
+    await tester.pumpAndSettle();
+    await tester.tapAt(side(tester, left: false));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('tasbih_subhanallah'), 1);
+    expect(calls, ['prepare', 'play', 'play']);
   });
 
   testWidgets('old counts are kept and reset clears them', (tester) async {
@@ -120,8 +181,8 @@ void main() {
       'tasbih_day_2026-01-05': '{"durood":100,"kalima":7}',
       'tasbih_day_2026-01-06': 'damaged',
     });
-    for (var i = 0; i < 3; i++) {
-      await tester.tapAt(side(tester, left: true));
+    for (final left in [false, false, false, true]) {
+      await tester.tapAt(side(tester, left: left));
       await tester.pumpAndSettle();
     }
     await tester.tap(find.byTooltip('Reset'));
@@ -130,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TasbihHistoryScreen), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Total 3'), findsOneWidget);
+    expect(find.text('Total 2'), findsOneWidget);
     expect(find.text('5 Jan 2026'), findsOneWidget);
     expect(find.text('Total 107'), findsOneWidget);
     expect(find.text('6 Jan 2026'), findsNothing);
@@ -139,9 +200,12 @@ void main() {
   test('counts go to the day on which they were read', () async {
     SharedPreferences.setMockInitialValues({});
     final store = TasbihStore(await SharedPreferences.getInstance());
-    store.addOne(dhikrs[0], 1, DateTime(2026, 12, 27, 23, 59));
-    store.addOne(dhikrs[0], 2, DateTime(2026, 12, 28, 0, 1));
-    store.addOne(dhikrs[4], 1, DateTime(2026, 12, 28, 0, 2));
+    store.change(dhikrs[0], count: 1, by: 1, now: DateTime(2026, 12, 27, 23));
+    final next = DateTime(2026, 12, 28, 0, 1);
+    store.change(dhikrs[0], count: 2, by: 1, now: next);
+    store.change(dhikrs[4], count: 1, by: 1, now: next);
+    // A bead from yesterday that is taken back today changes only the count.
+    store.change(dhikrs[1], count: 5, by: -1, now: next);
     final days = store.history();
     expect(days.map((d) => d.date.day), [28, 27]);
     expect(days.first.counts.map((c) => (c.$1.id, c.$2)), [

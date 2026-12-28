@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 
 import 'l10n.dart';
 import 'prayer_service.dart';
+import 'prayer_streak.dart';
 import 'settings.dart';
 import 'format.dart';
 
@@ -47,6 +48,11 @@ class WidgetService {
         'entries',
         encode(s, DateTime.now()),
       );
+      // Android only: the streak line and when it changes.
+      await HomeWidget.saveWidgetData<String>(
+        'streak',
+        encodeStreak(s, DateTime.now()),
+      );
       await HomeWidget.saveWidgetData<String>('place', s.location.name);
       await HomeWidget.saveWidgetData<String>(
         'label_next',
@@ -57,7 +63,7 @@ class WidgetService {
         'countdown_format',
         tr('in %s'),
       );
-      await HomeWidget.saveWidgetData<String>('rtl', L10n.isUr ? '1' : '0');
+      await HomeWidget.saveWidgetData<String>('rtl', L10n.lang.isRtl ? '1' : '0');
       await HomeWidget.saveWidgetData<String>(
         'label_open',
         tr('Open the app to load prayer times'),

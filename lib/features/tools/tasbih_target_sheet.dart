@@ -76,6 +76,7 @@ class _TargetSheetState extends State<_TargetSheet> {
               children: [
                 Wrap(
                   spacing: Gap.sm,
+                  runSpacing: Gap.xs,
                   children: [
                     for (final n in [..._presets, 0])
                       ChoiceChip(
