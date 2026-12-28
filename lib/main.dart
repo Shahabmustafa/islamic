@@ -18,6 +18,8 @@ import 'core/settings.dart';
 import 'core/sync/account_sync.dart';
 import 'core/sync/supabase_remote_data.dart';
 import 'core/widget_service.dart';
+import 'core/leaderboard/leaderboard.dart';
+import 'core/leaderboard/supabase_leaderboard.dart';
 import 'core/location_service.dart';
 import 'core/ui/app_theme.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -66,7 +68,12 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
       _settings.reload();
       _qaza.reload();
     },
+    onSynced: () => _leaderboard?.publishQuietly(_settings, DateTime.now()),
   );
+  late final Leaderboard? _leaderboard = switch (widget.auth) {
+    final auth? => SupabaseLeaderboard(auth.client),
+    null => null,
+  };
 
   void _sync() {
     NotificationService.instance.sync(_settings);
@@ -117,6 +124,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
         ),
         ChangeNotifierProvider(create: (_) => QuranTexts(repo)),
         Provider.value(value: repo),
+        Provider.value(value: _leaderboard),
       ],
       child: Consumer<AppSettings>(
         builder: (context, s, _) => MaterialApp(

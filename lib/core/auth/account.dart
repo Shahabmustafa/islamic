@@ -11,7 +11,8 @@ enum LoginFeature {
   azanVoice('Log in to change the voice'),
   reciter('Log in to change the reciter'),
   tasbihTarget('Log in to change the target'),
-  myEvents('Log in to add your own event');
+  myEvents('Log in to add your own event'),
+  leaderboard('Log in to see the leaderboard');
 
   const LoginFeature(this.reason);
 

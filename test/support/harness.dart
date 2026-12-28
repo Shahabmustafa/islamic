@@ -14,6 +14,7 @@ import 'package:testing_project/core/auth/account.dart';
 import 'package:testing_project/core/auth/auth_service.dart';
 import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/l10n_delegates.dart';
+import 'package:testing_project/core/leaderboard/leaderboard.dart';
 import 'package:testing_project/core/qaza_log.dart';
 import 'package:testing_project/core/quran_repo.dart';
 import 'package:testing_project/core/quran_texts.dart';
@@ -272,6 +273,7 @@ Widget app(
   QuranTexts? texts,
   AuthService? auth,
   RemoteData? remote,
+  Leaderboard? leaderboard,
   double textScale = 1,
 }) => MultiProvider(
   providers: [
@@ -283,6 +285,7 @@ Widget app(
     ),
     ChangeNotifierProvider<QuranTexts>(create: (_) => texts ?? FakeTexts(repo)),
     Provider.value(value: repo),
+    Provider<Leaderboard?>.value(value: leaderboard),
     ChangeNotifierProvider(create: (_) => Account(auth)),
     ChangeNotifierProvider(
       create: (c) => AccountSync(

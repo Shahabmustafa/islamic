@@ -11,7 +11,7 @@ library;
 const privacyContact = 'shahabmustafa18@gmail.com';
 
 /// Date of the last change to the text below.
-final privacyUpdated = DateTime(2026, 12, 27);
+final privacyUpdated = DateTime(2026, 12, 28);
 
 typedef PrivacySection = ({String title, List<String> body});
 
@@ -67,11 +67,17 @@ const _en = <PrivacySection>[
           'counts, changes to prayer times, jamaat times, tasbih counts, '
           'targets and daily history, and your own calendar events. These '
           'can show your religion and how you practise it. We use them only '
-          'to give them back to you.',
+          'to give them back to you and, if you join it, for the leaderboard.',
+      'The leaderboard is optional. If you choose a name for it, everyone who '
+          'is logged in can see that name and how many days in a row you '
+          'marked all five prayers. They cannot see your email or which '
+          'prayers you marked. Choose a name that is not your real one if you '
+          'like. You can leave the leaderboard there at any time, and your '
+          'name is then deleted from it.',
       'Your location and the zakat amounts are not saved in the account.',
       'The accounts are stored by Supabase, the company that runs our '
-          'database. Only you can open your data from the app. We do not share '
-          'it with anyone else.',
+          'database. Apart from your leaderboard name and streak, only you can '
+          'open your data from the app. We do not share it with anyone else.',
       'To delete the account, open Settings, Account, Delete account. The '
           'account and everything in it are deleted from the database at '
           'once. Backup copies of the database can remain for a short time.',
@@ -177,9 +183,10 @@ const _ur = <PrivacySection>[
     title: 'آپ کا اکاؤنٹ',
     body: [
       'آپ گوگل سے، آئی فون پر ایپل سے، یا ای میل اور پاس ورڈ سے لاگ ان کر سکتے ہیں۔ ہمیں آپ کا ای میل پتہ اور ایک شناختی نمبر ملتا ہے۔ گوگل آپ کا نام اور پروفائل تصویر بھی بھیج سکتا ہے۔ آپ کا گوگل یا ایپل کا پاس ورڈ ہمیں کبھی نظر نہیں آتا۔',
-      'جب تک آپ لاگ ان ہیں، ان چیزوں کی نقل آپ کے اکاؤنٹ میں رہتی ہے تاکہ دوسرے فون پر واپس آ سکیں: آپ کی ترتیبات، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں تبدیلیاں، جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، اور کیلنڈر میں آپ کے اپنے ایونٹس۔ ان سے آپ کا مذہب اور آپ کی عبادت ظاہر ہو سکتی ہے۔ ہم انہیں صرف آپ کو واپس دینے کے لیے استعمال کرتے ہیں۔',
+      'جب تک آپ لاگ ان ہیں، ان چیزوں کی نقل آپ کے اکاؤنٹ میں رہتی ہے تاکہ دوسرے فون پر واپس آ سکیں: آپ کی ترتیبات، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں تبدیلیاں، جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، اور کیلنڈر میں آپ کے اپنے ایونٹس۔ ان سے آپ کا مذہب اور آپ کی عبادت ظاہر ہو سکتی ہے۔ ہم انہیں صرف آپ کو واپس دینے کے لیے، اور اگر آپ شامل ہوں تو لیڈر بورڈ کے لیے، استعمال کرتے ہیں۔',
+      'لیڈر بورڈ میں شامل ہونا آپ کی مرضی ہے۔ اگر آپ اس کے لیے نام منتخب کریں تو لاگ ان کیے ہوئے سب لوگ وہ نام اور یہ دیکھ سکتے ہیں کہ آپ نے لگاتار کتنے دن پانچوں نمازوں پر نشان لگایا۔ انہیں آپ کا ای میل یا یہ نظر نہیں آتا کہ کن نمازوں پر نشان ہے۔ چاہیں تو اصلی نام کے بجائے کوئی اور نام رکھیں۔ آپ لیڈر بورڈ کسی بھی وقت وہیں سے چھوڑ سکتے ہیں، پھر آپ کا نام اس سے مٹ جاتا ہے۔',
       'آپ کا مقام اور زکوٰۃ کی رقم اکاؤنٹ میں محفوظ نہیں ہوتی۔',
-      'اکاؤنٹ Supabase کے پاس محفوظ ہوتے ہیں، جو ہمارا ڈیٹا بیس چلانے والی کمپنی ہے۔ ایپ سے آپ کا ڈیٹا صرف آپ کھول سکتے ہیں۔ ہم اسے کسی اور کو نہیں دیتے۔',
+      'اکاؤنٹ Supabase کے پاس محفوظ ہوتے ہیں، جو ہمارا ڈیٹا بیس چلانے والی کمپنی ہے۔ لیڈر بورڈ کے نام اور تسلسل کے سوا، ایپ سے آپ کا ڈیٹا صرف آپ کھول سکتے ہیں۔ ہم اسے کسی اور کو نہیں دیتے۔',
       'اکاؤنٹ مٹانے کے لیے ترتیبات، اکاؤنٹ، پھر اکاؤنٹ مٹائیں پر جائیں۔ اکاؤنٹ اور اس کا سب کچھ ڈیٹا بیس سے فوراً مٹ جاتا ہے۔ ڈیٹا بیس کے بیک اپ میں نقل تھوڑے عرصے تک رہ سکتی ہے۔',
     ],
   ),

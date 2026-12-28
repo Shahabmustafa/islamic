@@ -2,12 +2,14 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
+import '../../core/auth/account.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_streak.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import 'leaderboard_screen.dart';
 
 /// The streak, its points, and a calendar of the prayers prayed and missed.
 class StreakScreen extends StatefulWidget {
@@ -86,6 +88,19 @@ class _StreakScreenState extends State<StreakScreen> {
                 ),
               ],
             ),
+            if (context.watch<Account>().enabled) ...[
+              const Divider(),
+              AppRow(
+                horizontalPadding: 0,
+                title: 'Leaderboard',
+                subtitle: 'Top 100 streaks',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const LeaderboardScreen(),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: Gap.lg),
             Row(
               children: [

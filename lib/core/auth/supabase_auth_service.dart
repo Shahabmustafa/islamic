@@ -193,7 +193,6 @@ class SupabaseAuthService implements AuthService {
     }
   }
 
-  @visibleForTesting
   static AuthFailure failureFor(Object error) => switch (error) {
     GoogleSignInException(
       code: GoogleSignInExceptionCode.canceled ||
