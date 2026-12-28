@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/format.dart';
 import 'package:testing_project/core/mushaf_layout.dart';
 import 'package:testing_project/core/ui/app_widgets.dart';
+import 'package:testing_project/features/quran/mushaf_ornament.dart';
 import 'package:testing_project/features/quran/mushaf_screen.dart';
 
 import 'support/harness.dart';
@@ -162,6 +163,7 @@ void main() {
               builder: (_, p, _) => MushafPageView(
                 key: ValueKey(p),
                 lines: layout.page(p),
+                top: layout.top(p),
                 number: p,
                 playing: null,
                 onAyah: (_) {},
@@ -206,6 +208,20 @@ void main() {
             ),
           );
           expect(last, isNotEmpty, reason: reason);
+        }
+        // The border goes around the text and stays on the screen.
+        final border = tester.getRect(
+          find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is MushafFramePainter,
+          ),
+        );
+        expect(border.left, greaterThanOrEqualTo(0), reason: 'page $p');
+        expect(border.right, lessThanOrEqualTo(width), reason: 'page $p');
+        final inside = border.deflate(MushafOrnament.band);
+        for (final e in find.byKey(const Key('mushaf line')).evaluate()) {
+          final line = tester.getRect(find.byElementPredicate((x) => x == e));
+          expect(inside.contains(line.topLeft), true, reason: 'page $p');
+          expect(inside.contains(line.bottomRight), true, reason: 'page $p');
         }
         for (final e in find.byType(RichText).evaluate()) {
           final box = e.renderObject! as RenderParagraph;
