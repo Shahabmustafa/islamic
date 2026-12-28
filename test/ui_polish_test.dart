@@ -115,7 +115,9 @@ void main() {
     }
   });
 
-  testWidgets('zakat amounts line up at the end of the card', (tester) async {
+  testWidgets('zakat amounts line up at the end of the summary', (
+    tester,
+  ) async {
     setScreen(tester, const Size(360, 2000));
     await tester.pumpWidget(
       app(const ZakatScreen(), settings: await makeSettings(), repo: repo),
@@ -124,10 +126,10 @@ void main() {
     await tester.enterText(find.byType(TextField).at(2), '1250000');
     await tester.pump();
     final ends = {
-      for (final t in ['0.00', '214,326.00'])
-        tester.getRect(find.text(t)).right.round(),
+      for (final t in ['0.00', '214,326.00', '1,250,000.00'])
+        tester.getRect(find.text(t).last).right.round(),
     };
-    expect(ends, {360 - 20 - 16});
+    expect(ends, {360 - 20});
   });
 
   test('two recordings of one reciter keep different Urdu names', () {
