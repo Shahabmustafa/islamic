@@ -106,6 +106,7 @@ final _settings = [
   _Setting.value<bool>('translationView'),
   _Setting.list('extraTranslations'),
   _Setting.value<String>('tafseer'),
+  _Setting.value<String>('hadithLang'),
   _Setting.pair('lastRead', 'lastSurah', 'lastAyah'),
   _Setting.value<int>('mushafPage'),
   _Setting.value<String>('method'),

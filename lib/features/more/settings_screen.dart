@@ -313,6 +313,10 @@ class SettingsScreen extends StatelessWidget {
                 'QuranEnc.com. The version is shown with each text.',
               ),
               (
+                'Hadith',
+                'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.',
+              ),
+              (
                 'Recitation',
                 'Streams from everyayah.com. Downloaded surahs play without internet.',
               ),

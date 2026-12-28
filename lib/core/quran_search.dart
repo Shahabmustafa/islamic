@@ -134,13 +134,15 @@ class QuranSearch {
   };
 
   /// Only used to compare; never shown.
-  static String normalize(String s) {
-    final plain = s.toLowerCase().replaceAll(_marks, '');
-    final folded = String.fromCharCodes([
-      for (final c in plain.codeUnits) _same[c] ?? c,
-    ]);
-    return folded.replaceAll(_letters, ' ').trim();
-  }
+  static String normalize(String s) =>
+      fold(s).replaceAll(_letters, ' ').trim();
+
+  /// Without capitals and vowel signs, and with one form for letters that
+  /// differ between keyboards.
+  static String fold(String s) => String.fromCharCodes([
+    for (final c in s.toLowerCase().replaceAll(_marks, '').codeUnits)
+      _same[c] ?? c,
+  ]);
 }
 
 class _Entry {

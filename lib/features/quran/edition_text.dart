@@ -15,6 +15,7 @@ class EditionText extends StatelessWidget {
     required this.code,
     this.size = 17,
     this.color,
+    this.maxLines,
   });
 
   final String text;
@@ -23,15 +24,24 @@ class EditionText extends StatelessWidget {
   final String code;
   final double size;
   final Color? color;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
     final color = this.color ?? Theme.of(context).colorScheme.onSurface;
+    final overflow = maxLines == null ? null : TextOverflow.ellipsis;
     return switch (code) {
-      'ur' => UrduText(text, size: size, color: color),
+      'ur' => UrduText(
+        text,
+        size: size,
+        color: color,
+        maxLines: maxLines,
+      ),
       _ when !isRtlCode(code) => w.Text(
         text,
         textDirection: TextDirection.ltr,
+        maxLines: maxLines,
+        overflow: overflow,
         locale: Locale(code),
         style: TextStyle(fontSize: size, height: 1.5, color: color),
       ),
@@ -39,6 +49,8 @@ class EditionText extends StatelessWidget {
       _ => w.Text(
         text,
         textDirection: TextDirection.rtl,
+        maxLines: maxLines,
+        overflow: overflow,
         locale: Locale(code),
         style: TextStyle(
           fontFamily: AppTheme.displayFont,

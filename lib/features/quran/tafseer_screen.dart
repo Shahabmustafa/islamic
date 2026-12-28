@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
 import '../../core/quran_texts.dart';
@@ -83,7 +82,13 @@ class _TafseerScreenState extends State<TafseerScreen> {
           ..._tafseer(context, settings, texts, edition),
         ],
       ),
-      bottomNavigationBar: _AyahSteps(surah: s, ayah: _ayah, onChanged: _go),
+      bottomNavigationBar: StepBar(
+        label: '${s.englishName}, ayah $_ayah',
+        previousLabel: 'Previous ayah',
+        nextLabel: 'Next ayah',
+        onPrevious: _ayah > 1 ? () => _go(_ayah - 1) : null,
+        onNext: _ayah < s.ayahs.length ? () => _go(_ayah + 1) : null,
+      ),
     );
   }
 
@@ -147,66 +152,5 @@ class _TafseerScreenState extends State<TafseerScreen> {
         ),
       ),
     ];
-  }
-}
-
-/// Previous and next ayah, with the current one between them.
-class _AyahSteps extends StatelessWidget {
-  const _AyahSteps({
-    required this.surah,
-    required this.ayah,
-    required this.onChanged,
-  });
-
-  final Surah surah;
-  final int ayah;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.of(context).hairline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: 4),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: context.tr('Previous ayah'),
-                constraints: const BoxConstraints.tightFor(
-                  width: kTouchTarget,
-                  height: kTouchTarget,
-                ),
-                onPressed: ayah > 1 ? () => onChanged(ayah - 1) : null,
-                icon: AppIcon(chevStart(context)),
-              ),
-              Expanded(
-                child: Text(
-                  '${surah.englishName}, ayah $ayah',
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: context.tr('Next ayah'),
-                constraints: const BoxConstraints.tightFor(
-                  width: kTouchTarget,
-                  height: kTouchTarget,
-                ),
-                onPressed: ayah < surah.ayahs.length
-                    ? () => onChanged(ayah + 1)
-                    : null,
-                icon: AppIcon(chevEnd(context)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

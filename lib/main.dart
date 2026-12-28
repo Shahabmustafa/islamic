@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/audio_controller.dart';
 import 'core/auth/account.dart';
 import 'core/auth/supabase_auth_service.dart';
+import 'core/hadith_repo.dart';
 import 'core/l10n.dart';
 import 'core/l10n_delegates.dart';
 import 'core/notification_service.dart';
@@ -127,6 +128,7 @@ class _NoorAppState extends State<NoorApp> with WidgetsBindingObserver {
         ),
         ChangeNotifierProvider(create: (_) => QuranTexts(repo)),
         Provider.value(value: repo),
+        Provider(create: (_) => HadithRepo()),
         Provider.value(value: _leaderboard),
       ],
       child: Consumer<AppSettings>(

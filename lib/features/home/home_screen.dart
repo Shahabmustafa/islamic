@@ -18,6 +18,7 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/duas.dart';
 import '../dua/dua_screen.dart';
+import '../hadith/hadith_books_screen.dart';
 import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../prayer/fasting_times_screen.dart';
@@ -176,6 +177,11 @@ class _HomeScreenState extends State<HomeScreen> {
               AppIcons.volunteerActivism,
               'Masnoon duas',
               () => const DuaScreen(),
+            ),
+            _tool(
+              AppIcons.autoStories,
+              'Hadith',
+              () => const HadithBooksScreen(),
             ),
             _tool(AppIcons.touchApp, 'Tasbih', () => const TasbihScreen()),
             _tool(AppIcons.autoAwesome, '99 Names', () => const NamesScreen()),

@@ -89,6 +89,7 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/hadith/
     - assets/brand/
     - assets/icons/
     - assets/flags/

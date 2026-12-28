@@ -87,18 +87,41 @@ class RowArabic extends StatelessWidget {
 
 /// Urdu translation in Nastaliq.
 class UrduText extends StatelessWidget {
-  const UrduText(this.text, {super.key, this.size = 16, this.color});
+  const UrduText(
+    this.text, {
+    super.key,
+    this.size = 16,
+    this.color,
+    this.maxLines,
+  });
 
   final String text;
   final double size;
   final Color? color;
+  final int? maxLines;
+
+  /// So tall in the Nastaliq font that it runs into the lines around it.
+  static const _salawat = 'ﷺ';
 
   @override
   Widget build(BuildContext context) {
-    return w.Text(
-      text,
+    return w.Text.rich(
+      TextSpan(
+        children: [
+          for (final (i, part) in text.split(_salawat).indexed) ...[
+            if (i > 0)
+              const TextSpan(
+                text: _salawat,
+                style: TextStyle(fontFamily: AppTheme.displayFont),
+              ),
+            TextSpan(text: part),
+          ],
+        ],
+      ),
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.start,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
       locale: const Locale('ur'),
       style: TextStyle(
         fontFamily: AppTheme.urduFont,
@@ -977,6 +1000,68 @@ class TextTabs extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Previous and next at the bottom of a screen, with the place between them.
+class StepBar extends StatelessWidget {
+  const StepBar({
+    super.key,
+    required this.label,
+    required this.previousLabel,
+    required this.nextLabel,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final String label;
+  final String previousLabel;
+  final String nextLabel;
+
+  /// null disables the button.
+  final VoidCallback? onPrevious, onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(String label, String icon, VoidCallback? onPressed) =>
+        IconButton(
+          tooltip: context.tr(label),
+          constraints: const BoxConstraints.tightFor(
+            width: kTouchTarget,
+            height: kTouchTarget,
+          ),
+          onPressed: onPressed,
+          icon: AppIcon(icon),
+        );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.of(context).hairline)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.sm,
+            vertical: Gap.xs,
+          ),
+          child: Row(
+            children: [
+              button(previousLabel, chevStart(context), onPrevious),
+              Expanded(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              button(nextLabel, chevEnd(context), onNext),
+            ],
+          ),
         ),
       ),
     );
