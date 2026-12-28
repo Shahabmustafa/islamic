@@ -853,7 +853,8 @@ const Map<String, String> deWords = {
   'Previous hadith': 'Voriger Hadith',
   'Next hadith': 'Nächster Hadith',
   'View on HadeethEnc.com': 'Auf HadeethEnc.com ansehen',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, Hadith {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, Hadith {0}, Version {1}',
+  'Lessons': 'Lehren aus dem Hadith',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Ausgewählte Hadithe aus jedem Buch, nicht das ganze Buch. Texte, Einstufungen und Erklärungen stammen von HadeethEnc.com und werden unverändert gezeigt.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Texte, Übersetzungen, Einstufungen und Erklärungen von HadeethEnc.com, unverändert.',
 };

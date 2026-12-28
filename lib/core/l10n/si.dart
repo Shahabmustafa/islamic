@@ -858,7 +858,8 @@ const Map<String, String> siWords = {
   'Previous hadith': 'පෙර හදීසය',
   'Next hadith': 'ඊළඟ හදීසය',
   'View on HadeethEnc.com': 'HadeethEnc.com හි බලන්න',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, හදීස් {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, හදීස් {0}, අනුවාදය {1}',
+  'Lessons': 'හදීසයෙන් ලැබෙන පාඩම්',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'සෑම ග්‍රන්ථයකින්ම තෝරාගත් හදීස් මිස සම්පූර්ණ ග්‍රන්ථය නොවේ. පාඨ, තත්ත්වය සහ පැහැදිලි කිරීම් HadeethEnc.com වෙතින් වන අතර වෙනස් නොකර පෙන්වා ඇත.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'පාඨ, පරිවර්තන, තත්ත්වය සහ පැහැදිලි කිරීම් HadeethEnc.com වෙතින්, වෙනස් නොකර.',
 };

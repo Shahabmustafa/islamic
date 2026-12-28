@@ -853,7 +853,8 @@ const Map<String, String> idWords = {
   'Previous hadith': 'Hadis sebelumnya',
   'Next hadith': 'Hadis berikutnya',
   'View on HadeethEnc.com': 'Lihat di HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, hadis {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, hadis {0}, versi {1}',
+  'Lessons': 'Pelajaran dari hadis',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Hadis pilihan dari setiap kitab, bukan seluruh isi kitab. Teks, derajat, dan penjelasan berasal dari HadeethEnc.com dan ditampilkan tanpa perubahan.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Teks, terjemahan, derajat, dan penjelasan dari HadeethEnc.com, tanpa perubahan.',
 };

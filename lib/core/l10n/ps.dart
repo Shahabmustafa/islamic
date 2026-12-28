@@ -973,7 +973,8 @@ const Map<String, String> psWords = {
   'Previous hadith': 'مخکینی حدیث',
   'Next hadith': 'بل حدیث',
   'View on HadeethEnc.com': 'په HadeethEnc.com کې وګورئ',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com، حدیث {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com، حدیث {0}، نسخه {1}',
+  'Lessons': 'د حدیث ګټې',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'له هر کتاب څخه غوره شوي حدیثونه دي، نه ټول کتاب. متن، درجه او تشریح له HadeethEnc.com څخه دي او بې بدلونه ښودل شوي دي.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'متن، ژباړې، درجې او تشریح له HadeethEnc.com څخه، بې بدلونه.',
 };

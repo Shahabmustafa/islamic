@@ -853,7 +853,8 @@ const Map<String, String> trWords = {
   'Previous hadith': 'Önceki hadis',
   'Next hadith': 'Sonraki hadis',
   'View on HadeethEnc.com': 'HadeethEnc.com’da görüntüle',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, hadis {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, hadis {0}, sürüm {1}',
+  'Lessons': 'Hadisten çıkarılan dersler',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Her kitaptan seçilmiş hadislerdir, kitabın tamamı değildir. Metinler, dereceler ve açıklamalar HadeethEnc.com’dan alınmış ve değiştirilmeden gösterilmiştir.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Metin, çeviri, derece ve açıklamalar HadeethEnc.com’dan, değiştirilmeden.',
 };

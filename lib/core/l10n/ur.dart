@@ -1069,7 +1069,8 @@ const Map<String, String> urWords = {
   'Previous hadith': 'پچھلی حدیث',
   'Next hadith': 'اگلی حدیث',
   'View on HadeethEnc.com': 'HadeethEnc.com پر دیکھیں',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com، حدیث {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com، حدیث {0}، ورژن {1}',
+  'Lessons': 'حدیث سے ملنے والے سبق',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'ہر کتاب کی منتخب احادیث ہیں، پوری کتاب نہیں۔ متن، درجہ اور تشریح HadeethEnc.com سے ہیں اور بغیر تبدیلی دکھائے گئے ہیں۔',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'متن، ترجمے، درجے اور تشریح HadeethEnc.com سے، بغیر تبدیلی کے۔',
 };

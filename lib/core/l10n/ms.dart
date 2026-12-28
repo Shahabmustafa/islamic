@@ -851,7 +851,8 @@ const Map<String, String> msWords = {
   'Previous hadith': 'Hadis sebelumnya',
   'Next hadith': 'Hadis seterusnya',
   'View on HadeethEnc.com': 'Lihat di HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, hadis {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, hadis {0}, versi {1}',
+  'Lessons': 'Pengajaran daripada hadis',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Hadis pilihan daripada setiap kitab, bukan keseluruhan kitab. Teks, darjat dan penjelasan adalah daripada HadeethEnc.com dan dipaparkan tanpa perubahan.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Teks, terjemahan, darjat dan penjelasan daripada HadeethEnc.com, tanpa perubahan.',
 };

@@ -858,7 +858,8 @@ const Map<String, String> hiWords = {
   'Previous hadith': 'पिछली हदीस',
   'Next hadith': 'अगली हदीस',
   'View on HadeethEnc.com': 'HadeethEnc.com पर देखें',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, हदीस {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, हदीस {0}, संस्करण {1}',
+  'Lessons': 'हदीस से मिलने वाली सीख',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'हर किताब की चुनी हुई हदीसें हैं, पूरी किताब नहीं। पाठ, दर्जा और व्याख्या HadeethEnc.com से हैं और बिना बदलाव के दिखाए गए हैं।',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'पाठ, अनुवाद, दर्जा और व्याख्या HadeethEnc.com से, बिना बदलाव के।',
 };

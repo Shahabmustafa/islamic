@@ -61,7 +61,7 @@ void main() {
         HadithBook.darimi: 'الدارمي',
       };
       for (final h in all.values) {
-        for (final b in h.books) {
+        for (final b in h.books.keys) {
           final name = names[b];
           if (name == null) continue;
           final both = b == HadithBook.bukhari || b == HadithBook.muslim;
@@ -74,10 +74,31 @@ void main() {
         }
         // Sunan al-Kubra is another book than Sunan an-Nasai.
         if (h.attribution == 'رواه النسائي في الكبرى') {
-          expect(h.books, {HadithBook.others});
+          expect(h.books.keys, [HadithBook.others]);
         }
       }
-      expect(all[2752]!.books, {HadithBook.muslim});
+      expect(all[2752]!.books, {HadithBook.muslim: null});
+    });
+
+    test('numbers in the books are those that the source gives', () {
+      final all = {for (final h in _parse('ur')) h.id: h};
+      expect(all[2758]!.books, {
+        HadithBook.bukhari: '1521',
+        HadithBook.muslim: '1350',
+      });
+      expect(all[1751]!.books, {
+        HadithBook.bukhari: '1258-1259',
+        HadithBook.muslim: '939',
+      });
+      final number = RegExp(r'^\d+(-\d+)?(, \d+(-\d+)?)*$');
+      for (final h in all.values) {
+        for (final n in h.books.values.nonNulls) {
+          expect(n, matches(number), reason: '${h.id}');
+        }
+        expect(h.books[HadithBook.others], isNull);
+      }
+      expect(all[1751]!.lessons.split('\n').length, greaterThan(3));
+      expect(all[1751]!.version, matches(RegExp(r'^\d+\.\d+\.\d+$')));
     });
   });
 
@@ -88,6 +109,8 @@ void main() {
     expect(finds(urdu, 'رباط يوم وليلة', 2752), true);
     expect(finds(urdu, 'پہرے داری', 2752), true);
     expect(searchHadiths(urdu, '2752').first.id, 2752);
+    // Number 1521 in Sahih al-Bukhari.
+    expect(finds(urdu, '1521', 2758), true);
     expect(searchHadiths(urdu, 'xyzxyz'), isEmpty);
     expect(searchHadiths(urdu, ' '), hasLength(urdu.length));
     expect(searchHadiths(french, 'PRIÈRE'), isNotEmpty);
@@ -165,7 +188,7 @@ void main() {
 
     final list = [
       for (final h in _parse('en'))
-        if (h.books.contains(HadithBook.muslim)) h,
+        if (h.books.containsKey(HadithBook.muslim)) h,
     ];
     await tester.tap(find.text(list.first.title));
     await settle(tester);

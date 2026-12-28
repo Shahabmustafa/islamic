@@ -858,7 +858,8 @@ const Map<String, String> bnWords = {
   'Previous hadith': 'আগের হাদিস',
   'Next hadith': 'পরের হাদিস',
   'View on HadeethEnc.com': 'HadeethEnc.com-এ দেখুন',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, হাদিস {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, হাদিস {0}, সংস্করণ {1}',
+  'Lessons': 'হাদিসের শিক্ষা',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'প্রতিটি কিতাবের নির্বাচিত হাদিস, পুরো কিতাব নয়। পাঠ, মান ও ব্যাখ্যা HadeethEnc.com থেকে নেওয়া এবং অপরিবর্তিত।',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'পাঠ, অনুবাদ, মান ও ব্যাখ্যা HadeethEnc.com থেকে, অপরিবর্তিত।',
 };

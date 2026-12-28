@@ -858,7 +858,8 @@ const Map<String, String> taWords = {
   'Previous hadith': 'முந்தைய ஹதீஸ்',
   'Next hadith': 'அடுத்த ஹதீஸ்',
   'View on HadeethEnc.com': 'HadeethEnc.com இல் காண்க',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, ஹதீஸ் {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, ஹதீஸ் {0}, பதிப்பு {1}',
+  'Lessons': 'ஹதீஸின் படிப்பினைகள்',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'ஒவ்வொரு நூலிலிருந்தும் தேர்ந்தெடுக்கப்பட்ட ஹதீஸ்கள், முழு நூல் அல்ல. உரை, தரம், விளக்கம் ஆகியவை HadeethEnc.com இலிருந்து மாற்றமின்றி காட்டப்படுகின்றன.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'உரை, மொழிபெயர்ப்பு, தரம், விளக்கம் HadeethEnc.com இலிருந்து, மாற்றமின்றி.',
 };

@@ -853,7 +853,8 @@ const Map<String, String> haWords = {
   'Previous hadith': 'Hadisin baya',
   'Next hadith': 'Hadisi na gaba',
   'View on HadeethEnc.com': 'Duba a HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, hadisi {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, hadisi {0}, siga {1}',
+  'Lessons': 'Darussan hadisi',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Zaɓaɓɓun hadisai ne daga kowane littafi, ba duka littafin ba. Matani, daraja da bayani daga HadeethEnc.com ne, ba tare da canji ba.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Matani, fassara, daraja da bayani daga HadeethEnc.com, ba tare da canji ba.',
 };

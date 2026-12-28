@@ -14,7 +14,7 @@ import '../../data/hadith_books.dart';
 import '../quran/edition_text.dart';
 import 'hadith_list.dart';
 
-/// One hadith with its translation, source, grade and explanation.
+/// One hadith with its translation, source, grade, explanation and lessons.
 class HadithScreen extends StatefulWidget {
   const HadithScreen({super.key, required this.hadiths, required this.index});
 
@@ -53,7 +53,12 @@ class _HadithScreenState extends State<HadithScreen> {
         text: [
           h.arabic,
           if (code != 'ar') h.text,
-          '${h.attribution}\n${h.grade}',
+          [
+            if (!h.books.containsKey(HadithBook.others))
+              hadithBookNames(context, h),
+            h.attribution,
+            h.grade,
+          ].join('\n'),
           '${_page(code)}',
         ].join('\n\n'),
       ),
@@ -101,7 +106,7 @@ class _HadithScreenState extends State<HadithScreen> {
               h.text,
               (p) => EditionText(p, code: code, size: settings.transSize),
             ),
-          if (!h.books.contains(HadithBook.others))
+          if (!h.books.containsKey(HadithBook.others))
             Text(
               hadithBookNames(context, h),
               style: style.bodyMedium?.copyWith(color: colors.gold),
@@ -125,8 +130,18 @@ class _HadithScreenState extends State<HadithScreen> {
               (p) => EditionText(p, code: code, size: settings.transSize),
             ),
           ],
+          if (h.lessons.isNotEmpty) ...[
+            const SectionTitle('Lessons'),
+            ..._paragraphs(
+              h.lessons,
+              (p) => EditionText(p, code: code, size: settings.transSize),
+            ),
+          ],
           const SectionTitle('Source'),
-          Text('HadeethEnc.com, hadith ${h.id}', style: style.bodyMedium),
+          Text(
+            'HadeethEnc.com, hadith ${h.id}, version ${h.version}',
+            style: style.bodyMedium,
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(

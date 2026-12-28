@@ -853,7 +853,8 @@ const Map<String, String> frWords = {
   'Previous hadith': 'Hadith précédent',
   'Next hadith': 'Hadith suivant',
   'View on HadeethEnc.com': 'Voir sur HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com, hadith {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com, hadith {0}, version {1}',
+  'Lessons': 'Enseignements du hadith',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'Hadiths choisis de chaque recueil, et non le recueil entier. Les textes, degrés et explications viennent de HadeethEnc.com et sont affichés sans modification.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'Textes, traductions, degrés et explications de HadeethEnc.com, sans modification.',
 };

@@ -43,7 +43,7 @@ class _HadithBookScreenState extends State<HadithBookScreen> {
                   key: ValueKey(_query), // a new search starts at the top
                   hadiths: searchHadiths([
                     for (final h in all)
-                      if (h.books.contains(widget.book)) h,
+                      if (h.books.containsKey(widget.book)) h,
                   ], _query),
                   onClear: () => _search.currentState?.clear(),
                 ),

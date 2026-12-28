@@ -16,13 +16,15 @@ class Hadith {
     required this.arabic,
     required this.text,
     required this.explanation,
+    required this.lessons,
     required this.grade,
     required this.attribution,
     required this.books,
+    required this.version,
     required this.searchKey,
   });
 
-  /// Its number on HadeethEnc.com, not its number in one of the [books].
+  /// Its number on HadeethEnc.com; [books] has its numbers in the books.
   final int id;
   final String title;
   final String arabic;
@@ -32,11 +34,20 @@ class Hadith {
 
   /// Empty when there is none.
   final String explanation;
+
+  /// What scholars take from it, one on each line. Empty when there are none.
+  final String lessons;
   final String grade;
 
   /// Who collected it, such as "Narrated by Muslim".
   final String attribution;
-  final Set<HadithBook> books;
+
+  /// The books it is in, with its number there, such as "1521" or
+  /// "1258-1259". Null when the source does not clearly give one.
+  final Map<HadithBook, String?> books;
+
+  /// Version of the [text] on HadeethEnc.com.
+  final String version;
 
   /// [arabic] and [text] in the form that searches are compared with.
   final String searchKey;
@@ -73,29 +84,42 @@ class HadithRepo {
 /// [translation] file the result is in Arabic.
 @visibleForTesting
 List<Hadith> parseHadiths((Uint8List arabic, Uint8List? translation) files) {
-  List<List<dynamic>> rows(Uint8List bytes) =>
-      (jsonDecode(utf8.decode(gzip.decode(bytes))) as List).cast();
-  final arabic = rows(files.$1);
-  final byId = {for (final r in arabic) r[0] as int: r};
+  Map<String, dynamic> read(Uint8List bytes) =>
+      jsonDecode(utf8.decode(gzip.decode(bytes))) as Map<String, dynamic>;
+  List<List<dynamic>> rows(Map<String, dynamic> file) =>
+      (file['hadiths'] as List).cast();
+  final arabic = read(files.$1);
+  final shown = files.$2 == null ? arabic : read(files.$2!);
+  final byId = {for (final r in rows(arabic)) r[0] as int: r};
   return [
-    for (final r in files.$2 == null ? arabic : rows(files.$2!))
-      _hadith(r, byId[r[0]]!),
+    for (final r in rows(shown))
+      _hadith(r, byId[r[0]]!, shown['version'] as String),
   ];
 }
 
-Hadith _hadith(List<dynamic> row, List<dynamic> arabic) => Hadith(
-  id: row[0] as int,
-  title: row[1] as String,
-  arabic: arabic[2] as String,
-  text: row[2] as String,
-  explanation: row[3] as String,
-  grade: row[4] as String,
-  attribution: row[5] as String,
-  books: {for (final b in arabic[6] as List) HadithBook.values[b as int]},
-  searchKey: hadithSearchKey(
-    identical(row, arabic) ? row[2] as String : '${arabic[2]} ${row[2]}',
-  ),
-);
+Hadith _hadith(List<dynamic> row, List<dynamic> arabic, String version) =>
+    Hadith(
+      id: row[0] as int,
+      title: row[1] as String,
+      arabic: arabic[2] as String,
+      text: row[2] as String,
+      explanation: row[3] as String,
+      lessons: row[4] as String,
+      grade: row[5] as String,
+      attribution: row[6] as String,
+      books: {
+        for (final (i, b) in (arabic[7] as List).indexed)
+          HadithBook.values[b as int]: switch ((arabic[8] as List)[i]
+              as String) {
+            '' => null,
+            final number => number,
+          },
+      },
+      version: version,
+      searchKey: hadithSearchKey(
+        identical(row, arabic) ? row[2] as String : '${arabic[2]} ${row[2]}',
+      ),
+    );
 
 /// Text without vowel signs, punctuation and capitals. Only used to compare.
 ///
@@ -132,7 +156,7 @@ bool _separates(int c) =>
     c == 0xFD3F;
 
 /// Hadiths with the whole phrase first, then those with every word. A number
-/// finds the hadith with that number on HadeethEnc.com.
+/// finds the hadiths with that number in a book or on HadeethEnc.com.
 List<Hadith> searchHadiths(List<Hadith> all, String query) {
   final key = hadithSearchKey(query);
   if (key.isEmpty) return all;
@@ -140,7 +164,8 @@ List<Hadith> searchHadiths(List<Hadith> all, String query) {
   final number = int.tryParse(key);
   final exact = <Hadith>[], phrase = <Hadith>[], scattered = <Hadith>[];
   for (final h in all) {
-    if (h.id == number) {
+    if (number != null &&
+        (h.id == number || h.books.values.contains('$number'))) {
       exact.add(h);
     } else if (h.searchKey.contains(key)) {
       phrase.add(h);

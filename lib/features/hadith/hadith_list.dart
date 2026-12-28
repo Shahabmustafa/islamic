@@ -48,9 +48,15 @@ class HadithList extends StatelessWidget {
   }
 }
 
-/// "Sahih al-Bukhari · Sahih Muslim", in the language of the app.
-String hadithBookNames(BuildContext context, Hadith hadith) =>
-    [for (final b in hadith.books) context.tr(b.title)].join(' · ');
+/// "Sahih al-Bukhari 1521 · Sahih Muslim 1350", in the language of the app.
+String hadithBookNames(BuildContext context, Hadith hadith) => [
+  for (final MapEntry(key: book, value: number) in hadith.books.entries)
+    [
+      context.tr(book.title),
+      // Isolated, so that "1258-1259" is not turned round in Urdu.
+      if (number != null) '\u2066$number\u2069',
+    ].join(' '),
+].join(' · ');
 
 class _HadithRow extends StatelessWidget {
   const _HadithRow({required this.hadith, required this.onTap});

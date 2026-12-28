@@ -85,7 +85,7 @@ class _Books extends StatelessWidget {
         RowGroup(
           children: [
             for (final book in HadithBook.values)
-              if (hadiths.where((h) => h.books.contains(book)).length
+              if (hadiths.where((h) => h.books.containsKey(book)).length
                   case final count when count > 0)
                 AppRow(
                   title: book.title,

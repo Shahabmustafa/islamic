@@ -971,7 +971,8 @@ const Map<String, String> arWords = {
   'Previous hadith': 'الحديث السابق',
   'Next hadith': 'الحديث التالي',
   'View on HadeethEnc.com': 'عرض على HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com، الحديث {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com، الحديث {0}، الإصدار {1}',
+  'Lessons': 'من فوائد الحديث',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'أحاديث مختارة من كل كتاب، وليست الكتاب كاملًا. النصوص والدرجات والشروح من HadeethEnc.com دون تغيير.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'النصوص والترجمات والدرجات والشروح من HadeethEnc.com دون تغيير.',
 };

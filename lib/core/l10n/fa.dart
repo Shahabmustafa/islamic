@@ -973,7 +973,8 @@ const Map<String, String> faWords = {
   'Previous hadith': 'حدیث قبلی',
   'Next hadith': 'حدیث بعدی',
   'View on HadeethEnc.com': 'مشاهده در HadeethEnc.com',
-  'HadeethEnc.com, hadith {0}': 'HadeethEnc.com، حدیث {0}',
+  'HadeethEnc.com, hadith {0}, version {1}': 'HadeethEnc.com، حدیث {0}، نسخه {1}',
+  'Lessons': 'نکته‌های حدیث',
   'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.': 'احادیث برگزیده از هر کتاب، نه تمام کتاب. متن، درجه و شرح از HadeethEnc.com است و بدون تغییر نمایش داده می‌شود.',
   'Text, translations, grades and explanations from HadeethEnc.com, shown unchanged.': 'متن، ترجمه، درجه و شرح از HadeethEnc.com، بدون تغییر.',
 };

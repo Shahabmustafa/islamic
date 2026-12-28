@@ -66,9 +66,11 @@ final longHadith = Hadith(
   arabic: 'كلمة ' * 200,
   text: 'word ' * 300,
   explanation: '${'word ' * 200}\n\n${'word ' * 200}',
+  lessons: '${'word ' * 60}\n${'word ' * 60}',
   grade: 'word ' * 30,
   attribution: 'word ' * 60,
-  books: const {HadithBook.tirmidhi},
+  books: const {HadithBook.tirmidhi: '3050, 3051', HadithBook.ahmad: null},
+  version: '1.36.0',
   searchKey: '',
 );
 
@@ -180,13 +182,11 @@ void main() {
     ),
     'juz sheet': () => sheet((c) => showJuzQuarters(c, repo, 14)),
     'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
-    'bead sheet': () =>
-        sheet((c) => showBeadPicker(c, beadStyles.first)),
+    'bead sheet': () => sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
     'takbir sheet': () => sheet(showTakbirPicker),
-    'prayer azan sheet': () => sheet(
-      (c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr')),
-    ),
+    'prayer azan sheet': () =>
+        sheet((c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr'))),
     'azan screen': () => const AzanScreen(),
   };
 
