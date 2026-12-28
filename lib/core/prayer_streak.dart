@@ -111,6 +111,27 @@ PrayerStreak prayerStreakAt(AppSettings s, DateTime now) {
   );
 }
 
+/// The streak as the leaderboard counts it: its last complete day, and until
+/// when it stands without another one. Null when there is none.
+///
+/// The list is kinder than [prayerStreakAt]: a missed mark takes a user off it
+/// only when the whole day is over. Many tick their prayers in the evening, and
+/// would otherwise leave the list every morning.
+({DateTime lastDay, DateTime until})? listedStreak(
+  AppSettings s,
+  DateTime now,
+) {
+  final today = DateTime(now.year, now.month, now.day);
+  // Two days back: Isha of yesterday can still be prayed after midnight.
+  for (var back = 0; back <= 2; back++) {
+    final day = _addDays(today, -back);
+    if (s.prayedCount(day) < prayerKeys.length) continue;
+    final until = _ends(s, _addDays(day, 1))['isha']!;
+    return until.isAfter(now) ? (lastDay: day, until: until) : null;
+  }
+  return null;
+}
+
 /// What the launcher widget shows from now on if nothing more is marked, so that
 /// it can break the streak on time while the app is closed. One line per change:
 /// `epochMillis|text`.

@@ -31,11 +31,13 @@ class AccountSync extends ChangeNotifier {
     required Account account,
     required RemoteData? remote,
     required VoidCallback onApplied,
+    VoidCallback? onSynced,
     DateTime Function() now = DateTime.now,
   }) : _p = prefs,
        _account = account,
        _remote = remote,
        _onApplied = onApplied,
+       _onSynced = onSynced,
        _now = now,
        _local = LocalData(prefs) {
     _userId = account.user?.id;
@@ -56,6 +58,9 @@ class AccountSync extends ChangeNotifier {
   /// Called after data from the account was written to the phone, so that
   /// everything that keeps it in memory can read it again.
   final VoidCallback _onApplied;
+
+  /// Called after every sync that worked.
+  final VoidCallback? _onSynced;
 
   String? _userId;
   Future<bool>? _running;
@@ -165,6 +170,7 @@ class AccountSync extends ChangeNotifier {
       }
       _saveState(_State(userId: userId, base: merged, at: _now()));
       _failed = false;
+      _onSynced?.call();
       return true;
     } catch (e) {
       debugPrint('Sync failed: $e');
