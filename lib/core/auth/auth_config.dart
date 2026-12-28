@@ -5,10 +5,11 @@
 /// login: nothing asks for it and nothing is sent. See docs/login-setup.md.
 abstract final class AuthConfig {
   /// Such as https://abcdefgh.supabase.co
-  static const supabaseUrl = '';
+  static const supabaseUrl = 'https://hzxbkumhocvfdauhknxa.supabase.co';
 
   /// Starts with sb_publishable_. Never put a secret or service_role key here.
-  static const supabasePublishableKey = '';
+  static const supabasePublishableKey =
+      'sb_publishable_vCeSDJvlPn2RA3dZcGdfpw_W2n7sSw4';
 
   /// OAuth client of type "Web application" in Google Cloud. The Google button
   /// is hidden while it is empty.
