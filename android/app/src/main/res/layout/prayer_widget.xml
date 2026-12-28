@@ -4,89 +4,100 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
-    android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="16dp">
+    android:orientation="vertical">
 
     <TextView
         android:id="@+id/message"
         style="@style/WidgetText"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/widget_panel_full"
         android:gravity="center"
         android:maxLines="3"
+        android:padding="16dp"
+        android:textColor="@color/widget_on_panel"
         android:textSize="14sp"
         android:visibility="gone" />
 
+    <!-- The next prayer. -->
     <LinearLayout
-        android:id="@+id/headline"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/next_name"
-            style="@style/WidgetText"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/amiri_bold"
-            android:textColor="@color/widget_primary"
-            android:textSize="28sp" />
-
-        <TextView
-            android:id="@+id/next_time"
-            style="@style/WidgetText"
-            android:layout_marginStart="8dp"
-            android:fontFamily="sans-serif-medium"
-            android:textSize="20sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/detail"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/place"
-            style="@style/WidgetText"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:textColor="@color/widget_muted"
-            android:textSize="13sp" />
-
-        <Chronometer
-            android:id="@+id/countdown"
-            style="@style/WidgetText"
-            android:layout_marginStart="8dp"
-            android:textColor="@color/widget_muted"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- Pushes the day's times to the bottom edge, so a taller widget has no dead space there. -->
-    <FrameLayout
+        android:id="@+id/panel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:background="@drawable/widget_panel"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <!-- A picture of the name: launchers ignore an app's own fonts in widget text. -->
+            <ImageView
+                android:id="@+id/next_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/next_time"
+                style="@style/WidgetText"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/widget_on_panel"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/place"
+                style="@style/WidgetText"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:textColor="@color/widget_on_panel_muted"
+                android:textSize="14sp" />
+
+            <Chronometer
+                android:id="@+id/countdown"
+                style="@style/WidgetText"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/widget_on_panel_gold"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/streak"
             style="@style/WidgetText"
             android:layout_width="match_parent"
-            android:layout_gravity="center_vertical"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:textSize="14sp"
+            android:textColor="@color/widget_on_panel"
+            android:textSize="13sp"
             android:visibility="gone" />
-    </FrameLayout>
+    </LinearLayout>
 
+    <!-- The day's five times. -->
     <LinearLayout
         android:id="@+id/row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal" />
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp" />
 </LinearLayout>
