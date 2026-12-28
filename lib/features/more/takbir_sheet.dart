@@ -16,16 +16,22 @@ import '../../data/takbir_voices.dart';
 import '../account/login_screen.dart';
 
 /// Lets the user hear the recordings of "Allahu Akbar" and choose the one that
-/// prayer alerts play.
-Future<void> showTakbirPicker(BuildContext context) =>
+/// prayer alerts play: every one, or only that of [prayer], which can also be
+/// muted or turned off here.
+Future<void> showTakbirPicker(BuildContext context, {PrayerChoice? prayer}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const _TakbirSheet(),
+      builder: (_) => _TakbirSheet(prayer),
     );
 
+/// A fard prayer: its key in the settings and its name.
+typedef PrayerChoice = ({String key, String name});
+
 class _TakbirSheet extends StatefulWidget {
-  const _TakbirSheet();
+  const _TakbirSheet(this.prayer);
+
+  final PrayerChoice? prayer;
 
   @override
   State<_TakbirSheet> createState() => _TakbirSheetState();
@@ -70,10 +76,19 @@ class _TakbirSheetState extends State<_TakbirSheet> {
   /// Anyone can listen with the play button. Choosing needs a login.
   Future<void> _choose(TakbirVoice voice) async {
     final settings = context.read<AppSettings>();
-    if (voice != settings.takbirVoice) {
+    final prayer = widget.prayer?.key;
+    final current = prayer == null
+        ? settings.takbirVoice
+        : settings.voiceFor(prayer);
+    if (voice != current) {
       if (_playing != null) _stop();
       if (!await requireLogin(context, LoginFeature.azanVoice)) return;
+    }
+    // Also for the same voice: the prayer may be muted, or others may differ.
+    if (prayer == null) {
       settings.setTakbirVoice(voice);
+    } else {
+      settings.setPrayerVoice(prayer, voice);
     }
     if (mounted) await _play(voice);
   }
@@ -88,6 +103,15 @@ class _TakbirSheetState extends State<_TakbirSheet> {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final text = Theme.of(context).textTheme;
+    final prayer = widget.prayer?.key;
+    final off = prayer != null && !s.alertPrayers.contains(prayer);
+    final muted = prayer != null && !off && s.mutedPrayers.contains(prayer);
+    final TakbirVoice? chosen;
+    if (prayer != null) {
+      chosen = off || muted ? null : s.voiceFor(prayer);
+    } else {
+      chosen = s.oneVoice ? s.voiceFor(fardKeys.first) : null;
+    }
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -96,7 +120,7 @@ class _TakbirSheetState extends State<_TakbirSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHeader('Allahu Akbar voice'),
+            SheetHeader(widget.prayer?.name ?? 'Allahu Akbar voice'),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -119,6 +143,28 @@ class _TakbirSheetState extends State<_TakbirSheet> {
                       ),
                     ),
                   ),
+                  if (prayer != null) ...[
+                    _SilentRow(
+                      icon: AppIcons.volumeOff,
+                      title: 'Muted',
+                      subtitle: 'The notification comes without sound',
+                      chosen: muted,
+                      onTap: () {
+                        if (_playing != null) _stop();
+                        s.setPrayerMuted(prayer, true);
+                      },
+                    ),
+                    _SilentRow(
+                      icon: AppIcons.notificationsOff,
+                      title: 'Alert off',
+                      subtitle: 'No notification for this prayer',
+                      chosen: off,
+                      onTap: () {
+                        if (_playing != null) _stop();
+                        s.turnOffAlert(prayer);
+                      },
+                    ),
+                  ],
                   for (final closeUp in [true, false]) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Gap.page),
@@ -130,7 +176,7 @@ class _TakbirSheetState extends State<_TakbirSheet> {
                       if (v.closeUp == closeUp)
                         _VoiceRow(
                           voice: v,
-                          chosen: s.takbirVoice == v,
+                          chosen: chosen == v,
                           playing: _playing == v,
                           onListen: () => _playing == v ? _stop() : _play(v),
                           onChoose: () => _choose(v),
@@ -144,6 +190,48 @@ class _TakbirSheetState extends State<_TakbirSheet> {
       ),
     );
   }
+}
+
+class _SilentRow extends StatelessWidget {
+  const _SilentRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.chosen,
+    required this.onTap,
+  });
+
+  final String icon;
+  final String title;
+  final String subtitle;
+  final bool chosen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: chosen,
+    child: AppRow(
+      horizontalPadding: Gap.page,
+      // As wide as the play buttons below, so that the titles line up.
+      leading: SizedBox(
+        width: kTouchTarget,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppIcon(icon, color: AppColors.of(context).muted),
+        ),
+      ),
+      title: title,
+      subtitle: subtitle,
+      selected: chosen,
+      trailing: chosen
+          ? AppIcon(
+              AppIcons.checkCircle,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : const SizedBox.shrink(),
+      onTap: onTap,
+    ),
+  );
 }
 
 class _VoiceRow extends StatelessWidget {

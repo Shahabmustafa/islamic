@@ -21,6 +21,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             intent.getLongExtra(PrayerAlarms.EXTRA_AT, 0),
             intent.getStringExtra(PrayerAlarms.EXTRA_TITLE) ?: return,
             intent.getStringExtra(PrayerAlarms.EXTRA_BODY) ?: "",
+            intent.getStringExtra(PrayerAlarms.EXTRA_VOICE),
         )
         val isTest = intent.getBooleanExtra(PrayerAlarms.EXTRA_TEST, false)
         if (!isTest) PrayerAlarms.queueNext(context)

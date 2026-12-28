@@ -208,6 +208,15 @@ class AppSettings extends ChangeNotifier {
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
         .toList();
     takbirVoice = TakbirVoice.fromFile(_p.getString('takbirVoice'));
+    _prayerVoices = {
+      for (final k in fardKeys)
+        if (_p.getString('azanVoice_$k') case final file?)
+          k: TakbirVoice.fromFile(file),
+    };
+    mutedPrayers = {
+      for (final k in fardKeys)
+        if (_p.getBool('azanMute_$k') ?? false) k,
+    };
     eventAlerts = _p.getBool('eventAlerts') ?? false;
     myEvents = _readMyEvents(_p.getString('myEvents'));
     quranReminder = _p.getBool('quranReminder') ?? false;
@@ -270,7 +279,17 @@ class AppSettings extends ChangeNotifier {
   String? tafseerKey;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
-  late TakbirVoice takbirVoice; // what a prayer alert plays
+  /// What a prayer alert plays, unless the prayer has a voice of its own.
+  late TakbirVoice takbirVoice;
+  late Map<String, TakbirVoice> _prayerVoices;
+
+  /// Fard prayer keys whose alert comes without sound.
+  late Set<String> mutedPrayers;
+
+  TakbirVoice voiceFor(String prayer) => _prayerVoices[prayer] ?? takbirVoice;
+
+  /// Every prayer has the same voice.
+  bool get oneVoice => fardKeys.map(voiceFor).toSet().length == 1;
   late bool eventAlerts; // Islamic days such as Eid ul-Fitr
   late List<MyEvent> myEvents; // written by the user in the Hijri calendar
   late bool quranReminder;
@@ -422,10 +441,50 @@ class AppSettings extends ChangeNotifier {
     if (!alertPrayers.remove(key)) alertPrayers.add(key);
     _p.setStringList('alertPrayers', alertPrayers);
   }, reschedule: true);
+
+  /// Gives every prayer this voice. Muted prayers stay muted.
   void setTakbirVoice(TakbirVoice v) => _save(() {
     takbirVoice = v;
     _p.setString('takbirVoice', v.file);
+    _prayerVoices.clear();
+    for (final k in fardKeys) {
+      _p.remove('azanVoice_$k');
+    }
   }, reschedule: true);
+
+  /// Gives one prayer its own voice, and makes sure that it is heard.
+  void setPrayerVoice(String prayer, TakbirVoice v) => _save(() {
+    _prayerVoices[prayer] = v;
+    _p.setString('azanVoice_$prayer', v.file);
+    _setAlert(prayer, on: true);
+    _setMuted(prayer, false);
+  }, reschedule: true);
+
+  /// The alert of a muted prayer still comes, without sound.
+  void setPrayerMuted(String prayer, bool muted) => _save(() {
+    _setAlert(prayer, on: true);
+    _setMuted(prayer, muted);
+  }, reschedule: true);
+
+  void turnOffAlert(String prayer) =>
+      _save(() => _setAlert(prayer, on: false), reschedule: true);
+
+  void _setMuted(String prayer, bool muted) {
+    if (muted) {
+      mutedPrayers.add(prayer);
+      _p.setBool('azanMute_$prayer', true);
+    } else {
+      mutedPrayers.remove(prayer);
+      _p.remove('azanMute_$prayer');
+    }
+  }
+
+  void _setAlert(String prayer, {required bool on}) {
+    if (alertPrayers.contains(prayer) == on) return;
+    on ? alertPrayers.add(prayer) : alertPrayers.remove(prayer);
+    _p.setStringList('alertPrayers', alertPrayers);
+  }
+
   void setEventAlerts(bool v) => _save(() {
     eventAlerts = v;
     _p.setBool('eventAlerts', v);

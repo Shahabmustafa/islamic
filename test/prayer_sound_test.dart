@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/notification_service.dart';
+import 'package:testing_project/core/prayer_alarms.dart';
+import 'package:testing_project/core/settings.dart';
 import 'package:testing_project/data/takbir_voices.dart';
+import 'package:testing_project/features/more/azan_screen.dart';
 import 'package:testing_project/features/more/settings_screen.dart';
 import 'package:testing_project/features/more/takbir_sheet.dart';
 
@@ -137,7 +140,87 @@ void main() {
     expect(calls.last, 'stop');
   });
 
-  testWidgets('Settings shows the chosen voice while alerts are on', (
+  test('each prayer can have its own voice or none', () async {
+    final s = await makeSettings({'prayerAlerts': true});
+    s.setPrayerVoice('fajr', TakbirVoice.lebanon);
+    s.setPrayerMuted('dhuhr', true);
+    s.turnOffAlert('asr');
+
+    Map<String, TakbirVoice?> voices(AppSettings s) => {
+      for (final a in prayerAlertsFor(s, DateTime.now(), 3))
+        a.prayer.key: a.voice,
+    };
+    const expected = {
+      'fajr': TakbirVoice.lebanon,
+      'dhuhr': null,
+      'maghrib': TakbirVoice.morocco,
+      'isha': TakbirVoice.morocco,
+    };
+    expect(voices(s), expected);
+    s.reload();
+    expect(voices(s), expected);
+
+    final lines = PrayerAlarms.encode(
+      prayerAlertsFor(s, DateTime.now(), 3),
+    ).split('\n').map((l) => l.split('|').first.split(',').last).toSet();
+    expect(lines, {'allahu_akbar_lebanon', 'mute', 'allahu_akbar'});
+    final ios = NotificationService.prayerDetails(null).iOS!;
+    expect(
+      [ios.presentAlert, ios.presentSound, ios.sound],
+      [true, false, null],
+    );
+
+    // One voice for all replaces the voices, and leaves muted prayers alone.
+    s.setTakbirVoice(TakbirVoice.egypt);
+    expect(voices(s), {
+      'fajr': TakbirVoice.egypt,
+      'dhuhr': null,
+      'maghrib': TakbirVoice.egypt,
+      'isha': TakbirVoice.egypt,
+    });
+    // Choosing a voice brings a muted prayer and one without alert back.
+    s.setPrayerVoice('dhuhr', TakbirVoice.egypt);
+    s.setPrayerVoice('asr', TakbirVoice.egypt);
+    expect(voices(s).values.toSet(), {TakbirVoice.egypt});
+    expect(voices(s).length, 5);
+  });
+
+  testWidgets('the azan screen mutes and changes one prayer', (tester) async {
+    setScreen(tester, const Size(360, 1200));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('noor/takbir_preview'),
+      (_) async => null,
+    );
+    final s = await makeSettings({'prayerAlerts': true});
+    await tester.pumpWidget(
+      app(const AzanScreen(), settings: s, repo: loadRepo()),
+    );
+    expect(find.text('Morocco'), findsNWidgets(6));
+
+    await tester.tap(find.byTooltip('Mute').at(1));
+    await tester.pump();
+    expect(s.mutedPrayers, {'dhuhr'});
+    expect(find.text('Muted'), findsOneWidget);
+    await tester.tap(find.byTooltip('Unmute'));
+    await tester.pump();
+    expect(s.mutedPrayers, isEmpty);
+
+    await tester.tap(find.text('Fajr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lebanon'));
+    await tester.pumpAndSettle();
+    expect(s.voiceFor('fajr'), TakbirVoice.lebanon);
+    expect(s.voiceFor('isha'), TakbirVoice.morocco);
+    await tester.tap(find.text('Alert off'));
+    await tester.pumpAndSettle();
+    expect(s.alertPrayers.contains('fajr'), false);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Different voices'), findsOneWidget);
+    expect(find.text('Alert off'), findsOneWidget);
+  });
+
+  testWidgets('Settings opens the azan of each prayer while alerts are on', (
     tester,
   ) async {
     setScreen(tester, const Size(360, 3000));
@@ -145,16 +228,13 @@ void main() {
       await tester.pumpWidget(
         app(
           SettingsScreen(key: UniqueKey()),
-          settings: await makeSettings({
-            'prayerAlerts': on,
-            'takbirVoice': 'allahu_akbar_egypt',
-          }),
+          settings: await makeSettings({'prayerAlerts': on}),
           repo: loadRepo(),
         ),
       );
       await tester.pump();
       expect(
-        find.text('Allahu Akbar voice'),
+        find.text('Azan for each prayer'),
         on ? findsOneWidget : findsNothing,
       );
     }

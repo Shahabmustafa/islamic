@@ -14,6 +14,7 @@ import 'package:testing_project/features/dua/dua_screen.dart';
 import 'package:testing_project/features/home/home_screen.dart';
 import 'package:testing_project/features/masjid/masjid_screen.dart';
 import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:testing_project/features/more/azan_screen.dart';
 import 'package:testing_project/features/more/privacy_screen.dart';
 
 import 'package:testing_project/features/more/alert_check_screen.dart';
@@ -154,6 +155,10 @@ void main() {
         sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
     'takbir sheet': () => sheet(showTakbirPicker),
+    'prayer azan sheet': () => sheet(
+      (c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr')),
+    ),
+    'azan screen': () => const AzanScreen(),
   };
 
   // Longer than any note on the site, with the notes as the site writes them.

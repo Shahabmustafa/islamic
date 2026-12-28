@@ -21,7 +21,7 @@ import '../quran/now_playing_screen.dart';
 import '../account/account_screen.dart';
 import 'alert_check_screen.dart';
 import 'notification_toggle.dart';
-import 'takbir_sheet.dart';
+import 'azan_screen.dart';
 import 'privacy_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -187,9 +187,11 @@ class SettingsScreen extends StatelessWidget {
                 if (s.prayerAlerts) ...[
                   AppRow(
                     icon: AppIcons.playCircleFill,
-                    title: 'Allahu Akbar voice',
-                    subtitle: s.takbirVoice.title,
-                    onTap: () => showTakbirPicker(context),
+                    title: 'Azan for each prayer',
+                    subtitle: 'Choose a voice for each prayer, or mute it',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AzanScreen()),
+                    ),
                   ),
                   const AlertCheckRow(),
                 ],

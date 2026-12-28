@@ -106,15 +106,16 @@ class NotificationService {
   /// The channel older versions used, with the phone's default sound.
   static const _oldPrayerChannelId = 'prayer_times';
 
-  /// How a prayer alert sounds on iOS. On Android, see PrayerAlarms.kt.
+  /// How a prayer alert sounds on iOS, where null is a muted prayer. On
+  /// Android, see PrayerAlarms.kt.
   @visibleForTesting
-  static NotificationDetails prayerDetails(TakbirVoice voice) =>
+  static NotificationDetails prayerDetails(TakbirVoice? voice) =>
       NotificationDetails(
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBanner: true,
-          presentSound: true,
-          sound: '${voice.file}.caf',
+          presentSound: voice != null,
+          sound: voice == null ? null : '${voice.file}.caf',
         ),
       );
   static const _quranChannel = AndroidNotificationDetails(
@@ -282,7 +283,7 @@ class NotificationService {
                 ? tr('Open Noorvia to keep your prayer alerts on.')
                 : alerts[i].body,
             scheduledDate: tz.TZDateTime.from(alerts[i].at, tz.UTC),
-            notificationDetails: prayerDetails(s.takbirVoice),
+            notificationDetails: prayerDetails(alerts[i].voice),
             androidScheduleMode: mode,
           );
         }

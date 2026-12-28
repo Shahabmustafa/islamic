@@ -14,11 +14,15 @@ class PrayerAlert {
     required this.prayer,
     required this.title,
     required this.body,
+    required this.voice,
   });
 
   final PrayerEntry prayer;
   final String title;
   final String body;
+
+  /// The recording it plays, or null when the prayer is muted.
+  final TakbirVoice? voice;
 
   DateTime get at => prayer.instant;
 }
@@ -42,6 +46,7 @@ List<PrayerAlert> prayerAlertsFor(AppSettings s, DateTime now, int days) {
             if (L10n.lang == AppLang.en) e.urdu,
             s.location.name,
           ].join(' · '),
+          voice: s.mutedPrayers.contains(e.key) ? null : s.voiceFor(e.key),
         ),
       );
     }
@@ -108,13 +113,14 @@ class PrayerAlarms {
 
   static bool get supported => !kIsWeb && Platform.isAndroid;
 
-  /// One line per alert: `epochMillis|title|body`.
+  /// One line per alert: `epochMillis,voice|title|body`, where the voice is a
+  /// file in res/raw or `mute`.
   @visibleForTesting
   static String encode(List<PrayerAlert> alerts) {
     String clean(String s) => s.replaceAll(RegExp(r'[|\r\n]'), ' ');
     return [
       for (final a in alerts)
-        '${a.at.millisecondsSinceEpoch}|${clean(a.title)}|${clean(a.body)}',
+        '${a.at.millisecondsSinceEpoch},${a.voice?.file ?? 'mute'}|${clean(a.title)}|${clean(a.body)}',
     ].join('\n');
   }
 
@@ -131,7 +137,7 @@ class PrayerAlarms {
     }
   }
 
-  /// Chooses the recording that alerts play.
+  /// Chooses the recording of the test alert, and of alerts that name none.
   static Future<void> setVoice(TakbirVoice voice) async {
     try {
       await _channel.invokeMethod<void>('voice', voice.file);

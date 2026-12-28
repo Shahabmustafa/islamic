@@ -46,7 +46,7 @@ shown_on() {
 still_shown() { shown_on $LOUD || shown_on $QUIET; }
 sounding() { adb shell dumpsys notification | tr -d '\r' | grep -c "mSoundNotificationKey=.*$PKG"; }
 silent() { ! sounding; }
-saved_times() { adb shell cat $SAVED | tr -d '\r' | grep -oE '[0-9]{13}\|' | tr -d '|'; }
+saved_times() { adb shell cat $SAVED | tr -d '\r' | grep -oE '[0-9]{13}[|,]' | tr -d '|,'; }
 year_saved() { [ "$(saved_times | wc -l)" -ge 1800 ]; }
 queued() { adb shell dumpsys alarm | tr -d '\r' | grep -cE "^ *(tag|operation).*$PKG.*PRAYER_ALERT|tag=.*PRAYER_ALERT" || true; }
 is_queued() { [ "$(queued)" -ge 10 ]; }
