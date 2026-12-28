@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:testing_project/core/quran_texts.dart';
-import 'package:testing_project/data/quran_editions.dart';
+import 'package:noorvia/core/quran_texts.dart';
+import 'package:noorvia/data/quran_editions.dart';
 
 import 'support/harness.dart';
 

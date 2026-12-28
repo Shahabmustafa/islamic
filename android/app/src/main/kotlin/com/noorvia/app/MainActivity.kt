@@ -36,15 +36,6 @@ class MainActivity : AudioServiceActivity() {
                         result.success(null)
                     }
                     "status" -> result.success(PrayerAlarms.status(applicationContext))
-                    "test" -> {
-                        PrayerAlarms.test(
-                            applicationContext,
-                            call.argument<Number>("delayMs")!!.toLong(),
-                            call.argument<String>("title")!!,
-                            call.argument<String>("body")!!,
-                        )
-                        result.success(null)
-                    }
                     "openSettings" -> result.success(openSettings(call.arguments as String))
                     else -> result.notImplemented()
                 }

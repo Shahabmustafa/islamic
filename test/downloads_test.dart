@@ -4,10 +4,10 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/recitation_downloads.dart';
-import 'package:testing_project/data/reciters.dart';
-import 'package:testing_project/features/quran/now_playing_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/recitation_downloads.dart';
+import 'package:noorvia/data/reciters.dart';
+import 'package:noorvia/features/quran/now_playing_screen.dart';
 
 import 'support/harness.dart';
 

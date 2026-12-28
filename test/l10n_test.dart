@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/prayer_service.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/data/countries.dart';
-import 'package:testing_project/data/duas.dart';
-import 'package:testing_project/data/names.dart';
-import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/prayer_service.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/data/countries.dart';
+import 'package:noorvia/data/duas.dart';
+import 'package:noorvia/data/names.dart';
+import 'package:noorvia/features/tools/tasbih_bead_styles.dart';
 
 void main() {
   tearDown(() => L10n.lang = AppLang.en);

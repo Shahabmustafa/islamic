@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/app_icon.dart';
-import 'package:testing_project/core/app_icons.dart';
-import 'package:testing_project/core/format.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/qaza_log.dart';
-import 'package:testing_project/features/home/home_screen.dart';
-import 'package:testing_project/features/tools/qaza_screen.dart';
+import 'package:noorvia/core/app_icon.dart';
+import 'package:noorvia/core/app_icons.dart';
+import 'package:noorvia/core/format.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/qaza_log.dart';
+import 'package:noorvia/features/home/home_screen.dart';
+import 'package:noorvia/features/tools/qaza_screen.dart';
 
 import 'support/harness.dart';
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/app_icon.dart';
-import 'package:testing_project/core/app_icons.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/ui/app_widgets.dart';
-import 'package:testing_project/features/home/home_screen.dart';
-import 'package:testing_project/features/quran/quran_screen.dart';
-import 'package:testing_project/features/quran/reader_screen.dart';
-import 'package:testing_project/features/tools/leaderboard_screen.dart';
+import 'package:noorvia/core/app_icon.dart';
+import 'package:noorvia/core/app_icons.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/ui/app_widgets.dart';
+import 'package:noorvia/features/home/home_screen.dart';
+import 'package:noorvia/features/quran/quran_screen.dart';
+import 'package:noorvia/features/quran/reader_screen.dart';
+import 'package:noorvia/features/tools/leaderboard_screen.dart';
 
 import 'support/harness.dart';
 

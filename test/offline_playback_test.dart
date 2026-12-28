@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
-import 'package:testing_project/core/audio_controller.dart';
-import 'package:testing_project/core/ayah_times.dart';
-import 'package:testing_project/core/recitation_downloads.dart';
-import 'package:testing_project/data/reciters.dart';
+import 'package:noorvia/core/audio_controller.dart';
+import 'package:noorvia/core/ayah_times.dart';
+import 'package:noorvia/core/recitation_downloads.dart';
+import 'package:noorvia/data/reciters.dart';
 
 import 'support/fake_player.dart';
 import 'support/harness.dart';

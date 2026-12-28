@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:testing_project/core/format.dart';
-import 'package:testing_project/data/privacy_policy.dart';
+import 'package:noorvia/core/format.dart';
+import 'package:noorvia/data/privacy_policy.dart';
 
 /// Rebuilds docs/privacy-policy.html from the text shown in the app.
 /// Run with: dart run tool/privacy_html.dart

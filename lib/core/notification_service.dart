@@ -151,26 +151,16 @@ class NotificationService {
   /// iOS keeps at most 64 pending notifications and lets no code run to add
   /// more, so it gets the next 44 prayers (8 days with all five on). The other
   /// 20: 8 Islamic days, 10 for the user's own Hijri events, the Quran
-  /// reminder and a test. Android has no such limit here: see [PrayerAlarms].
+  /// reminder and one to spare. Android has no such limit here: see [PrayerAlarms].
   static const _iosPrayerCount = 44;
   static const _iosDaysAhead = 60;
   static const _quranId = 1;
-  static const _testId = 2;
   static const _eventId = 200; // 200, 201, ...; iOS prayers use 100 to 143
   static const _myEventId = 300; // 300, 301, ...
-
-  /// How long after the button a test alert comes: time to lock the phone.
-  static const testDelay = Duration(seconds: 10);
 
   /// What can stop the prayer alerts on this phone. Refreshed by every [sync],
   /// so also whenever the user comes back from the system settings.
   final status = ValueNotifier<AlertStatus?>(null);
-
-  /// When a test alert is due, so that [sync] does not drop it.
-  DateTime? _testAt;
-
-  /// The voice of the last [sync], which every change of it starts.
-  TakbirVoice _voice = TakbirVoice.morocco;
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
@@ -255,7 +245,6 @@ class NotificationService {
     // Only what is pending: an alert on screen may still be sounding.
     await _plugin.cancelAllPendingNotifications();
     final now = DateTime.now();
-    _voice = s.takbirVoice;
     if (PrayerAlarms.supported) {
       await PrayerAlarms.setVoice(s.takbirVoice);
       await PrayerAlarms.save(
@@ -287,9 +276,6 @@ class NotificationService {
             androidScheduleMode: mode,
           );
         }
-      }
-      if (_testAt case final at? when at.isAfter(DateTime.now())) {
-        await _scheduleIosTest(at);
       }
     }
 
@@ -378,29 +364,4 @@ class NotificationService {
       channel: p?.isSoundEnabled ?? false,
     );
   }
-
-  /// Sends one prayer alert after [testDelay], the same way as a real one.
-  Future<void> testPrayerAlert() async {
-    if (!_supported) return;
-    if (PrayerAlarms.supported) {
-      await PrayerAlarms.test(
-        testDelay,
-        tr('Test prayer alert'),
-        tr('Your prayer alerts will come like this.'),
-      );
-      return;
-    }
-    await init();
-    final at = _testAt = DateTime.now().add(testDelay);
-    await _scheduleIosTest(at);
-  }
-
-  Future<void> _scheduleIosTest(DateTime at) => _plugin.zonedSchedule(
-    id: _testId,
-    title: tr('Test prayer alert'),
-    body: tr('Your prayer alerts will come like this.'),
-    scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-    notificationDetails: prayerDetails(_voice),
-    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-  );
 }

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/notification_service.dart';
+import 'package:noorvia/core/notification_service.dart';
 
 void main() {
   const res = 'android/app/src/main/res';

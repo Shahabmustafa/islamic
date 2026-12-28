@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/my_events.dart';
-import 'package:testing_project/core/notification_service.dart';
-import 'package:testing_project/core/prayer_service.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/features/tools/hijri_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/my_events.dart';
+import 'package:noorvia/core/notification_service.dart';
+import 'package:noorvia/core/prayer_service.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/features/tools/hijri_screen.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 

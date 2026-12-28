@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/ui/app_widgets.dart';
-import 'package:testing_project/data/names.dart';
-import 'package:testing_project/features/tools/names_screen.dart';
+import 'package:noorvia/core/ui/app_widgets.dart';
+import 'package:noorvia/data/names.dart';
+import 'package:noorvia/features/tools/names_screen.dart';
 
 import 'support/harness.dart';
 

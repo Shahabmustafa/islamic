@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/auth/account.dart';
-import 'package:testing_project/core/auth/auth_service.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/core/sync/account_sync.dart';
-import 'package:testing_project/core/sync/local_data.dart';
-import 'package:testing_project/core/sync/sync_data.dart';
+import 'package:noorvia/core/auth/account.dart';
+import 'package:noorvia/core/auth/auth_service.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/core/sync/account_sync.dart';
+import 'package:noorvia/core/sync/local_data.dart';
+import 'package:noorvia/core/sync/sync_data.dart';
 
 import 'support/harness.dart';
 

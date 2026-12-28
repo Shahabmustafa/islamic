@@ -137,7 +137,7 @@ class PrayerAlarms {
     }
   }
 
-  /// Chooses the recording of the test alert, and of alerts that name none.
+  /// Chooses the recording of alerts that name none.
   static Future<void> setVoice(TakbirVoice voice) async {
     try {
       await _channel.invokeMethod<void>('voice', voice.file);
@@ -149,13 +149,6 @@ class PrayerAlarms {
   static Future<AlertStatus> status() async => AlertStatus.fromMap(
     await _channel.invokeMethod<Map<Object?, Object?>>('status') ?? const {},
   );
-
-  static Future<void> test(Duration delay, String title, String body) =>
-      _channel.invokeMethod('test', {
-        'delayMs': delay.inMilliseconds,
-        'title': title,
-        'body': body,
-      });
 
   /// Opens a system page: `notifications`, `exact`, `sound` or `app`.
   static Future<void> openSettings(String page) =>

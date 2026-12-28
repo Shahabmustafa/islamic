@@ -9,21 +9,21 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/audio_controller.dart';
-import 'package:testing_project/core/auth/account.dart';
-import 'package:testing_project/core/auth/auth_service.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/l10n_delegates.dart';
-import 'package:testing_project/core/leaderboard/leaderboard.dart';
-import 'package:testing_project/core/qaza_log.dart';
-import 'package:testing_project/core/quran_repo.dart';
-import 'package:testing_project/core/quran_texts.dart';
-import 'package:testing_project/core/recitation_downloads.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/core/sync/account_sync.dart';
-import 'package:testing_project/core/sync/sync_data.dart';
-import 'package:testing_project/core/ui/app_theme.dart';
-import 'package:testing_project/data/reciters.dart';
+import 'package:noorvia/core/audio_controller.dart';
+import 'package:noorvia/core/auth/account.dart';
+import 'package:noorvia/core/auth/auth_service.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/l10n_delegates.dart';
+import 'package:noorvia/core/leaderboard/leaderboard.dart';
+import 'package:noorvia/core/qaza_log.dart';
+import 'package:noorvia/core/quran_repo.dart';
+import 'package:noorvia/core/quran_texts.dart';
+import 'package:noorvia/core/recitation_downloads.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/core/sync/account_sync.dart';
+import 'package:noorvia/core/sync/sync_data.dart';
+import 'package:noorvia/core/ui/app_theme.dart';
+import 'package:noorvia/data/reciters.dart';
 
 /// Loads exactly the fonts that ship with the app, so that a font missing from
 /// pubspec.yaml shows up here the same way it does on a phone.

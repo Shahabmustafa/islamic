@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-import 'package:testing_project/features/quran/reader_screen.dart';
+import 'package:noorvia/features/quran/reader_screen.dart';
 
 import 'support/harness.dart';
 

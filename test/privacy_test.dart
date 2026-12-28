@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/data/privacy_policy.dart';
-import 'package:testing_project/features/more/settings_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/data/privacy_policy.dart';
+import 'package:noorvia/features/more/settings_screen.dart';
 
 import '../tool/privacy_html.dart';
 import 'support/harness.dart';

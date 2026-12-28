@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/core/widget_service.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/core/widget_service.dart';
 
 void main() {
   tearDown(() => L10n.lang = AppLang.en);
