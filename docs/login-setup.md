@@ -5,8 +5,8 @@ copy of a logged-in user's data in Supabase. The project URL and key are filled
 in, so login is on. (With both empty, no feature asks for a login and nothing is
 sent.)
 
-On Android the extras masjid search, voices and so on) need an account: do not release before the
-Google and email steps below work.
+On Android the extras (beads, masjid search, voices and so on) need an account:
+do not release before the Google and email steps below work.
 
 ## 1. Supabase
 
