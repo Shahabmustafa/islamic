@@ -12,7 +12,7 @@ import 'tasbih_bead_styles.dart';
 /// Where each bead sits on the string.
 ///
 /// The string has no end. [position] is how many beads have crossed from left
-/// to right; its fraction is the bead that is crossing now. Everything follows
+/// to right, so it falls by one with each count; its fraction is the bead that is crossing now. Everything follows
 /// from that one number, so quick taps blend instead of jumping.
 @visibleForTesting
 class StrandLayout {
@@ -38,16 +38,16 @@ class StrandLayout {
   }
 }
 
-/// A string of tasbih beads. A tap on the left half sends a bead to the right,
-/// a tap on the right half sends one back to the left, and both count one.
+/// A string of tasbih beads. A tap on the right half brings a bead to the left
+/// and counts one. A tap on the left half sends it back and takes one away.
 class BeadStrand extends StatefulWidget {
   const BeadStrand({
     super.key,
     required this.style,
     required this.start,
     required this.markerEvery,
-    required this.semanticValue,
-    required this.onCount,
+    required this.count,
+    required this.onMove,
     required this.number,
     required this.target,
   });
@@ -59,8 +59,12 @@ class BeadStrand extends StatefulWidget {
 
   /// Every such bead is a metal marker, like the divider on a real tasbih.
   final int markerEvery;
-  final String semanticValue;
-  final VoidCallback onCount;
+
+  /// Read out by a screen reader.
+  final int count;
+
+  /// Adds 1 or -1 to the count. Returns false when the bead has to stay.
+  final bool Function(int by) onMove;
 
   /// The count above the string. A tap on it counts too.
   final Widget number;
@@ -76,10 +80,10 @@ class _BeadStrandState extends State<BeadStrand>
     with SingleTickerProviderStateMixin {
   static const _dragDistance = 28.0;
 
-  late int _target = widget.start;
+  late int _target = -widget.start;
   late final AnimationController _position = AnimationController.unbounded(
     vsync: this,
-    value: widget.start.toDouble(),
+    value: -widget.start.toDouble(),
   );
   List<ui.Image>? _images, _marker;
   double _dragged = 0;
@@ -132,8 +136,9 @@ class _BeadStrandState extends State<BeadStrand>
     );
   }
 
-  void _move({required bool toRight}) {
-    _target += toRight ? 1 : -1;
+  void _move(int by) {
+    if (!widget.onMove(by)) return;
+    _target -= by;
     if (MediaQuery.disableAnimationsOf(context)) {
       _position.value = _target.toDouble();
     } else {
@@ -143,7 +148,6 @@ class _BeadStrandState extends State<BeadStrand>
         curve: Curves.easeOutCubic,
       );
     }
-    widget.onCount();
   }
 
   void _drag(DragUpdateDetails details) {
@@ -151,7 +155,7 @@ class _BeadStrandState extends State<BeadStrand>
     _dragged += details.delta.dx;
     if (_dragged.abs() < _dragDistance) return;
     _dragCounted = true; // One bead per swipe.
-    _move(toRight: _dragged > 0);
+    _move(_dragged < 0 ? 1 : -1); // The bead goes where the finger goes.
   }
 
   @override
@@ -163,7 +167,7 @@ class _BeadStrandState extends State<BeadStrand>
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       onTapUp: (d) =>
-          _move(toRight: d.localPosition.dx < context.size!.width / 2),
+          _move(d.localPosition.dx < context.size!.width / 2 ? -1 : 1),
       onHorizontalDragStart: (_) {
         _dragged = 0;
         _dragCounted = false;
@@ -177,8 +181,12 @@ class _BeadStrandState extends State<BeadStrand>
             container: true,
             button: true,
             label: context.tr('Count one bead'),
-            value: widget.semanticValue,
-            onTap: () => _move(toRight: true),
+            value: '${widget.count}',
+            onTap: () => _move(1),
+            increasedValue: '${widget.count + 1}',
+            onIncrease: () => _move(1),
+            decreasedValue: widget.count > 0 ? '${widget.count - 1}' : null,
+            onDecrease: widget.count > 0 ? () => _move(-1) : null,
             child: SizedBox(
               width: double.infinity,
               height: _StrandPainter.heightFor(width, bead),
@@ -274,7 +282,7 @@ class _StrandPainter extends CustomPainter {
 
     final paint = Paint()..filterQuality = FilterQuality.medium;
     for (final (id, c) in spots) {
-      final set = (id + 1) % markerEvery == 0 ? marker : images;
+      final set = id % markerEvery == 0 ? marker : images;
       if (set == null) {
         // Shown for the few frames before the bead has been drawn.
         canvas.drawCircle(c, d / 2, Paint()..color = fallback);

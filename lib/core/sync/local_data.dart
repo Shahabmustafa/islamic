@@ -118,6 +118,7 @@ final _settings = [
   _Setting.pair('quranTime', 'quranHour', 'quranMinute'),
   _Setting.value<String>('tasbih_beads'),
   _Setting.value<bool>('tasbih_vibrate'),
+  _Setting.value<bool>('tasbih_sound'),
   for (final d in dhikrs) _Setting.value<int>('tasbih_target_${d.id}'),
 ];
 

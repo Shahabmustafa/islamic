@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,12 +55,18 @@ class TasbihStore {
   void setTarget(Dhikr d, int target) =>
       _prefs.setInt('tasbih_target_${d.id}', target);
 
-  /// Saves the new [count] and adds one to the history of today.
-  void addOne(Dhikr d, int count, DateTime now) {
+  /// Saves the new [count], which is [by] more than the last one, and changes
+  /// the history of today with it. Earlier days stay as they are.
+  void change(
+    Dhikr d, {
+    required int count,
+    required int by,
+    required DateTime now,
+  }) {
     _prefs.setInt('tasbih_${d.id}', count);
     final key = '$_dayPrefix${_dayKey(now)}';
     final day = _readDay(key);
-    day[d.id] = (day[d.id] ?? 0) + 1;
+    day[d.id] = math.max(0, (day[d.id] ?? 0) + by);
     _prefs.setString(key, jsonEncode(day));
   }
 

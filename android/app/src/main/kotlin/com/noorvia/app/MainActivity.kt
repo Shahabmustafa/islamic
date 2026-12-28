@@ -11,6 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : AudioServiceActivity() {
     private var preview: TakbirPreview? = null
+    private var beads: BeadSound? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -18,6 +19,10 @@ class MainActivity : AudioServiceActivity() {
         preview = takbir
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/takbir_preview")
             .setMethodCallHandler(takbir)
+        val bead = BeadSound(applicationContext)
+        beads = bead
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/bead_sound")
+            .setMethodCallHandler(bead)
         // Used by lib/core/prayer_alarms.dart.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "noor/prayer_alarms")
             .setMethodCallHandler { call, result ->
@@ -48,6 +53,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onDestroy() {
         preview?.stop()
+        beads?.release()
         super.onDestroy()
     }
 

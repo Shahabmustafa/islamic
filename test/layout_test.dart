@@ -41,6 +41,7 @@ import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/qaza_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
+import 'package:testing_project/features/tools/tasbih_feedback_sheet.dart';
 import 'package:testing_project/features/tools/tasbih_history_screen.dart';
 import 'package:testing_project/features/tools/tasbih_screen.dart';
 import 'package:testing_project/features/tools/tasbih_store.dart';
@@ -139,6 +140,15 @@ void main() {
       ],
     ),
     'empty tasbih history': () => const TasbihHistoryScreen(days: []),
+    'tasbih sound sheet': () => sheet(
+      (c) => showTasbihFeedback(
+        c,
+        sound: true,
+        vibrate: false,
+        onSound: (_) {},
+        onVibrate: (_) {},
+      ),
+    ),
     'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
