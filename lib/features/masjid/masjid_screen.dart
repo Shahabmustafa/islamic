@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -29,6 +31,13 @@ class MasjidScreen extends StatefulWidget {
 class _MasjidScreenState extends State<MasjidScreen> {
   late final MasjidService _service = widget.service ?? MasjidService();
   final _map = MapController();
+  final _sheet = DraggableScrollableController();
+
+  /// Belongs to the sheet, which creates it.
+  ScrollController? _list;
+
+  /// Share of the space below the header that the list takes at rest.
+  double _restSize = 0.5;
   final _radii = const [1000, 2000, 5000, 10000, 20000, 30000];
   int _radius = 2000;
   List<Masjid> _items = const [];
@@ -55,6 +64,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
   @override
   void dispose() {
     _map.dispose();
+    _sheet.dispose();
     super.dispose();
   }
 
@@ -86,7 +96,10 @@ class _MasjidScreenState extends State<MasjidScreen> {
         for (final bearing in [0.0, 90.0, 180.0, -90.0])
           d.offset(user, _radius, bearing),
       ]),
-      padding: const EdgeInsets.all(Gap.md),
+      // The rounded top of the list covers the lower edge of the map.
+      padding: const EdgeInsets.all(
+        Gap.md,
+      ).copyWith(bottom: Gap.md + Corner.sheet),
     );
   }
 
@@ -96,8 +109,29 @@ class _MasjidScreenState extends State<MasjidScreen> {
     if (_mapReady) _map.fitCamera(_cameraFit());
   }
 
+  void _listToTop() {
+    final list = _list;
+    if (list != null && list.hasClients) list.jumpTo(0);
+  }
+
+  /// Slides the list back down, so that the map shows again.
+  void _showMap() {
+    _listToTop();
+    if (!_sheet.isAttached || _sheet.size <= _restSize) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _sheet.jumpTo(_restSize);
+    } else {
+      _sheet.animateTo(
+        _restSize,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   Future<void> _load() async {
     if (!mounted) return;
+    _listToTop();
     final loc = context.read<AppSettings>().location;
     final request = _loadedFor;
     setState(() {
@@ -147,6 +181,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
 
   void _select(Masjid m) {
     setState(() => _selected = m);
+    _showMap();
     if (_mapReady) {
       _map.move(
         LatLng(m.lat, m.lon),
@@ -187,11 +222,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
   Widget build(BuildContext context) {
     final account = context.watch<Account>();
     if (!account.unlocked) return _loginNeeded(account);
-    final s = context.watch<AppSettings>();
-    final loc = s.location;
-    final center = LatLng(loc.lat, loc.lon);
-    final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final loc = context.watch<AppSettings>().location;
 
     return LayoutBuilder(
       builder: (context, box) => Column(
@@ -210,142 +241,207 @@ class _MasjidScreenState extends State<MasjidScreen> {
               onChanged: (km) => _setRadius(km * 1000),
             ),
           ),
-          // ── Map
-          SizedBox(
-            height: (box.maxHeight * 0.42).clamp(80.0, 300.0),
-            child: Stack(
-              children: [
-                FlutterMap(
-                  mapController: _map,
-                  options: MapOptions(
-                    initialCameraFit: _cameraFit(),
-                    onMapReady: () {
-                      _mapReady = true;
-                      _fitMap();
-                    },
-                    minZoom: 3,
-                    maxZoom: 18,
-                    interactionOptions: const InteractionOptions(
-                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                    ),
-                    onTap: (_, __) => setState(() => _selected = null),
-                  ),
-                  children: [
-                    TileLayer(
-                      urlTemplate: dark
-                          ? '$_tileBase/dark_all/{z}/{x}/{y}.png?key=$_tileKey'
-                          : '$_tileBase/voyager/{z}/{x}/{y}.png?key=$_tileKey',
-                      userAgentPackageName: 'com.noorvia.app',
-                      retinaMode: RetinaMode.isHighDensity(context),
-                      maxNativeZoom: 19,
-                    ),
-                    CircleLayer(
-                      circles: [
-                        CircleMarker(
-                          point: center,
-                          radius: _radius.toDouble(),
-                          useRadiusInMeter: true,
-                          color: scheme.primary.withValues(alpha: 0.06),
-                          borderColor: scheme.primary.withValues(alpha: 0.6),
-                          borderStrokeWidth: 1,
-                        ),
-                      ],
-                    ),
-                    MarkerClusterLayerWidget(
-                      options: MarkerClusterLayerOptions(
-                        maxClusterRadius: 48,
-                        size: const Size(40, 40),
-                        disableClusteringAtZoom: 16,
-                        markers: [
-                          for (final m in _items.take(300))
-                            Marker(
-                              point: LatLng(m.lat, m.lon),
-                              width: _selected?.id == m.id ? 46 : 34,
-                              height: _selected?.id == m.id ? 46 : 34,
-                              child: GestureDetector(
-                                onTap: () => _select(m),
-                                child: _Pin(selected: _selected?.id == m.id),
-                              ),
-                            ),
-                        ],
-                        builder: (context, markers) => Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: scheme.surface,
-                            border: Border.all(color: scheme.primary, width: 2),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '${markers.length}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: scheme.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: center,
-                          width: 22,
-                          height: 22,
-                          child: const _YouDot(),
-                        ),
-                      ],
-                    ),
-                    RichAttributionWidget(
-                      // Opposite corner from the "my location" button.
-                      alignment:
-                          Directionality.of(context) == TextDirection.rtl
-                          ? AttributionAlignment.bottomRight
-                          : AttributionAlignment.bottomLeft,
-                      showFlutterMapAttribution: false,
-                      attributions: [
-                        TextSourceAttribution(
-                          'OpenStreetMap contributors',
-                          onTap: () => launchUrl(
-                            Uri.parse(
-                              'https://www.openstreetmap.org/copyright',
-                            ),
-                          ),
-                        ),
-                        TextSourceAttribution(
-                          'CARTO',
-                          onTap: () => launchUrl(
-                            Uri.parse('https://carto.com/attributions'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, area) => _mapAndList(
+                area.maxHeight,
+                (box.maxHeight * 0.42).clamp(80.0, 300.0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The map, with the list as a sheet over it. Scrolling the list up slides
+  /// it over the map first; pulling it down from its top uncovers the map.
+  Widget _mapAndList(double height, double mapHeight) {
+    if (height <= 0) return const SizedBox.shrink();
+    // The list keeps at least 40% on small screens.
+    final visibleMap = math.min(mapHeight, height * 0.6);
+    _restSize = 1 - visibleMap / height;
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: visibleMap + Corner.sheet,
+          child: ListenableBuilder(
+            listenable: _sheet,
+            // Screen readers must not land on a map that is covered.
+            builder: (context, map) =>
+                ExcludeSemantics(excluding: _covered == 1, child: map),
+            child: _buildMap(),
+          ),
+        ),
+        DraggableScrollableSheet(
+          controller: _sheet,
+          initialChildSize: _restSize,
+          minChildSize: _restSize,
+          maxChildSize: 1,
+          snap: true,
+          builder: (context, controller) {
+            _list = controller;
+            return ListenableBuilder(
+              listenable: _sheet,
+              builder: (context, list) => Material(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                clipBehavior: Clip.antiAlias,
+                // Square once it meets the header, so no map shows there.
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(Corner.sheet * (1 - _covered)),
                 ),
-                PositionedDirectional(
-                  end: Gap.md,
-                  bottom: Gap.md,
-                  child: IconButton.filled(
-                    tooltip: context.tr('Use my current location'),
-                    constraints: const BoxConstraints.tightFor(
-                      width: kTouchTarget,
-                      height: kTouchTarget,
-                    ),
-                    onPressed: _locating ? null : _useMyLocation,
-                    icon: _locating
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const AppIcon(AppIcons.myLocation, size: 22),
-                  ),
+                child: list,
+              ),
+              child: _buildList(controller),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  /// How much of the map the list covers: 0 at rest, 1 when it is hidden.
+  double get _covered {
+    if (!_sheet.isAttached) return 0;
+    return ((_sheet.size - _restSize) / (1 - _restSize)).clamp(0.0, 1.0);
+  }
+
+  Widget _buildMap() {
+    final loc = context.read<AppSettings>().location;
+    final center = LatLng(loc.lat, loc.lon);
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      children: [
+        FlutterMap(
+          mapController: _map,
+          options: MapOptions(
+            initialCameraFit: _cameraFit(),
+            onMapReady: () {
+              _mapReady = true;
+              _fitMap();
+            },
+            minZoom: 3,
+            maxZoom: 18,
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+            ),
+            onTap: (_, __) => setState(() => _selected = null),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: dark
+                  ? '$_tileBase/dark_all/{z}/{x}/{y}.png?key=$_tileKey'
+                  : '$_tileBase/voyager/{z}/{x}/{y}.png?key=$_tileKey',
+              userAgentPackageName: 'com.noorvia.app',
+              retinaMode: RetinaMode.isHighDensity(context),
+              maxNativeZoom: 19,
+            ),
+            CircleLayer(
+              circles: [
+                CircleMarker(
+                  point: center,
+                  radius: _radius.toDouble(),
+                  useRadiusInMeter: true,
+                  color: scheme.primary.withValues(alpha: 0.06),
+                  borderColor: scheme.primary.withValues(alpha: 0.6),
+                  borderStrokeWidth: 1,
                 ),
               ],
             ),
+            MarkerClusterLayerWidget(
+              options: MarkerClusterLayerOptions(
+                maxClusterRadius: 48,
+                size: const Size(40, 40),
+                disableClusteringAtZoom: 16,
+                markers: [
+                  for (final m in _items.take(300))
+                    Marker(
+                      point: LatLng(m.lat, m.lon),
+                      width: _selected?.id == m.id ? 46 : 34,
+                      height: _selected?.id == m.id ? 46 : 34,
+                      child: GestureDetector(
+                        onTap: () => _select(m),
+                        child: _Pin(selected: _selected?.id == m.id),
+                      ),
+                    ),
+                ],
+                builder: (context, markers) => Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.surface,
+                    border: Border.all(color: scheme.primary, width: 2),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${markers.length}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            MarkerLayer(
+              markers: [
+                Marker(
+                  point: center,
+                  width: 22,
+                  height: 22,
+                  child: const _YouDot(),
+                ),
+              ],
+            ),
+            Padding(
+              // Clear of the list, which covers the lower edge.
+              padding: const EdgeInsets.only(bottom: Corner.sheet),
+              child: RichAttributionWidget(
+                // Opposite corner from the "my location" button.
+                alignment: Directionality.of(context) == TextDirection.rtl
+                    ? AttributionAlignment.bottomRight
+                    : AttributionAlignment.bottomLeft,
+                showFlutterMapAttribution: false,
+                attributions: [
+                  TextSourceAttribution(
+                    'OpenStreetMap contributors',
+                    onTap: () => launchUrl(
+                      Uri.parse('https://www.openstreetmap.org/copyright'),
+                    ),
+                  ),
+                  TextSourceAttribution(
+                    'CARTO',
+                    onTap: () =>
+                        launchUrl(Uri.parse('https://carto.com/attributions')),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        PositionedDirectional(
+          end: Gap.md,
+          bottom: Gap.md + Corner.sheet,
+          child: IconButton.filled(
+            tooltip: context.tr('Use my current location'),
+            constraints: const BoxConstraints.tightFor(
+              width: kTouchTarget,
+              height: kTouchTarget,
+            ),
+            onPressed: _locating ? null : _useMyLocation,
+            icon: _locating
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const AppIcon(AppIcons.myLocation, size: 22),
           ),
-          Expanded(child: _buildList()),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -369,8 +465,55 @@ class _MasjidScreenState extends State<MasjidScreen> {
     );
   }
 
-  Widget _buildList() {
-    final text = Theme.of(context).textTheme;
+  /// Every state scrolls with the sheet, so the map can always be uncovered.
+  Widget _buildList(ScrollController controller) {
+    final state = _buildState();
+    final km = _radius ~/ 1000;
+    // The selected masjid moves to the top instead of being shown twice.
+    final list = [
+      ?_selected,
+      for (final m in _items)
+        if (m.id != _selected?.id) m,
+    ];
+    return CustomScrollView(
+      controller: controller,
+      slivers: [
+        PinnedHeaderSliver(
+          child: _ListHeader(
+            title: state == null
+                ? '${_items.length} masajid within $km km'
+                : null,
+          ),
+        ),
+        if (state != null)
+          SliverFillRemaining(hasScrollBody: false, child: state)
+        else ...[
+          SliverList.builder(
+            itemCount: list.length,
+            itemBuilder: (context, i) {
+              final m = list[i];
+              return Column(
+                key: ValueKey(m.id),
+                children: [
+                  _MasjidRow(
+                    masjid: m,
+                    selected: m.id == _selected?.id,
+                    onTap: () => _select(m),
+                    onDirections: () => _directions(m),
+                  ),
+                  const Divider(indent: Gap.page, endIndent: Gap.page),
+                ],
+              );
+            },
+          ),
+          SliverToBoxAdapter(child: _buildMissing()),
+        ],
+      ],
+    );
+  }
+
+  /// Error, loading or empty; null when there are masajid to list.
+  Widget? _buildState() {
     if (_error != null) {
       return StateMessage(
         icon: AppIcons.map,
@@ -382,81 +525,94 @@ class _MasjidScreenState extends State<MasjidScreen> {
     }
     if (_loading) {
       return Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: Gap.md),
-              Text('Finding masajid…', style: text.bodyMedium),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: Gap.md),
+            Text(
+              'Finding masajid…',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ),
       );
     }
-    final km = _radius ~/ 1000;
-    if (_items.isEmpty) {
-      final wider = _radius < _radii.last;
-      return StateMessage(
-        icon: AppIcons.mosque,
-        title: 'No masjid found within $km km',
-        message: 'Some masajid are not on the map yet.',
-        primaryLabel: wider ? 'Show within ${_radii.last ~/ 1000} km' : null,
-        onPrimary: wider ? () => _setRadius(_radii.last) : null,
-        secondaryLabel: 'Add a missing masjid',
-        onSecondary: _reportMissing,
-      );
-    }
-    // The selected masjid moves to the top instead of being shown twice.
-    final list = [
-      ?_selected,
-      for (final m in _items.take(60))
-        if (m.id != _selected?.id) m,
-    ];
-    return ListView(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Gap.page,
-            Gap.md,
-            Gap.page,
-            Gap.xs,
-          ),
-          child: Text(
-            '${_items.length} masajid within $km km',
-            style: text.titleSmall,
-          ),
-        ),
-        for (final m in list) ...[
-          _MasjidRow(
-            masjid: m,
-            selected: m.id == _selected?.id,
-            onTap: () => _select(m),
-            onDirections: () => _directions(m),
-          ),
-          const Divider(indent: Gap.page, endIndent: Gap.page),
-        ],
-        Padding(
-          padding: const EdgeInsets.all(Gap.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Some masajid are not on the map yet.',
-                style: text.bodyMedium,
-              ),
-              const SizedBox(height: Gap.sm),
-              OutlinedButton(
-                onPressed: _reportMissing,
-                child: const Text('Add a missing masjid'),
-              ),
-            ],
-          ),
-        ),
-      ],
+    if (_items.isNotEmpty) return null;
+    final wider = _radius < _radii.last;
+    return StateMessage(
+      icon: AppIcons.mosque,
+      title: 'No masjid found within ${_radius ~/ 1000} km',
+      message: 'Some masajid are not on the map yet.',
+      primaryLabel: wider ? 'Show within ${_radii.last ~/ 1000} km' : null,
+      onPrimary: wider ? () => _setRadius(_radii.last) : null,
+      secondaryLabel: 'Add a missing masjid',
+      onSecondary: _reportMissing,
     );
   }
+
+  Widget _buildMissing() => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      Gap.page,
+      Gap.page,
+      Gap.page,
+      Gap.page + Gap.lg,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Some masajid are not on the map yet.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: Gap.sm),
+        OutlinedButton(
+          onPressed: _reportMissing,
+          child: const Text('Add a missing masjid'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Stays at the top of the list: the handle that shows it can be pulled, and
+/// how many masajid there are.
+class _ListHeader extends StatelessWidget {
+  const _ListHeader({this.title});
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Theme.of(context).scaffoldBackgroundColor,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+          child: Center(
+            child: Container(
+              width: Gap.xl + Gap.sm,
+              height: Gap.xs,
+              decoration: BoxDecoration(
+                color: AppColors.of(context).controlBorder,
+                borderRadius: BorderRadius.circular(Gap.xs / 2),
+              ),
+            ),
+          ),
+        ),
+        if (title case final title?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Gap.page,
+              Gap.xs,
+              Gap.page,
+              Gap.sm,
+            ),
+            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+          ),
+      ],
+    ),
+  );
 }
 
 class _MasjidRow extends StatelessWidget {
