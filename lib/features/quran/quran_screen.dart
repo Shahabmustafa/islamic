@@ -13,6 +13,7 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../shell.dart';
 import 'ayah_meaning.dart';
+import 'juz_quarters_sheet.dart';
 import 'mushaf_screen.dart';
 import 'search_results.dart';
 
@@ -140,7 +141,7 @@ class _JuzList extends StatelessWidget {
           title: 'Juz ${j.juz}',
           subtitle: 'From ${j.surah.englishName}, ayah ${j.ayah}',
           trailing: RowArabic(j.surah.shortArabicName),
-          onTap: () => openSurah(context, j.surah, ayah: j.ayah),
+          onTap: () => showJuzQuarters(context, repo, j.juz),
         );
       },
     );

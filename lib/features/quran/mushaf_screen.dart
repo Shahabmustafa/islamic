@@ -15,6 +15,7 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import 'audio_bar.dart';
 import 'ayah_actions.dart';
+import 'mushaf_ornament.dart';
 
 /// Opens the mushaf at an ayah, or at the page that was read last.
 void openMushaf(BuildContext context, {(int, int)? at}) {
@@ -145,7 +146,7 @@ class _MushafScreenState extends State<MushafScreen> {
     final playing = audio.surah == null || audio.ayahIndex == null
         ? null
         : audio.surah!.ayahs[audio.ayahIndex!].global;
-    final (surah, ayah) = layout.top(_page);
+    final (surah, _) = layout.top(_page);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -158,41 +159,26 @@ class _MushafScreenState extends State<MushafScreen> {
       body: SafeArea(
         top: false,
         bottom: audio.surah == null,
-        child: Column(
-          children: [
-            Expanded(
-              // A mushaf turns from right to left in every app language.
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: PageView.builder(
-                  controller: _pages,
-                  itemCount: layout.pageCount,
-                  onPageChanged: _onPage,
-                  itemBuilder: (_, i) => MushafPageView(
-                    key: ValueKey(i),
-                    lines: layout.page(i + 1),
-                    number: i + 1,
-                    playing: playing,
-                    onAyah: (a) => showAyahActions(
-                      context,
-                      context.read<QuranRepo>().surahOf(a),
-                      a,
-                    ),
-                  ),
-                ),
+        // A mushaf turns from right to left in every app language.
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: PageView.builder(
+            controller: _pages,
+            itemCount: layout.pageCount,
+            onPageChanged: _onPage,
+            itemBuilder: (_, i) => MushafPageView(
+              key: ValueKey(i),
+              lines: layout.page(i + 1),
+              top: layout.top(i + 1),
+              number: i + 1,
+              playing: playing,
+              onAyah: (a) => showAyahActions(
+                context,
+                context.read<QuranRepo>().surahOf(a),
+                a,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Gap.page,
-                vertical: Gap.xs,
-              ),
-              child: Text(
-                'Juz ${ayah.juz}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
       bottomNavigationBar: const AudioBar(addBottomInset: true),
@@ -200,18 +186,25 @@ class _MushafScreenState extends State<MushafScreen> {
   }
 }
 
-/// One page. Everything is sized from the width, so that the longest line fits
-/// and each line holds the same words as the printed page.
+/// One page, set like print: surah and juz above a patterned border, the text
+/// inside it and the page number on its lower edge.
+///
+/// Everything is sized from the width, so that the longest line fits and each
+/// line holds the same words as the printed page.
 class MushafPageView extends StatelessWidget {
   const MushafPageView({
     super.key,
     required this.lines,
+    required this.top,
     required this.number,
     required this.playing,
     required this.onAyah,
   });
 
   final List<MushafLine> lines;
+
+  /// Surah and ayah of the first word on the page.
+  final (Surah, Ayah) top;
   final int number;
 
   /// Global number of the ayah being recited.
@@ -222,60 +215,89 @@ class MushafPageView extends StatelessWidget {
   /// little smaller. Checked by test/mushaf_test.dart.
   static const double lineWidth = 18;
 
-  /// Leaves room for the marks above and below the letters.
-  static const double minLineHeight = 2;
-  static const double maxLineHeight = 2.7;
+  /// Row height at font size 1. At [_rowHeight] the letters and marks of
+  /// nearly every line stay between their two ruled lines; the highest waqf
+  /// signs need most of it. Below [_minRowHeight] they would look as if they
+  /// belonged to the line above, so the page scrolls instead.
+  static const double _rowHeight = 2.55;
+  static const double _minRowHeight = 2.3;
+  static const double _maxRowHeight = 3;
+
+  /// The text may get this much smaller so that the page fits the screen.
+  static const double _smallest = 0.88;
+
   static const double maxPageWidth = 640;
+
+  /// The border lies in the page margin, so the text keeps its full width.
+  static const double _borderInset = Gap.xs;
+  static const double _borderToText =
+      Gap.page - _borderInset - MushafOrnament.band;
+
+  static const double _headHeight = 28;
+
+  /// Height of the page without its lines.
+  static const double _fixedHeight =
+      _headHeight +
+      2 * (MushafOrnament.band + MushafOrnament.fineRuleInset) +
+      MushafOrnament.number / 2 +
+      Gap.xs;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
         final width = math.min(box.maxWidth - 2 * Gap.page, maxPageWidth);
-        final size = width / lineWidth;
-        final line = ((box.maxHeight - 2 * Gap.sm) / MushafLayout.linesPerPage)
-            .clamp(size * minLineHeight, size * maxLineHeight);
+        final full = width / lineWidth;
+        final row = (box.maxHeight - _fixedHeight) / MushafLayout.linesPerPage;
+        var size = (row / _rowHeight).clamp(full * _smallest, full).toDouble();
+        var line = math.min(row, size * _maxRowHeight);
+        if (line < size * _minRowHeight) {
+          size = full;
+          line = full * _rowHeight;
+        }
+        final height = math.max(
+          box.maxHeight,
+          _fixedHeight + line * MushafLayout.linesPerPage,
+        );
         return SingleChildScrollView(
-          // The marks above the first line reach over its edge.
-          padding: const EdgeInsets.symmetric(vertical: Gap.sm),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(0, box.maxHeight - 2 * Gap.sm),
-            ),
-            child: Center(
-              child: SizedBox(
-                width: width,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final l in lines)
-                      SizedBox(
-                        height: line.toDouble(),
-                        width: width,
-                        child: switch (l) {
-                          SurahTitleLine(:final surah) => Semantics(
-                            header: true,
-                            child: _Centered(
-                              surah.arabicName,
-                              size: size * 1.15,
-                              color: Theme.of(context).colorScheme.primary,
+          child: Center(
+            child: SizedBox(
+              width: width + 2 * (Gap.page - _borderInset),
+              height: height,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _head(context),
+                  Expanded(
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        Positioned.fill(
+                          bottom: MushafOrnament.number / 2,
+                          child: CustomPaint(
+                            painter: MushafFramePainter(
+                              OrnamentColors.of(context),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: MushafOrnament.band + _borderToText,
+                                vertical:
+                                    MushafOrnament.band +
+                                    MushafOrnament.fineRuleInset,
+                              ),
+                              child: _text(context, size, line, width),
                             ),
                           ),
-                          BismillahLine(:final text) => _Centered(
-                            text,
-                            size: size,
-                          ),
-                          TextLine(:final words) => _WordLine(
-                            words: words,
-                            size: size,
-                            width: width,
-                            playing: playing,
-                            onAyah: onAyah,
-                          ),
-                        },
-                      ),
-                  ],
-                ),
+                        ),
+                        // The app bar already reads out the page number.
+                        ExcludeSemantics(
+                          child: MushafPageNumber(arabicDigits(number)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Gap.xs),
+                ],
               ),
             ),
           ),
@@ -283,21 +305,117 @@ class MushafPageView extends StatelessWidget {
       },
     );
   }
-}
 
-class _Centered extends StatelessWidget {
-  const _Centered(this.text, {required this.size, this.color});
+  /// Surah on the right and juz on the left, as printed.
+  Widget _head(BuildContext context) {
+    final (surah, ayah) = top;
+    final color = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      label: context.tr('Juz ${ayah.juz}'),
+      excludeSemantics: true,
+      child: SizedBox(
+        height: _headHeight,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
+          child: Row(
+            textDirection: TextDirection.rtl,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              MushafLabel(surah.arabicName, size: 15, color: color),
+              MushafLabel(
+                'الجزء ${arabicDigits(ayah.juz)}',
+                size: 15,
+                color: color,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-  final String text;
-  final double size;
-  final Color? color;
+  Widget _text(BuildContext context, double size, double line, double width) {
+    Widget row(MushafLine l, [double stretch = 1]) => SizedBox(
+      height: line * stretch,
+      width: width,
+      child: switch (l) {
+        SurahTitleLine(:final surah) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: Gap.xs / 2),
+          child: _title(surah, size),
+        ),
+        BismillahLine(:final text) => MushafLabel(text, size: size),
+        TextLine(:final words) => _WordLine(
+          words: words,
+          size: size,
+          width: width,
+          playing: playing,
+          onAyah: onAyah,
+        ),
+      },
+    );
 
-  @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: ArabicText(text, size: size, color: color, height: 1.7),
+    // The two opening pages hold 8 lines. In print they are the most richly
+    // decorated ones, with a panel above and below the text.
+    if (lines case [
+      SurahTitleLine(:final surah),
+      ...final rest,
+    ] when lines.length < MushafLayout.linesPerPage) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(
+              height: line * 1.6,
+              width: width,
+              child: _title(surah, size),
+            ),
+            _ruled(context, rest, line * 1.2, [
+              for (final l in rest) row(l, 1.2),
+            ]),
+            ExcludeSemantics(
+              child: SizedBox(
+                height: line * 1.6,
+                width: width,
+                child: MushafPanel(
+                  'آياتها ${arabicDigits(surah.ayahs.length)}',
+                  size: size * 1.15,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Center(
+      child: _ruled(context, lines, line, [for (final l in lines) row(l)]),
+    );
+  }
+
+  /// Rows with a line under each of them. A surah panel has its own edges, so
+  /// it needs no line above or below it.
+  Widget _ruled(
+    BuildContext context,
+    List<MushafLine> lines,
+    double rowHeight,
+    List<Widget> rows,
+  ) => CustomPaint(
+    painter: MushafRulesPainter(
+      color: AppColors.of(context).controlBorder,
+      rowHeight: rowHeight,
+      overhang: _borderToText - MushafOrnament.fineRuleInset,
+      ruled: [
+        for (final (i, l) in lines.indexed)
+          l is! SurahTitleLine &&
+              (i == lines.length - 1 || lines[i + 1] is! SurahTitleLine),
+      ],
     ),
+    child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+  );
+
+  Widget _title(Surah surah, double size) => Semantics(
+    header: true,
+    child: MushafPanel(surah.arabicName, size: size * 1.15),
   );
 }
 
@@ -318,7 +436,8 @@ class _WordLine extends StatelessWidget {
   final ValueChanged<Ayah> onAyah;
 
   /// Wider gaps than this look like holes; such a line is centred instead.
-  static const double _widestGap = 1.1;
+  /// Measured in the full font size of the page.
+  static const double _widestGap = 1.4;
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +495,7 @@ class _WordLine extends StatelessWidget {
       final perUnit = probe.width - painter.width;
       probe.dispose();
       final spacing = perUnit > 0 ? free / perUnit : 0.0;
-      if (spacing <= size * _widestGap) {
+      if (spacing <= width / MushafPageView.lineWidth * _widestGap) {
         painter.dispose();
         painter = layout(fontSize, spacing);
       }
@@ -417,9 +536,13 @@ class MushafLinePainter extends CustomPainter {
   final TextPainter text;
   final double dx;
 
+  /// Marks reach further above the letters than below them, so the text stands
+  /// a little under the middle of its row.
+  static const double _center = 0.6;
+
   @override
   void paint(Canvas canvas, Size size) =>
-      text.paint(canvas, Offset(dx, (size.height - text.height) / 2));
+      text.paint(canvas, Offset(dx, size.height * _center - text.height / 2));
 
   @override
   bool shouldRepaint(MushafLinePainter old) => old.text != text || old.dx != dx;

@@ -30,6 +30,7 @@ import 'package:testing_project/features/prayer/prayer_screen.dart';
 import 'package:testing_project/features/qibla/qibla_screen.dart';
 import 'package:testing_project/features/quran/audio_bar.dart';
 import 'package:testing_project/features/quran/editions_screen.dart';
+import 'package:testing_project/features/quran/juz_quarters_sheet.dart';
 import 'package:testing_project/features/quran/mushaf_screen.dart';
 import 'package:testing_project/features/quran/now_playing_screen.dart';
 import 'package:testing_project/features/quran/quran_screen.dart';
@@ -150,6 +151,7 @@ void main() {
         onVibrate: (_) {},
       ),
     ),
+    'juz sheet': () => sheet((c) => showJuzQuarters(c, repo, 14)),
     'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
     'bead sheet': () =>
         sheet((c) => showBeadPicker(c, beadStyles.first)),
