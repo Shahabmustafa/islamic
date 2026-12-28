@@ -597,9 +597,6 @@ class AppSettings extends ChangeNotifier {
     _save(() {
       final marks = keys.map((k) => '${_dk(day)}:$k');
       value ? prayed.addAll(marks) : prayed.removeAll(marks.toList());
-      // Keep roughly the last 400 days only.
-      final cutoff = _dk(DateTime.now().subtract(const Duration(days: 400)));
-      prayed.removeWhere((e) => e.substring(0, 10).compareTo(cutoff) < 0);
       _p.setStringList('prayed', prayed.toList());
     });
     onPrayedChanged?.call();

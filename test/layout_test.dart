@@ -41,6 +41,7 @@ import 'package:testing_project/features/tools/hijri_screen.dart';
 import 'package:testing_project/features/tools/my_event_sheet.dart';
 import 'package:testing_project/features/tools/names_screen.dart';
 import 'package:testing_project/features/tools/qaza_screen.dart';
+import 'package:testing_project/features/tools/streak_screen.dart';
 import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
 import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
 import 'package:testing_project/features/tools/tasbih_feedback_sheet.dart';
@@ -118,6 +119,7 @@ void main() {
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
     'qaza': () => const QazaScreen(),
+    'streak': () => const StreakScreen(),
     'onboarding': () => const OnboardingScreen(),
     'city picker': () => tab(
       CityPicker(

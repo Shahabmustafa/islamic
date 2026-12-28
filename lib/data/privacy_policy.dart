@@ -140,8 +140,7 @@ const _en = <PrivacySection>[
   (
     title: 'How long it is kept, and how to delete it',
     body: [
-      'Everything stays until you delete it. The prayer tracker keeps about '
-          'the last 400 days.',
+      'Everything stays until you delete it.',
       'You can remove bookmarks, events and downloads in the app. To delete '
           'everything, uninstall the app, or on Android clear its storage in '
           'the phone\'s settings. You can also delete the backup in your '
@@ -223,7 +222,7 @@ const _ur = <PrivacySection>[
   (
     title: 'کب تک رہتا ہے، اور کیسے مٹائیں',
     body: [
-      'سب کچھ اس وقت تک رہتا ہے جب تک آپ خود نہ مٹائیں۔ نمازوں کا ریکارڈ تقریباً پچھلے 400 دن کا رہتا ہے۔',
+      'سب کچھ اس وقت تک رہتا ہے جب تک آپ خود نہ مٹائیں۔',
       'نشانات، ایونٹس اور ڈاؤن لوڈ آپ ایپ میں ہی ہٹا سکتے ہیں۔ سب کچھ مٹانے کے لیے ایپ ان انسٹال کریں، یا اینڈرائیڈ پر فون کی سیٹنگز میں ایپ کی اسٹوریج صاف کریں۔ بیک اپ آپ اپنے گوگل یا ایپل اکاؤنٹ سے بھی مٹا سکتے ہیں۔',
       'لوکیشن اور اطلاعات کی اجازت آپ فون کی سیٹنگز سے کسی بھی وقت واپس لے سکتے ہیں۔',
     ],
