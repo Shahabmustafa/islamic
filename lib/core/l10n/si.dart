@@ -199,6 +199,7 @@ const Map<String, String> siWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'QuranEnc.com වෙතින්, වෙනසක් නැතිව. සෑම සූරාවකටම පළමු වතාවට අන්තර්ජාලය අවශ්‍ය අතර පසුව දුරකථනයේ පවතී.',
   'Read without internet': 'අන්තර්ජාලය නැතිව කියවන්න',
   'Download': 'බාගන්න',
+  'Downloaded': 'බාගත කර ඇත',
   'Downloaded, works without internet': 'බාගත කර ඇත, අන්තර්ජාලය නැතිව ක්‍රියා කරයි',
   'Mushaf pages': 'මුස්හෆ් පිටු',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'ෆහද් රජු සංකීර්ණයේ මුස්හෆ් පේළි සැකැස්ම, quran.ws හි quran-text වෙතින් (CC BY 4.0).',

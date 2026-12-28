@@ -206,6 +206,7 @@ const Map<String, String> urWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'QuranEnc.com سے، بغیر کسی تبدیلی کے۔ ہر سورۃ کے لیے پہلی بار انٹرنیٹ چاہیے، پھر وہ آپ کے فون میں رہتی ہے۔',
   'Read without internet': 'انٹرنیٹ کے بغیر پڑھیں',
   'Download': 'ڈاؤن لوڈ کریں',
+  'Downloaded': 'ڈاؤن لوڈ ہو گئی',
   'Downloaded, works without internet': 'ڈاؤن لوڈ ہو گئی، انٹرنیٹ کے بغیر چلے گی',
   'Mushaf pages': 'مصحف کے صفحات',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'کنگ فہد کمپلیکس کے مصحف کی سطریں، quran.ws کے quran-text سے (CC BY 4.0)۔',

@@ -199,6 +199,7 @@ const Map<String, String> faWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'از QuranEnc.com، بدون تغییر. هر سوره بار نخست به اینترنت نیاز دارد و سپس در گوشی شما می‌ماند.',
   'Read without internet': 'خواندن بدون اینترنت',
   'Download': 'دانلود',
+  'Downloaded': 'دانلود شد',
   'Downloaded, works without internet': 'دانلود شد، بدون اینترنت کار می‌کند',
   'Mushaf pages': 'صفحه‌های مصحف',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'سطربندی مصحف مجمع ملک فهد از quran-text، وبگاه quran.ws (CC BY 4.0).',

@@ -11,6 +11,9 @@ class FakePlayerPlatform extends JustAudioPlatform {
   /// Queue positions the app asked for, by seeking or as the first item.
   final starts = <int?>[];
 
+  /// Positions within an ayah the app asked for.
+  final seeks = <Duration?>[];
+
   /// No internet: every load fails.
   bool failing = false;
 
@@ -95,6 +98,7 @@ class FakePlayer extends AudioPlayerPlatform {
   @override
   Future<SeekResponse> seek(SeekRequest r) async {
     platform.starts.add(r.index);
+    platform.seeks.add(r.position);
     emit(ProcessingStateMessage.ready, r.index ?? 0);
     return SeekResponse();
   }

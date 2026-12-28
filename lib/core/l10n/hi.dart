@@ -199,6 +199,7 @@ const Map<String, String> hiWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'QuranEnc.com से, बिना किसी बदलाव के। हर सूरह को पहली बार इंटरनेट चाहिए, फिर वह आपके फ़ोन में रहती है।',
   'Read without internet': 'बिना इंटरनेट पढ़ें',
   'Download': 'डाउनलोड करें',
+  'Downloaded': 'डाउनलोड हो गया',
   'Downloaded, works without internet': 'डाउनलोड हो गया, बिना इंटरनेट चलेगा',
   'Mushaf pages': 'मुस्हफ़ के पन्ने',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'किंग फ़हद कॉम्प्लेक्स के मुस्हफ़ की पंक्तियाँ, quran.ws के quran-text से (CC BY 4.0)।',

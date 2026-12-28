@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:testing_project/core/app_icon.dart';
 import 'package:testing_project/core/app_icons.dart';
+import 'package:testing_project/core/ayah_times.dart';
 import 'package:testing_project/core/l10n.dart';
 import 'package:testing_project/core/ui/app_theme.dart';
 import 'package:testing_project/core/ui/app_widgets.dart';
@@ -13,6 +14,20 @@ import 'package:testing_project/features/quran/now_playing_screen.dart';
 import 'package:testing_project/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
+
+/// Five recordings of 20 seconds: the Bismillah and four ayahs.
+class _SurahAudio extends FakeAudio {
+  _SurahAudio(super.s) {
+    timeline = SurahTimeline(List.filled(5, const Duration(seconds: 20)));
+  }
+  final asked = <Duration>[];
+
+  @override
+  int? ayahAtTime(Duration time) => timeline!.at(time).$1 - 1;
+
+  @override
+  Future<void> seekSurah(Duration time) async => asked.add(time);
+}
 
 void main() {
   final repo = loadRepo();
@@ -46,10 +61,59 @@ void main() {
         AppIcons.skipPreviousRounded,
         AppIcons.pause,
         AppIcons.skipNextRounded,
+        AppIcons.download,
       ]) {
         final r = tester.getRect(icon(a));
         expect(r.bottom <= size.height && r.top > 0, true, reason: '$a $size');
       }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('dragging the seek bar moves in the surah on release', (
+    tester,
+  ) async {
+    mockPlugins();
+    setScreen(tester, const Size(360, 780));
+    final audio = _SurahAudio(repo.surah(112));
+    await tester.pumpWidget(
+      app(
+        const NowPlayingScreen(),
+        settings: await makeSettings(),
+        repo: repo,
+        audio: audio,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('1:40'), findsOneWidget); // the whole surah
+
+    final bar = tester.getRect(find.byType(Slider));
+    final finger = await tester.startGesture(bar.centerLeft);
+    await finger.moveTo(bar.center);
+    await tester.pump();
+    expect(find.text('0:50'), findsOneWidget);
+    expect(find.text('2 / 4'), findsOneWidget); // the ayah it would land on
+    expect(audio.asked, isEmpty);
+    await finger.up();
+    await tester.pump();
+    expect(audio.asked.single.inSeconds, closeTo(50, 1));
+  });
+
+  testWidgets('player fits on a phone on its side', (tester) async {
+    mockPlugins();
+    for (final scale in [1.0, 1.5]) {
+      setScreen(tester, const Size(640, 360));
+      await tester.pumpWidget(
+        app(
+          const NowPlayingScreen(),
+          settings: await makeSettings(),
+          repo: repo,
+          audio: FakeAudio(repo.surah(3)),
+          textScale: scale,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     }
   });

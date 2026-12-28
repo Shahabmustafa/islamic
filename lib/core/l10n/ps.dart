@@ -199,6 +199,7 @@ const Map<String, String> psWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'له QuranEnc.com څخه، بې له بدلونه. هر سورة لومړی ځل انټرنېټ ته اړتیا لري او بیا ستاسو په ټلیفون کې پاتې کېږي.',
   'Read without internet': 'بې انټرنېټه لوستل',
   'Download': 'ډاونلوډ',
+  'Downloaded': 'ډاونلوډ شو',
   'Downloaded, works without internet': 'ډاونلوډ شو، بې انټرنېټه کار کوي',
   'Mushaf pages': 'د مصحف مخونه',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'د ملک فهد د مجمع د مصحف کرښې، د quran.ws له quran-text څخه (CC BY 4.0).',

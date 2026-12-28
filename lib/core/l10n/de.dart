@@ -197,6 +197,7 @@ const Map<String, String> deWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'Von QuranEnc.com, unverändert angezeigt. Jede Sure braucht beim ersten Mal Internet und bleibt dann auf deinem Handy.',
   'Read without internet': 'Ohne Internet lesen',
   'Download': 'Herunterladen',
+  'Downloaded': 'Heruntergeladen',
   'Downloaded, works without internet': 'Heruntergeladen, funktioniert ohne Internet',
   'Mushaf pages': 'Mushaf-Seiten',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'Zeilenumbrüche des Mushafs vom König-Fahd-Komplex aus quran-text von quran.ws (CC BY 4.0).',

@@ -197,6 +197,7 @@ const Map<String, String> idWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'Dari QuranEnc.com, ditampilkan tanpa perubahan. Setiap surah perlu internet saat pertama kali, lalu tersimpan di ponsel Anda.',
   'Read without internet': 'Baca tanpa internet',
   'Download': 'Unduh',
+  'Downloaded': 'Sudah diunduh',
   'Downloaded, works without internet': 'Sudah diunduh, berfungsi tanpa internet',
   'Mushaf pages': 'Halaman mushaf',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'Susunan baris mushaf Kompleks Raja Fahd dari quran-text oleh quran.ws (CC BY 4.0).',

@@ -197,6 +197,7 @@ const Map<String, String> haWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'Daga QuranEnc.com, ba tare da canji ba. Kowace sura tana buƙatar intanet a karon farko, sannan ta zauna a wayarka.',
   'Read without internet': 'Karanta ba tare da intanet ba',
   'Download': 'Sauke',
+  'Downloaded': 'An sauke',
   'Downloaded, works without internet': 'An sauke, yana aiki ba tare da intanet ba',
   'Mushaf pages': 'Shafukan mushafi',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'Tsarin layukan mushafin Cibiyar Sarki Fahd daga quran-text na quran.ws (CC BY 4.0).',

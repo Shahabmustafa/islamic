@@ -199,6 +199,7 @@ const Map<String, String> bnWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'QuranEnc.com থেকে, অপরিবর্তিত। প্রতিটি সূরার জন্য প্রথমবার ইন্টারনেট লাগে, এরপর তা ফোনেই থাকে।',
   'Read without internet': 'ইন্টারনেট ছাড়া পড়ুন',
   'Download': 'ডাউনলোড করুন',
+  'Downloaded': 'ডাউনলোড হয়েছে',
   'Downloaded, works without internet': 'ডাউনলোড হয়েছে, ইন্টারনেট ছাড়াই চলবে',
   'Mushaf pages': 'মুসহাফের পৃষ্ঠাসমূহ',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'কিং ফাহাদ কমপ্লেক্সের মুসহাফের লাইন, quran.ws-এর quran-text থেকে (CC BY 4.0)।',

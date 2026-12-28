@@ -9,6 +9,93 @@ import '../../core/recitation_downloads.dart';
 import '../../core/ui/app_theme.dart';
 import '../../data/reciters.dart';
 
+/// One of the actions under the player: an icon with its name below it.
+class PlayerAction extends StatelessWidget {
+  const PlayerAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.tooltip,
+  });
+  final Widget icon;
+  final String label;
+
+  /// Says more than [label] where that is short.
+  final String? tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: context.tr(tooltip ?? label),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.control),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.xs,
+              vertical: Gap.sm,
+            ),
+            child: Column(
+              children: [
+                IconTheme.merge(
+                  data: IconThemeData(size: Gap.xl, color: scheme.primary),
+                  child: SizedBox.square(
+                    dimension: Gap.xl,
+                    child: Center(child: icon),
+                  ),
+                ),
+                const SizedBox(height: Gap.xs),
+                // Long words, as in German, must not break in the middle.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: scheme.onSurface),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Says why the download stopped. Takes no space otherwise.
+class DownloadError extends StatelessWidget {
+  const DownloadError({super.key, required this.surah, required this.reciter});
+  final Surah surah;
+  final Reciter reciter;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = context.watch<RecitationDownloads>().status(reciter, surah);
+    if (status != DownloadStatus.failed) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.md),
+      child: Text(
+        'Download stopped. Check your internet and free storage.',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.error,
+        ),
+      ),
+    );
+  }
+}
+
 /// Saves the surah in this reciter's voice for listening without internet, and
 /// shows how far that is.
 class DownloadControl extends StatelessWidget {
@@ -46,81 +133,53 @@ class DownloadControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!RecitationDownloads.supported) return const SizedBox.shrink();
     final downloads = context.watch<RecitationDownloads>();
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final status = downloads.status(reciter, surah);
+    void start() => downloads.download(reciter, surah);
 
-    switch (status) {
+    switch (downloads.status(reciter, surah)) {
       case DownloadStatus.none:
-        return Center(
-          child: OutlinedButton.icon(
-            onPressed: () => downloads.download(reciter, surah),
-            icon: const AppIcon(AppIcons.download, size: 20),
-            label: const Text('Download surah'),
-          ),
+        return PlayerAction(
+          icon: const AppIcon(AppIcons.download),
+          label: 'Download',
+          tooltip: 'Download surah',
+          onTap: start,
         );
       case DownloadStatus.downloading:
         final done = downloads.completed(reciter, surah);
         final total = downloads.total(surah);
-        return Column(
-          children: [
-            LinearProgressIndicator(
-              value: done / total,
-              color: scheme.primary,
-              backgroundColor: AppColors.of(context).hairline,
-              semanticsLabel: context.tr('Downloading'),
-            ),
-            const SizedBox(height: Gap.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Downloading, $done of $total',
-                    style: text.bodyMedium,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => downloads.cancel(reciter, surah),
-                  child: const Text('Cancel'),
-                ),
-              ],
-            ),
-          ],
+        return PlayerAction(
+          icon: Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: done / total,
+                strokeWidth: 2.5,
+                color: scheme.primary,
+                backgroundColor: AppColors.of(context).hairline,
+              ),
+              const Center(child: AppIcon(AppIcons.close, size: 12)),
+            ],
+          ),
+          // LRM keeps the order of the numbers in right-to-left languages.
+          label: '\u200E$done / $total',
+          tooltip:
+              '${context.tr('Downloading, $done of $total')}. '
+              '${context.tr('Cancel')}',
+          onTap: () => downloads.cancel(reciter, surah),
         );
       case DownloadStatus.failed:
-        return Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Download stopped. Check your internet and free storage.',
-                style: text.bodyMedium?.copyWith(color: scheme.error),
-              ),
-            ),
-            const SizedBox(width: Gap.sm),
-            TextButton(
-              onPressed: () => downloads.download(reciter, surah),
-              child: const Text('Try again'),
-            ),
-          ],
+        return PlayerAction(
+          icon: AppIcon(AppIcons.download, color: scheme.error),
+          label: 'Try again',
+          onTap: start,
         );
       case DownloadStatus.done:
-        return Row(
-          children: [
-            AppIcon(AppIcons.checkCircle, size: 20, color: scheme.primary),
-            const SizedBox(width: Gap.sm),
-            Expanded(
-              child: Text(
-                'Downloaded, plays without internet',
-                style: text.bodyMedium,
-              ),
-            ),
-            TextButton(
-              onPressed: () => _confirmRemove(context, downloads),
-              child: const Text('Remove'),
-            ),
-          ],
+        return PlayerAction(
+          icon: const AppIcon(AppIcons.checkCircle),
+          label: 'Downloaded',
+          tooltip: 'Downloaded, plays without internet',
+          onTap: () => _confirmRemove(context, downloads),
         );
     }
   }

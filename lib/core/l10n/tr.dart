@@ -197,6 +197,7 @@ const Map<String, String> trWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': "QuranEnc.com'dan, değiştirilmeden. Her sure ilk seferinde internet ister, sonra telefonunuzda kalır.",
   'Read without internet': 'İnternetsiz oku',
   'Download': 'İndir',
+  'Downloaded': 'İndirildi',
   'Downloaded, works without internet': 'İndirildi, internetsiz çalışır',
   'Mushaf pages': 'Mushaf sayfaları',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': "Kral Fehd Kompleksi mushafının satır düzeni, quran.ws'in quran-text verisinden (CC BY 4.0).",

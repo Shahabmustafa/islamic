@@ -197,6 +197,7 @@ const Map<String, String> msWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'Daripada QuranEnc.com, dipaparkan tanpa perubahan. Setiap surah perlu internet kali pertama dan kemudian kekal dalam telefon anda.',
   'Read without internet': 'Baca tanpa internet',
   'Download': 'Muat turun',
+  'Downloaded': 'Dimuat turun',
   'Downloaded, works without internet': 'Dimuat turun, berfungsi tanpa internet',
   'Mushaf pages': 'Halaman mushaf',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'Susunan baris mushaf Kompleks Raja Fahd daripada quran-text oleh quran.ws (CC BY 4.0).',

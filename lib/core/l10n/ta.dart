@@ -199,6 +199,7 @@ const Map<String, String> taWords = {
   'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.': 'QuranEnc.com-இலிருந்து, மாற்றமின்றி. ஒவ்வொரு சூராவுக்கும் முதல் முறை இணையம் தேவை, பின் போனிலேயே இருக்கும்.',
   'Read without internet': 'இணையமின்றி வாசிக்க',
   'Download': 'பதிவிறக்கு',
+  'Downloaded': 'பதிவிறக்கப்பட்டது',
   'Downloaded, works without internet': 'பதிவிறக்கப்பட்டது, இணையமின்றி இயங்கும்',
   'Mushaf pages': 'முஸ்ஹஃப் பக்கங்கள்',
   'Line breaks of the King Fahd Complex mushaf from quran-text by quran.ws (CC BY 4.0).': 'மன்னர் ஃபஹ்த் வளாக முஸ்ஹஃபின் வரி அமைப்பு, quran.ws-இன் quran-text-இலிருந்து (CC BY 4.0).',
