@@ -95,8 +95,6 @@ flutter:
     - assets/reciters/
     - assets/ayah_times/
     - assets/sounds/
-    # Add with the recordings, see nameRecordingsReady in lib/data/names.dart:
-    # - assets/names/v1/
 
   fonts:
     # Bundled because not every phone has a font registered as "Roboto".

@@ -1001,8 +1001,6 @@ class NameRow extends StatelessWidget {
     required this.transliteration,
     required this.meaning,
     required this.arabic,
-    this.selected = false,
-    this.onTap,
   });
 
   final int number;
@@ -1010,23 +1008,10 @@ class NameRow extends StatelessWidget {
   final String meaning;
   final String arabic;
 
-  /// True for the name being recited.
-  final bool selected;
-  final VoidCallback? onTap;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Semantics(
-      button: onTap != null,
-      selected: selected,
-      child: Material(
-        color: selected
-            ? AppColors.of(context).selectedRow
-            : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: 4),
       child: Row(
         children: [
@@ -1053,9 +1038,6 @@ class NameRow extends StatelessWidget {
           RowArabic(arabic, size: 25),
         ],
       ),
-    ),
-        ),
-      ),
     );
   }
 }
@@ -1071,12 +1053,10 @@ class MiniPlayer extends StatelessWidget {
     required this.onPrevious,
     required this.onPlayPause,
     required this.onNext,
-    this.onClose,
+    required this.onClose,
     this.onTap,
     this.error,
     this.addBottomInset = false,
-    this.previousLabel = 'Previous ayah',
-    this.nextLabel = 'Next ayah',
   });
 
   final String title;
@@ -1086,9 +1066,7 @@ class MiniPlayer extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback onPlayPause;
   final VoidCallback? onNext;
-
-  /// Without it the player has no close button.
-  final VoidCallback? onClose;
+  final VoidCallback onClose;
 
   /// Opens the full player.
   final VoidCallback? onTap;
@@ -1099,9 +1077,6 @@ class MiniPlayer extends StatelessWidget {
   /// True on the Surah screen, where no tab bar sits below the player.
   final bool addBottomInset;
 
-  final String previousLabel;
-  final String nextLabel;
-
   /// Narrowest title, before the system font scale, that is still readable.
   static const double _minTitle = 110;
 
@@ -1110,7 +1085,7 @@ class MiniPlayer extends StatelessWidget {
     final colors = AppColors.of(context);
     // On a small phone or with a large font "previous" gives its place to the
     // title. The full player always has it.
-    final buttons = kTouchTarget * (onClose == null ? 3 : 4);
+    const buttons = kTouchTarget * 4;
     final titleRoom =
         MediaQuery.sizeOf(context).width - Gap.page - Gap.xs - buttons;
     final showPrevious =
@@ -1170,7 +1145,7 @@ class MiniPlayer extends StatelessWidget {
                     if (showPrevious)
                       _PlayerButton(
                         icon: AppIcons.skipPreviousRounded,
-                        label: previousLabel,
+                        label: 'Previous ayah',
                         onPressed: onPrevious,
                       ),
                     if (isLoading)
@@ -1198,19 +1173,16 @@ class MiniPlayer extends StatelessWidget {
                       ),
                     _PlayerButton(
                       icon: AppIcons.skipNextRounded,
-                      label: nextLabel,
+                      label: 'Next ayah',
                       onPressed: onNext,
                     ),
                   ],
                 ),
-                if (onClose != null)
-                  _PlayerButton(
-                    icon: AppIcons.close,
-                    label: 'Stop recitation',
-                    onPressed: onClose,
-                  )
-                else
-                  const SizedBox(width: Gap.md),
+                _PlayerButton(
+                  icon: AppIcons.close,
+                  label: 'Stop recitation',
+                  onPressed: onClose,
+                ),
               ],
             ),
           ),
