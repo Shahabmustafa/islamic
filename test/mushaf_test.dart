@@ -222,6 +222,15 @@ void main() {
           final line = tester.getRect(find.byElementPredicate((x) => x == e));
           expect(inside.contains(line.topLeft), true, reason: 'page $p');
           expect(inside.contains(line.bottomRight), true, reason: 'page $p');
+          // Lower rows would put waqf signs above the ruled line, where they
+          // seem to belong to the line before.
+          final text =
+              ((e.widget as CustomPaint).painter! as MushafLinePainter).text;
+          expect(
+            line.height / text.text!.style!.fontSize!,
+            greaterThanOrEqualTo(2.29),
+            reason: 'page $p',
+          );
         }
         for (final e in find.byType(RichText).evaluate()) {
           final box = e.renderObject! as RenderParagraph;

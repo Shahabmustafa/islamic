@@ -215,9 +215,17 @@ class MushafPageView extends StatelessWidget {
   /// little smaller. Checked by test/mushaf_test.dart.
   static const double lineWidth = 18;
 
-  /// Leaves room for the marks above and below the letters.
-  static const double minLineHeight = 2;
-  static const double maxLineHeight = 2.7;
+  /// Row height at font size 1. At [_rowHeight] the letters and marks of
+  /// nearly every line stay between their two ruled lines; the highest waqf
+  /// signs need most of it. Below [_minRowHeight] they would look as if they
+  /// belonged to the line above, so the page scrolls instead.
+  static const double _rowHeight = 2.55;
+  static const double _minRowHeight = 2.3;
+  static const double _maxRowHeight = 3;
+
+  /// The text may get this much smaller so that the page fits the screen.
+  static const double _smallest = 0.88;
+
   static const double maxPageWidth = 640;
 
   /// The border lies in the page margin, so the text keeps its full width.
@@ -227,13 +235,10 @@ class MushafPageView extends StatelessWidget {
 
   static const double _headHeight = 28;
 
-  /// The marks of the first and last line reach over the edge of the line.
-  static const double _textPadding = Gap.md;
-
   /// Height of the page without its lines.
   static const double _fixedHeight =
       _headHeight +
-      2 * (MushafOrnament.band + _textPadding) +
+      2 * (MushafOrnament.band + MushafOrnament.fineRuleInset) +
       MushafOrnament.number / 2 +
       Gap.xs;
 
@@ -242,11 +247,14 @@ class MushafPageView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final width = math.min(box.maxWidth - 2 * Gap.page, maxPageWidth);
-        final size = width / lineWidth;
-        final line =
-            ((box.maxHeight - _fixedHeight) / MushafLayout.linesPerPage)
-                .clamp(size * minLineHeight, size * maxLineHeight)
-                .toDouble();
+        final full = width / lineWidth;
+        final row = (box.maxHeight - _fixedHeight) / MushafLayout.linesPerPage;
+        var size = (row / _rowHeight).clamp(full * _smallest, full).toDouble();
+        var line = math.min(row, size * _maxRowHeight);
+        if (line < size * _minRowHeight) {
+          size = full;
+          line = full * _rowHeight;
+        }
         final height = math.max(
           box.maxHeight,
           _fixedHeight + line * MushafLayout.linesPerPage,
@@ -273,7 +281,9 @@ class MushafPageView extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: MushafOrnament.band + _borderToText,
-                                vertical: MushafOrnament.band + _textPadding,
+                                vertical:
+                                    MushafOrnament.band +
+                                    MushafOrnament.fineRuleInset,
                               ),
                               child: _text(context, size, line, width),
                             ),
@@ -330,7 +340,7 @@ class MushafPageView extends StatelessWidget {
       width: width,
       child: switch (l) {
         SurahTitleLine(:final surah) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1),
+          padding: const EdgeInsets.symmetric(vertical: Gap.xs / 2),
           child: _title(surah, size),
         ),
         BismillahLine(:final text) => MushafLabel(text, size: size),
@@ -350,33 +360,58 @@ class MushafPageView extends StatelessWidget {
       SurahTitleLine(:final surah),
       ...final rest,
     ] when lines.length < MushafLayout.linesPerPage) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          SizedBox(
-            height: line * 1.6,
-            width: width,
-            child: _title(surah, size),
-          ),
-          Column(children: [for (final l in rest) row(l, 1.3)]),
-          ExcludeSemantics(
-            child: SizedBox(
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(
               height: line * 1.6,
               width: width,
-              child: MushafPanel(
-                'آياتها ${arabicDigits(surah.ayahs.length)}',
-                size: size * 1.15,
+              child: _title(surah, size),
+            ),
+            _ruled(context, rest, line * 1.2, [
+              for (final l in rest) row(l, 1.2),
+            ]),
+            ExcludeSemantics(
+              child: SizedBox(
+                height: line * 1.6,
+                width: width,
+                child: MushafPanel(
+                  'آياتها ${arabicDigits(surah.ayahs.length)}',
+                  size: size * 1.15,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     }
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [for (final l in lines) row(l)],
+    return Center(
+      child: _ruled(context, lines, line, [for (final l in lines) row(l)]),
     );
   }
+
+  /// Rows with a line under each of them. A surah panel has its own edges, so
+  /// it needs no line above or below it.
+  Widget _ruled(
+    BuildContext context,
+    List<MushafLine> lines,
+    double rowHeight,
+    List<Widget> rows,
+  ) => CustomPaint(
+    painter: MushafRulesPainter(
+      color: AppColors.of(context).controlBorder,
+      rowHeight: rowHeight,
+      overhang: _borderToText - MushafOrnament.fineRuleInset,
+      ruled: [
+        for (final (i, l) in lines.indexed)
+          l is! SurahTitleLine &&
+              (i == lines.length - 1 || lines[i + 1] is! SurahTitleLine),
+      ],
+    ),
+    child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+  );
 
   Widget _title(Surah surah, double size) => Semantics(
     header: true,
@@ -401,7 +436,8 @@ class _WordLine extends StatelessWidget {
   final ValueChanged<Ayah> onAyah;
 
   /// Wider gaps than this look like holes; such a line is centred instead.
-  static const double _widestGap = 1.1;
+  /// Measured in the full font size of the page.
+  static const double _widestGap = 1.4;
 
   @override
   Widget build(BuildContext context) {
@@ -459,7 +495,7 @@ class _WordLine extends StatelessWidget {
       final perUnit = probe.width - painter.width;
       probe.dispose();
       final spacing = perUnit > 0 ? free / perUnit : 0.0;
-      if (spacing <= size * _widestGap) {
+      if (spacing <= width / MushafPageView.lineWidth * _widestGap) {
         painter.dispose();
         painter = layout(fontSize, spacing);
       }
@@ -500,9 +536,13 @@ class MushafLinePainter extends CustomPainter {
   final TextPainter text;
   final double dx;
 
+  /// Marks reach further above the letters than below them, so the text stands
+  /// a little under the middle of its row.
+  static const double _center = 0.6;
+
   @override
   void paint(Canvas canvas, Size size) =>
-      text.paint(canvas, Offset(dx, (size.height - text.height) / 2));
+      text.paint(canvas, Offset(dx, size.height * _center - text.height / 2));
 
   @override
   bool shouldRepaint(MushafLinePainter old) => old.text != text || old.dx != dx;

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Text;
 
 import '../../core/ui/app_theme.dart';
@@ -16,6 +17,9 @@ abstract final class MushafOrnament {
 
   static const double rule = 1;
   static const double fineRule = 0.6;
+
+  /// Distance from the band to the fine rule inside it.
+  static const double fineRuleInset = 2.5;
 }
 
 /// The three colors of an illuminated page.
@@ -138,7 +142,10 @@ class MushafFramePainter extends CustomPainter {
         colors.line(MushafOrnament.rule),
       )
       ..drawRect(inner, colors.line(MushafOrnament.rule))
-      ..drawRect(inner.deflate(2.5), colors.line(MushafOrnament.fineRule));
+      ..drawRect(
+        inner.deflate(MushafOrnament.fineRuleInset),
+        colors.line(MushafOrnament.fineRule),
+      );
 
     void side(Offset from, double turn, double length) {
       canvas
@@ -167,6 +174,49 @@ class MushafFramePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MushafFramePainter old) => old.colors != colors;
+}
+
+/// The ruled lines under the text. They lie behind it, so that a mark that
+/// reaches over the edge of its line stays whole.
+class MushafRulesPainter extends CustomPainter {
+  const MushafRulesPainter({
+    required this.color,
+    required this.rowHeight,
+    required this.ruled,
+    required this.overhang,
+  });
+
+  final Color color;
+  final double rowHeight;
+
+  /// For each row from the top, whether a line is drawn under it.
+  final List<bool> ruled;
+
+  /// How far the lines run past the text, to meet the border.
+  final double overhang;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = MushafOrnament.fineRule;
+    for (final (i, on) in ruled.indexed) {
+      if (!on) continue;
+      final y = rowHeight * (i + 1);
+      canvas.drawLine(
+        Offset(-overhang, y),
+        Offset(size.width + overhang, y),
+        pen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(MushafRulesPainter old) =>
+      old.color != color ||
+      old.rowHeight != rowHeight ||
+      old.overhang != overhang ||
+      !listEquals(old.ruled, ruled);
 }
 
 /// The panel that opens a surah. [text] stands on paper in the middle.
