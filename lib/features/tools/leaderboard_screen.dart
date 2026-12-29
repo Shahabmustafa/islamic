@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/semantics.dart';
@@ -10,6 +9,7 @@ import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/auth/account.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/leaderboard/leaderboard.dart';
 import '../../core/prayer_streak.dart';
@@ -18,7 +18,9 @@ import '../../core/sync/account_sync.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../account/login_screen.dart';
-import 'leaderboard_name_sheet.dart';
+import 'arch_border.dart';
+import 'profile_screen.dart';
+import 'profile_sheet.dart';
 
 /// The way to the [LeaderboardScreen], on Home and on the streak screen.
 class LeaderboardRow extends StatelessWidget {
@@ -36,9 +38,9 @@ class LeaderboardRow extends StatelessWidget {
   );
 }
 
-void openLeaderboard(BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen()),
-);
+void openLeaderboard(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen()));
 
 /// The 100 longest prayer streaks, and the user's own place.
 class LeaderboardScreen extends StatefulWidget {
@@ -105,13 +107,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     });
   }
 
-  LeaderboardEntry? get _me =>
-      _entries?.where((e) => e.isMe).firstOrNull;
+  LeaderboardEntry? get _me => _entries?.where((e) => e.isMe).firstOrNull;
 
-  Future<void> _editName() async {
-    if (await showLeaderboardNameSheet(context, name: _me?.name)) {
-      await _load();
-    }
+  Future<void> _join() async {
+    if (await showProfileSheet(context)) await _load();
+  }
+
+  Future<void> _openProfile(LeaderboardEntry e) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileScreen(id: e.profileId, clock: widget.clock),
+      ),
+    );
+    // The user may have changed their name there.
+    if (e.isMe) await _load();
   }
 
   Future<void> _leave() async {
@@ -180,15 +189,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           : _BottomBar(
               child: me == null
                   ? FilledButton(
-                      onPressed: _editName,
+                      onPressed: _join,
                       child: const Text('Join the leaderboard'),
                     )
                   : _MyPlace(
                       me: me,
-                      atRisk: prayerStreakAt(
-                        context.watch<AppSettings>(),
-                        widget.clock(),
-                      ).isBroken,
+                      atRisk:
+                          prayerStreakAt(
+                            context.watch<AppSettings>(),
+                            widget.clock(),
+                          ).status !=
+                          StreakStatus.counted,
                       onTap: me.place == null ? null : _showMyRow,
                     ),
             ),
@@ -201,7 +212,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     onSelected: (action) => action(),
     itemBuilder: (context) => [
       for (final (label, action) in [
-        ('Change name', _editName),
+        if (_me case final me?) ('Your profile', () => _openProfile(me)),
         ('Leave the leaderboard', _leave),
       ])
         PopupMenuItem(
@@ -218,10 +229,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         icon: AppIcons.leaderboard,
         picture: const _EmptyPodium(),
         title: LoginFeature.leaderboard.reason,
-        message: 'Days in a row with all five prayers',
+        message: 'Days in a row with at least one prayer',
         primaryLabel: 'Log in',
-        onPrimary: () =>
-            openLogin(context, feature: LoginFeature.leaderboard),
+        onPrimary: () => openLogin(context, feature: LoginFeature.leaderboard),
       );
     }
     if (_error case final error?) {
@@ -246,7 +256,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         icon: AppIcons.leaderboard,
         picture: const _EmptyPodium(),
         title: 'Nobody is on the list yet',
-        message: 'Pray all five prayers today to get on the list',
+        message: 'Pray today to get on the list',
       );
     }
     final rows = listed.skip(3).toList();
@@ -260,24 +270,27 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Gap.page,
-                0,
-                Gap.page,
-                Gap.xl,
-              ),
+              padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
               child: Text(
-                'Days in a row with all five prayers',
+                'Top 100 streaks',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Gap.page),
-              child: _Podium(listed.take(3).toList(), myKey: _myRow),
+              child: _Podium(
+                listed.take(3).toList(),
+                myKey: _myRow,
+                onOpen: _openProfile,
+              ),
             ),
             for (final (i, e) in rows.indexed) ...[
               if (i > 0) const Divider(indent: Gap.page, endIndent: Gap.page),
-              _Row(e, key: e.isMe ? _myRow : null),
+              _Row(
+                e,
+                key: e.isMe ? _myRow : null,
+                onTap: () => _openProfile(e),
+              ),
             ],
           ],
         ),
@@ -286,21 +299,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }
 }
 
-String _days(LeaderboardEntry e) => e.days == 1 ? '1 day' : '${e.days} days';
-
 /// The first three in arches like those of a mosque, the first in the highest.
 class _Podium extends StatefulWidget {
-  const _Podium(this.top, {required this.myKey});
+  const _Podium(this.top, {required this.myKey, required this.onOpen});
 
   final List<LeaderboardEntry> top;
   final Key myKey;
+  final ValueChanged<LeaderboardEntry> onOpen;
 
   @override
   State<_Podium> createState() => _PodiumState();
 }
 
-class _PodiumState extends State<_Podium>
-    with SingleTickerProviderStateMixin {
+class _PodiumState extends State<_Podium> with SingleTickerProviderStateMixin {
   late final _rise = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -366,7 +377,11 @@ class _PodiumState extends State<_Podium>
         position: offset,
         child: Semantics(
           sortKey: OrdinalSortKey(n.toDouble()),
-          child: _Arch(entry, key: entry.isMe ? widget.myKey : null),
+          child: _Arch(
+            entry,
+            key: entry.isMe ? widget.myKey : null,
+            onTap: () => widget.onOpen(entry),
+          ),
         ),
       ),
     );
@@ -397,7 +412,7 @@ class _EmptyPodium extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: colors.brandCard,
-                      shape: const _ArchBorder(),
+                      shape: const ArchBorder(),
                     ),
                     child: Center(
                       child: w.Text(
@@ -421,144 +436,120 @@ class _EmptyPodium extends StatelessWidget {
 }
 
 class _Arch extends StatelessWidget {
-  const _Arch(this.entry, {super.key});
+  const _Arch(this.entry, {super.key, required this.onTap});
 
   final LeaderboardEntry entry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
-      child: Container(
-        decoration: ShapeDecoration(
-          color: colors.brandCard,
-          shape: _ArchBorder(
-            side: entry.isMe
-                ? BorderSide(color: colors.goldOnBrandCard, width: 3)
-                : BorderSide.none,
-          ),
+      child: Material(
+        color: colors.brandCard,
+        clipBehavior: Clip.antiAlias,
+        shape: ArchBorder(
+          side: entry.isMe
+              ? BorderSide(color: colors.goldOnBrandCard, width: 3)
+              : BorderSide.none,
         ),
-        // Keeps the place below the point, where the arch is wide enough.
-        padding: const EdgeInsets.fromLTRB(Gap.sm, 44, Gap.sm, Gap.lg),
-        child: Column(
-          children: [
-            w.Text(
-              '${entry.place}',
-              style: (entry.place == 1 ? text.displayMedium : text.headlineMedium)
-                  ?.copyWith(
-                    fontFamily: AppTheme.displayFont,
-                    fontWeight: FontWeight.w700,
-                    color: colors.goldOnBrandCard,
-                  ),
-            ),
-            const SizedBox(height: Gap.xs),
-            // Shrinks a long name: a word must not break in the narrow arch.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: w.Text(
-                _twoLines(entry.name),
-                softWrap: false,
-                textAlign: TextAlign.center,
-                textDirection: _directionOf(entry.name),
-                style: text.titleSmall?.copyWith(color: Colors.white),
-              ),
-            ),
-            const SizedBox(height: Gap.xs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                _days(entry),
-                softWrap: false,
-                style: text.bodyMedium?.copyWith(
-                  color: colors.onBrandCardMuted,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            // Keeps the place below the point, where the arch is wide enough.
+            padding: const EdgeInsets.fromLTRB(Gap.sm, 44, Gap.sm, Gap.lg),
+            child: Column(
+              children: [
+                w.Text(
+                  '${entry.place}',
+                  style:
+                      (entry.place == 1
+                              ? text.displayMedium
+                              : text.headlineMedium)
+                          ?.copyWith(
+                            fontFamily: AppTheme.displayFont,
+                            fontWeight: FontWeight.w700,
+                            color: colors.goldOnBrandCard,
+                          ),
                 ),
-              ),
+                const SizedBox(height: Gap.xs),
+                // Shrinks a long name: a word must not break in the narrow arch.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: w.Text(
+                    _twoLines(entry.name),
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    textDirection: nameDirection(entry.name),
+                    style: text.titleSmall?.copyWith(color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: Gap.xs),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Streak(
+                    entry.days,
+                    flame: colors.goldOnBrandCard,
+                    style: text.titleSmall?.copyWith(
+                      color: colors.goldOnBrandCard,
+                    ),
+                  ),
+                ),
+                if (entry.prayers case final prayers?)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      fmtPrayers(prayers),
+                      softWrap: false,
+                      style: text.bodySmall?.copyWith(
+                        color: colors.onBrandCardMuted,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// A pointed arch that stands on the ground.
-class _ArchBorder extends ShapeBorder {
-  const _ArchBorder({this.side = BorderSide.none});
-
-  final BorderSide side;
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  Path _path(Rect r) {
-    // Where the straight sides end and the curves begin.
-    final spring = r.top + math.min(r.width * 0.62, r.height * 0.6);
-    final rise = spring - r.top;
-    return Path()
-      ..moveTo(r.left, r.bottom)
-      ..lineTo(r.left, spring)
-      ..cubicTo(
-        r.left,
-        spring - rise * 0.6,
-        r.center.dx - r.width * 0.16,
-        r.top + rise * 0.18,
-        r.center.dx,
-        r.top,
-      )
-      ..cubicTo(
-        r.center.dx + r.width * 0.16,
-        r.top + rise * 0.18,
-        r.right,
-        spring - rise * 0.6,
-        r.right,
-        spring,
-      )
-      ..lineTo(r.right, r.bottom)
-      ..close();
-  }
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => _path(rect);
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    if (side == BorderSide.none) return;
-    canvas.drawPath(_path(rect.deflate(side.width / 2)), side.toPaint());
-  }
-
-  @override
-  ShapeBorder scale(double t) => _ArchBorder(side: side.scale(t));
-}
-
 class _Row extends StatelessWidget {
-  const _Row(this.entry, {super.key});
+  const _Row(this.entry, {super.key, required this.onTap});
 
   final LeaderboardEntry entry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return MergeSemantics(
-      child: Container(
-        color: entry.isMe ? AppColors.of(context).selectedRow : null,
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(
-          horizontal: Gap.page,
-          vertical: Gap.sm,
-        ),
-        child: _placeNameDays(
-          context,
-          entry,
-          name: _Name(
-            entry.name,
-            style: text.bodyLarge?.copyWith(
-              color: entry.isMe ? scheme.primary : null,
-              fontWeight: entry.isMe ? FontWeight.w600 : null,
+      child: Material(
+        color: entry.isMe
+            ? AppColors.of(context).selectedRow
+            : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.page,
+              vertical: Gap.sm,
+            ),
+            child: _placeNameDays(
+              context,
+              entry,
+              name: _Name(
+                entry.name,
+                style: text.bodyLarge?.copyWith(
+                  color: entry.isMe ? scheme.primary : null,
+                  fontWeight: entry.isMe ? FontWeight.w600 : null,
+                ),
+              ),
+              opens: true,
             ),
           ),
         ),
@@ -580,20 +571,12 @@ class _Name extends StatelessWidget {
     name,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    textDirection: _directionOf(name),
+    textDirection: nameDirection(name),
     textAlign: Directionality.of(context) == TextDirection.rtl
         ? TextAlign.right
         : TextAlign.left,
     style: style,
   );
-}
-
-TextDirection _directionOf(String name) {
-  // The first letter decides: Arabic script and Hebrew run from the right.
-  final letter = RegExp(r'\p{L}', unicode: true).stringMatch(name) ?? '';
-  return RegExp(r'[\u0590-\u08FF\uFB1D-\uFEFC]').hasMatch(letter)
-      ? TextDirection.rtl
-      : TextDirection.ltr;
 }
 
 /// Breaks a name of several words at the space nearest to its middle.
@@ -607,11 +590,37 @@ String _twoLines(String name) {
   return name.replaceRange(spaces.first, spaces.first + 1, '\n');
 }
 
+/// The streak with the flame that stands for it on Home.
+class _Streak extends StatelessWidget {
+  const _Streak(this.days, {required this.flame, this.style});
+
+  final int days;
+  final Color flame;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AppIcon(AppIcons.flame, size: 16, color: flame),
+      const SizedBox(width: Gap.xs),
+      Flexible(
+        child: Text(
+          '${fmtCount(days)} streak',
+          textAlign: TextAlign.end,
+          style: style,
+        ),
+      ),
+    ],
+  );
+}
+
 /// The columns of [_Row] and [_MyPlace], so that both line up.
 Widget _placeNameDays(
   BuildContext context,
   LeaderboardEntry e, {
   required Widget name,
+  bool opens = false,
 }) {
   final text = Theme.of(context).textTheme;
   return Row(
@@ -636,13 +645,35 @@ Widget _placeNameDays(
       Expanded(child: name),
       if (e.days > 0) ...[
         const SizedBox(width: Gap.md),
-        Text(
-          _days(e),
-          style: text.titleSmall?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+        ConstrainedBox(
+          // Leaves room for the name when the system font is large.
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _Streak(
+                e.days,
+                flame: Theme.of(context).colorScheme.primary,
+                style: text.titleSmall?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (e.prayers case final prayers?)
+                Text(
+                  fmtPrayers(prayers),
+                  textAlign: TextAlign.end,
+                  style: text.bodySmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
           ),
         ),
       ],
+      if (opens) ...[const SizedBox(width: Gap.sm), const Chev()],
     ],
   );
 }
@@ -679,7 +710,7 @@ class _MyPlace extends StatelessWidget {
 
   final LeaderboardEntry me;
 
-  /// A prayer was missed that can still be ticked today.
+  /// No prayer of today is marked yet.
   final bool atRisk;
   final VoidCallback? onTap;
 
@@ -701,9 +732,9 @@ class _MyPlace extends StatelessWidget {
                 _Name(me.name, style: text.titleSmall),
                 Text(
                   me.place == null
-                      ? 'Pray all five prayers today to get on the list'
+                      ? 'Pray today to get on the list'
                       : atRisk
-                      ? 'Tick your missed prayers today to keep your place'
+                      ? 'Pray today to keep your place'
                       : 'Your place',
                   style: text.bodySmall,
                 ),

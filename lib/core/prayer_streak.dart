@@ -6,40 +6,31 @@ enum StreakStatus {
   /// Nothing to count yet.
   none,
 
-  /// Alive, and today is not complete yet.
+  /// Alive, and no prayer of today is marked yet.
   open,
 
-  /// All five prayers of today are marked.
-  complete,
+  /// A prayer of today is marked, so today is counted.
+  counted,
 
-  /// Alive after midnight: Isha of yesterday is not marked, but its time lasts
-  /// until Fajr.
+  /// Alive after midnight: no prayer of yesterday is marked, but the time of
+  /// its Isha lasts until Fajr.
   ishaOpen,
 
-  /// A prayer of today ended without a mark.
-  brokenToday,
-
-  /// Yesterday ended with a prayer that was not marked.
-  brokenYesterday,
+  /// Yesterday ended without a single mark.
+  broken,
 }
 
-/// Days in a row on which all five prayers were marked.
+/// Days in a row on which at least one prayer was marked.
 ///
-/// One prayer whose time ends without a mark breaks it at once. A mark made
-/// later, for a prayer that was prayed on time, brings it back: today's on Home
-/// and yesterday's until today is over.
+/// Only a day without any mark breaks it, once the time of its Isha is over. A
+/// mark made later, for a prayer that was prayed, brings it back.
 class PrayerStreak {
-  const PrayerStreak(this.status, this.days, [this.missed = const []]);
+  const PrayerStreak(this.status, this.days);
 
   final StreakStatus status;
   final int days;
 
-  /// Keys of the prayers that broke it, or that are still open for yesterday.
-  final List<String> missed;
-
-  bool get isBroken =>
-      status == StreakStatus.brokenToday ||
-      status == StreakStatus.brokenYesterday;
+  bool get isBroken => status == StreakStatus.broken;
 
   /// One line for the launcher widget, empty when there is nothing to show.
   String get label => isBroken
@@ -62,10 +53,10 @@ Map<String, DateTime> _ends(AppSettings s, DateTime day) {
   ).ends.map((key, wall) => MapEntry(key, wall.subtract(offset)));
 }
 
-/// Complete days in a row, ending with [day].
+/// Days in a row with a mark, ending with [day].
 int _run(AppSettings s, DateTime day) {
   var n = 0;
-  while (s.prayedCount(_addDays(day, -n)) == 5) {
+  while (s.prayedCount(_addDays(day, -n)) > 0) {
     n++;
   }
   return n;
@@ -74,49 +65,24 @@ int _run(AppSettings s, DateTime day) {
 PrayerStreak prayerStreakAt(AppSettings s, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final yesterday = _addDays(today, -1);
-  List<String> unmarked(DateTime day) => [
-    for (final k in prayerKeys)
-      if (!s.isPrayed(day, k)) k,
-  ];
 
-  final openYesterday = unmarked(yesterday);
-  final ishaOpen =
-      openYesterday.length == 1 &&
-      openYesterday.single == 'isha' &&
-      now.isBefore(_ends(s, yesterday)['isha']!);
-  final before = _run(s, ishaOpen ? _addDays(yesterday, -1) : yesterday);
+  final untilToday = _run(s, today);
+  if (untilToday > 0) return PrayerStreak(StreakStatus.counted, untilToday);
 
-  final openToday = unmarked(today);
-  if (openToday.isEmpty) {
-    return PrayerStreak(StreakStatus.complete, before + 1);
+  final untilYesterday = _run(s, yesterday);
+  if (untilYesterday > 0) {
+    return PrayerStreak(StreakStatus.open, untilYesterday);
   }
-  final ends = _ends(s, today);
-  final missed = [
-    for (final k in openToday)
-      if (!ends[k]!.isAfter(now)) k,
-  ];
-  if (missed.isNotEmpty && before > 0) {
-    return PrayerStreak(StreakStatus.brokenToday, 0, missed);
-  }
-  if (ishaOpen) {
-    return PrayerStreak(StreakStatus.ishaOpen, before, openYesterday);
-  }
-  if (openYesterday.isNotEmpty &&
-      (openYesterday.length < 5 || _run(s, _addDays(yesterday, -1)) > 0)) {
-    return PrayerStreak(StreakStatus.brokenYesterday, 0, openYesterday);
-  }
-  return PrayerStreak(
-    before > 0 ? StreakStatus.open : StreakStatus.none,
-    before,
-  );
+
+  final before = _run(s, _addDays(yesterday, -1));
+  if (before == 0) return const PrayerStreak(StreakStatus.none, 0);
+  return now.isBefore(_ends(s, yesterday)['isha']!)
+      ? PrayerStreak(StreakStatus.ishaOpen, before)
+      : const PrayerStreak(StreakStatus.broken, 0);
 }
 
-/// The streak as the leaderboard counts it: its last complete day, and until
+/// The streak as the leaderboard counts it: its last day with a mark, and until
 /// when it stands without another one. Null when there is none.
-///
-/// The list is kinder than [prayerStreakAt]: a missed mark takes a user off it
-/// only when the whole day is over. Many tick their prayers in the evening, and
-/// would otherwise leave the list every morning.
 ({DateTime lastDay, DateTime until})? listedStreak(
   AppSettings s,
   DateTime now,
@@ -125,7 +91,7 @@ PrayerStreak prayerStreakAt(AppSettings s, DateTime now) {
   // Two days back: Isha of yesterday can still be prayed after midnight.
   for (var back = 0; back <= 2; back++) {
     final day = _addDays(today, -back);
-    if (s.prayedCount(day) < prayerKeys.length) continue;
+    if (s.prayedCount(day) == 0) continue;
     final until = _ends(s, _addDays(day, 1))['isha']!;
     return until.isAfter(now) ? (lastDay: day, until: until) : null;
   }
@@ -181,16 +147,13 @@ class PrayerHistory {
       final order = _order(day, mark.substring(11));
       if (_first == null || order.compareTo(_first!) < 0) _first = order;
     }
-    final full = [
-      for (final e in counts.entries)
-        if (e.value == prayerKeys.length) DateTime.parse(e.key),
-    ]..sort();
+    final days = [for (final day in counts.keys) DateTime.parse(day)]..sort();
     var run = 0;
-    for (final (i, day) in full.indexed) {
-      run = i > 0 && _addDays(full[i - 1], 1) == day ? run + 1 : 1;
+    for (final (i, day) in days.indexed) {
+      run = i > 0 && _addDays(days[i - 1], 1) == day ? run + 1 : 1;
       if (run > longest) longest = run;
     }
-    points = full.length;
+    points = counts.values.where((n) => n == prayerKeys.length).length;
   }
 
   final AppSettings _s;
@@ -202,8 +165,11 @@ class PrayerHistory {
   /// One for every day with all five prayers.
   late final int points;
 
-  /// Most days in a row.
+  /// Most days in a row with at least one prayer.
   int longest = 0;
+
+  /// Every prayer ever marked.
+  int get total => _s.prayed.length;
 
   late final DateTime today = DateTime(_now.year, _now.month, _now.day);
   late final _todayTimes = computePrayerDay(_s, today);

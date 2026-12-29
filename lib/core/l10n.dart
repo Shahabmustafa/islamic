@@ -112,9 +112,6 @@ String _plural(String value, List<String> forms) {
   return one ? forms.first : forms.last;
 }
 
-/// A list such as "Fajr, Asr", with each word and the comma translated.
-String _list(String s) => s.split(', ').map(tr).join(tr(', '));
-
 /// Drop-in replacement for [w.Text] that translates its string into the current language.
 class Text extends StatelessWidget {
   const Text(
@@ -263,9 +260,11 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^(\d+)/5 prayed$'), (m) => _fill('{0}/5 prayed', [m[1]!])),
   (RegExp(r'^(\d+) prayed, (\d+) qaza$'), (m) => _fill('{0} prayed, {1} qaza', [m[1]!, m[2]!])),
   (RegExp(r'^(\d+)-day streak$'), (m) => _fill('{0}-day streak', [m[1]!])),
-  (RegExp(r'^Mark all five today to make it (\d+) days\.$'), (m) => _fill('Mark all five today to make it {0} days.', [m[1]!])),
-  (RegExp(r'^Not marked in time: (.+)\. If you prayed on time, tick it above\.$'), (m) => _fill('Not marked in time: {0}. If you prayed on time, tick it above.', [_list(m[1]!)])),
-  (RegExp(r'^Not marked yesterday: (.+)\.$'), (m) => _fill('Not marked yesterday: {0}.', [_list(m[1]!)])),
+  (RegExp(r'^Mark one prayer today to make it (\d+) days\.$'), (m) => _fill('Mark one prayer today to make it {0} days.', [m[1]!])),
+  (RegExp(r'^([\d,]+) streak$'), (m) => _fill('{0} streak', [m[1]!])),
+  (RegExp(r'^([\d,]+) prayers?$'), (m) => _fill('{0} prayers', [m[1]!])),
+  (RegExp(r'^([\d,]+) prayers? in total$'), (m) => _fill('{0} prayers in total', [m[1]!])),
+  (RegExp(r'^Place (\d+) on the leaderboard$'), (m) => _fill('Place {0} on the leaderboard', [m[1]!])),
   (RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in Settings\. Times can differ from your local masjid by a few minutes\.$'), (m) => _fill('{0} · {1} Asr. Change in Settings. Times can differ from your local masjid by a few minutes.', [_tokens(m[1]!), tr(m[2]!)])),
 ];
 

@@ -7,31 +7,32 @@ import '../../core/leaderboard/leaderboard.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 
-/// Asks for the name that others see. [name] is the present one, or null for a
-/// user who joins now. Returns true when it was saved.
-Future<bool> showLeaderboardNameSheet(
+/// Asks what others see of the user. [profile] is the present one, or null for
+/// a user who joins now. Returns true when it was saved.
+Future<bool> showProfileSheet(
   BuildContext context, {
-  String? name,
+  UserProfile? profile,
 }) async =>
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _NameSheet(name: name),
+      builder: (_) => _ProfileSheet(profile: profile),
     ) ??
     false;
 
-class _NameSheet extends StatefulWidget {
-  const _NameSheet({this.name});
+class _ProfileSheet extends StatefulWidget {
+  const _ProfileSheet({this.profile});
 
-  final String? name;
+  final UserProfile? profile;
 
   @override
-  State<_NameSheet> createState() => _NameSheetState();
+  State<_ProfileSheet> createState() => _ProfileSheetState();
 }
 
-class _NameSheetState extends State<_NameSheet> {
-  late final _name = TextEditingController(text: widget.name);
+class _ProfileSheetState extends State<_ProfileSheet> {
+  late final _name = TextEditingController(text: widget.profile?.name);
+  late bool _sharesTotals = widget.profile?.sharesTotals ?? true;
   bool _busy = false;
   String? _error;
 
@@ -41,13 +42,15 @@ class _NameSheetState extends State<_NameSheet> {
     super.dispose();
   }
 
+  void _setSharesTotals(bool value) => setState(() => _sharesTotals = value);
+
   Future<void> _save() async {
     if (_busy) return;
     final name = Leaderboard.cleanName(_name.text);
     if (name == null) {
       setState(
-        () => _error =
-            'Use 2 to 20 letters. No links, emails or phone numbers.',
+        () =>
+            _error = 'Use 2 to 20 letters. No links, emails or phone numbers.',
       );
       return;
     }
@@ -57,7 +60,7 @@ class _NameSheetState extends State<_NameSheet> {
       _error = null;
     });
     try {
-      await board.join(name);
+      await board.saveProfile(name, sharesTotals: _sharesTotals);
       if (mounted) Navigator.pop(context, true);
     } on AuthFailure catch (e) {
       if (!mounted) return;
@@ -71,7 +74,7 @@ class _NameSheetState extends State<_NameSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final joining = widget.name == null;
+    final joining = widget.profile == null;
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         bottom:
@@ -82,7 +85,7 @@ class _NameSheetState extends State<_NameSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(joining ? 'Join the leaderboard' : 'Change name'),
+          SheetHeader(joining ? 'Join the leaderboard' : 'Edit profile'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Gap.page),
             child: Column(
@@ -110,8 +113,22 @@ class _NameSheetState extends State<_NameSheet> {
                   ),
                 ),
                 const SizedBox(height: Gap.sm),
+                MergeSemantics(
+                  child: AppRow(
+                    title: 'Show my prayer totals',
+                    subtitle:
+                        'Total prayers, longest streak and days with all five prayers',
+                    horizontalPadding: 0,
+                    trailing: Switch(
+                      value: _sharesTotals,
+                      onChanged: _setSharesTotals,
+                    ),
+                    onTap: () => _setSharesTotals(!_sharesTotals),
+                  ),
+                ),
+                const SizedBox(height: Gap.sm),
                 Text(
-                  'Everyone who is logged in can see this name and your streak. Your email and prayer record stay private.',
+                  'Everyone who is logged in can see your name and streak, and the totals if you show them. Your email and which prayers you marked stay private.',
                   style: text.bodyMedium,
                 ),
                 const SizedBox(height: Gap.page),
