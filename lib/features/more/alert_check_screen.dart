@@ -58,7 +58,8 @@ class AlertProblemNotice extends StatelessWidget {
 /// The steps that keep alerts alive on phones that close apps to save battery.
 @visibleForTesting
 List<String> batterySteps(String manufacturer) {
-  const unrestricted = 'Settings > Apps > Noorvia > Battery: choose Unrestricted';
+  const unrestricted =
+      'Settings > Apps > Noorvia > Battery: choose Unrestricted';
   return switch (manufacturer.toLowerCase()) {
     'samsung' => const [
       'Settings > Battery > Background usage limits > Never sleeping apps: add Noorvia',
@@ -278,9 +279,9 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
           )
         // iOS has no page to open from here; the subtitle says what is wrong.
         : _android
-        ? OutlinedButton(
+        ? SmallButton(
+            label: 'Fix',
             onPressed: () => PrayerAlarms.openSettings(page),
-            child: const Text('Fix'),
           )
         : null,
   );

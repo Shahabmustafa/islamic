@@ -5,8 +5,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../app_icon.dart';
 import '../app_icons.dart';
 import '../l10n.dart';
+import 'app_buttons.dart';
 import 'app_theme.dart';
 import 'quran_text.dart';
+
+export 'app_buttons.dart';
 
 /// The only widget that should draw Arabic text.
 class ArabicText extends StatelessWidget {
@@ -134,6 +137,11 @@ class UrduText extends StatelessWidget {
   }
 }
 
+/// Room that a scrolling screen leaves below its content. On the tab screens
+/// this covers the floating tab bar and player, which lie over the content.
+double bottomInset(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom;
+
 /// Title of every bottom sheet.
 class SheetHeader extends StatelessWidget {
   const SheetHeader(this.title, {super.key});
@@ -179,14 +187,15 @@ class TabHeader extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(
         Gap.page,
         Gap.sm,
-        Gap.sm,
+        Gap.page,
         Gap.sm,
       ),
       child: Row(
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+              // The rest is enough for a city name at a large font size.
+              maxWidth: MediaQuery.sizeOf(context).width * 0.42,
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -205,17 +214,11 @@ class TabHeader extends StatelessWidget {
                 ? const SizedBox(height: 48)
                 : Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton.icon(
+                    child: SmallButton(
+                      icon: AppIcons.place,
+                      label: locationName!,
+                      maxLines: 1,
                       onPressed: onLocationTap,
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      icon: const AppIcon(AppIcons.place, size: 18),
-                      label: Text(
-                        locationName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
                     ),
                   ),
           ),
@@ -316,7 +319,11 @@ class RowList extends StatelessWidget {
 /// A tool in a [ToolGrid].
 @immutable
 class ToolItem {
-  const ToolItem({required this.icon, required this.label, required this.onTap});
+  const ToolItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   /// One of [AppIcons].
   final String icon;
@@ -421,11 +428,7 @@ class ToolGrid extends StatelessWidget {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(height: Gap.sm),
-                Text(
-                  item.label,
-                  textAlign: TextAlign.center,
-                  style: style,
-                ),
+                Text(item.label, textAlign: TextAlign.center, style: style),
               ],
             ),
           ),
@@ -559,18 +562,21 @@ class CountryFlag extends StatelessWidget {
   }
 }
 
-/// Equal-width choices: theme, radius (one selected) or prayers (many).
+/// Equal-width choices. One of them, such as the theme, is a [SegmentTrack];
+/// with [multiple], such as the prayers, each choice is a button of its own.
 class ChoiceRow extends StatelessWidget {
   const ChoiceRow({
     super.key,
     required this.labels,
     required this.selected,
     required this.onTap,
+    this.multiple = false,
   });
 
   final List<String> labels;
   final Set<int> selected;
   final ValueChanged<int> onTap;
+  final bool multiple;
 
   static const double _space = 6;
   static const double _inset = Gap.xs;
@@ -601,10 +607,49 @@ class ChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
+      if (!multiple) return _track(context, box.maxWidth / labels.length);
       final gaps = _space * (labels.length - 1);
       final cell = (box.maxWidth - gaps) / labels.length;
       return _row(context, _fontSize(context, cell));
     },
+  );
+
+  Widget _track(BuildContext context, double cell) => SizedBox(
+    height: kTouchTarget,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeSemantics(
+          child: SegmentTrack(
+            labels: labels,
+            index: selected.firstOrNull ?? -1,
+            style: _style(context, _fontSize(context, cell - 2 * _inset)),
+          ),
+        ),
+        Material(
+          type: MaterialType.transparency,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, label) in labels.indexed)
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    inMutuallyExclusiveGroup: true,
+                    selected: selected.contains(i),
+                    label: context.tr(label),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Corner.control),
+                      onTap: () => onTap(i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _row(BuildContext context, double fontSize) {
@@ -619,9 +664,7 @@ class ChoiceRow extends StatelessWidget {
               button: true,
               selected: selected.contains(i),
               child: Material(
-                color: selected.contains(i)
-                    ? scheme.primary
-                    : Colors.transparent,
+                color: selected.contains(i) ? scheme.primary : scheme.surface,
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Corner.control),
@@ -707,10 +750,7 @@ class PrayerTimesList extends StatelessWidget {
     return RowGroup(
       children: [
         for (final e in entries)
-          _PrayerRow(
-            entry: e,
-            highlighted: hasNext ? e.isNext : e.isCurrent,
-          ),
+          _PrayerRow(entry: e, highlighted: hasNext ? e.isNext : e.isCurrent),
       ],
     );
   }
@@ -811,60 +851,6 @@ class _PrayerRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Minus, a number and plus. Used for Hijri days and prayer minutes.
-class ValueStepper extends StatelessWidget {
-  const ValueStepper({
-    super.key,
-    required this.label,
-    this.onMinus,
-    this.onPlus,
-    this.numberWidth = 24,
-  });
-
-  final String label;
-
-  /// null disables the button.
-  final VoidCallback? onMinus, onPlus;
-  final double numberWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final border = AppColors.of(context).controlBorder;
-    Widget button(String label, String icon, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: context.tr(label),
-          constraints: const BoxConstraints.tightFor(
-            width: kTouchTarget,
-            height: kTouchTarget,
-          ),
-          onPressed: onPressed,
-          icon: AppIcon(
-            icon,
-            size: 24,
-            color: onPressed == null ? border : scheme.primary,
-          ),
-        );
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button('Decrease', AppIcons.removeCircleOutline, onMinus),
-          SizedBox(
-            width: numberWidth,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, style: Theme.of(context).textTheme.titleSmall),
-            ),
-          ),
-          button('Increase', AppIcons.add, onPlus),
-        ],
       ),
     );
   }
@@ -1026,16 +1012,6 @@ class StepBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(String label, String icon, VoidCallback? onPressed) =>
-        IconButton(
-          tooltip: context.tr(label),
-          constraints: const BoxConstraints.tightFor(
-            width: kTouchTarget,
-            height: kTouchTarget,
-          ),
-          onPressed: onPressed,
-          icon: AppIcon(icon),
-        );
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.of(context).hairline)),
@@ -1044,12 +1020,16 @@ class StepBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Gap.sm,
+            horizontal: Gap.lg,
             vertical: Gap.xs,
           ),
           child: Row(
             children: [
-              button(previousLabel, chevStart(context), onPrevious),
+              AppIconButton(
+                tooltip: previousLabel,
+                icon: chevStart(context),
+                onPressed: onPrevious,
+              ),
               Expanded(
                 child: Text(
                   label,
@@ -1059,7 +1039,11 @@ class StepBar extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ),
-              button(nextLabel, chevEnd(context), onNext),
+              AppIconButton(
+                tooltip: nextLabel,
+                icon: chevEnd(context),
+                onPressed: onNext,
+              ),
             ],
           ),
         ),
@@ -1293,6 +1277,7 @@ class MiniPlayer extends StatelessWidget {
     this.onTap,
     this.error,
     this.addBottomInset = false,
+    this.floating = false,
   });
 
   final String title;
@@ -1313,6 +1298,9 @@ class MiniPlayer extends StatelessWidget {
   /// True on the Surah screen, where no tab bar sits below the player.
   final bool addBottomInset;
 
+  /// True above the floating tab bar: rounded, and inside the page margins.
+  final bool floating;
+
   /// Narrowest title, before the system font scale, that is still readable.
   static const double _minTitle = 110;
 
@@ -1322,24 +1310,28 @@ class MiniPlayer extends StatelessWidget {
     // On a small phone or with a large font "previous" gives its place to the
     // title. The full player always has it.
     const buttons = kTouchTarget * 4;
+    final start = floating ? Gap.md : Gap.page;
     final titleRoom =
-        MediaQuery.sizeOf(context).width - Gap.page - Gap.xs - buttons;
+        MediaQuery.sizeOf(context).width -
+        (floating ? Gap.page * 2 : 0) -
+        start -
+        Gap.xs -
+        buttons;
     final showPrevious =
         titleRoom >= MediaQuery.textScalerOf(context).scale(_minTitle);
     return Material(
       color: colors.brandCard,
+      elevation: floating ? kFloatingElevation : 0,
+      shadowColor: Colors.black54,
+      borderRadius: floating ? BorderRadius.circular(Corner.sheet) : null,
+      clipBehavior: floating ? Clip.antiAlias : Clip.none,
       child: InkWell(
         onTap: onTap,
         child: SafeArea(
           top: false,
           bottom: addBottomInset,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Gap.page,
-              10,
-              Gap.xs,
-              10,
-            ),
+            padding: EdgeInsetsDirectional.fromSTEB(start, 10, Gap.xs, 10),
             child: Row(
               children: [
                 Expanded(
@@ -1488,7 +1480,9 @@ class StateMessage extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Gap.page),
+        padding: const EdgeInsets.all(
+          Gap.page,
+        ).copyWith(bottom: Gap.page + bottomInset(context)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

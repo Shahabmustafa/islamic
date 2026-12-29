@@ -18,9 +18,7 @@ class EditionsScreen extends StatelessWidget {
     final s = context.watch<AppSettings>();
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const ScreenTitle('Translations and tafseer'),
-      ),
+      appBar: AppBar(title: const ScreenTitle('Translations and tafseer')),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -142,12 +140,12 @@ class _Offline extends StatelessWidget {
           )
         : ('Read without internet', 'Download', () => texts.download(edition));
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(Gap.lg, 0, Gap.sm, Gap.xs),
+      padding: const EdgeInsetsDirectional.fromSTEB(Gap.lg, 0, Gap.lg, Gap.xs),
       child: Row(
         children: [
           Expanded(child: Text(label, style: style)),
           const SizedBox(width: Gap.sm),
-          TextButton(onPressed: run, child: Text(button)),
+          SmallButton(label: button, onPressed: run),
         ],
       ),
     );

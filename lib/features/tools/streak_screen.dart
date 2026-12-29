@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/auth/account.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -95,10 +94,11 @@ class _StreakScreenState extends State<StreakScreen> {
             const SizedBox(height: Gap.lg),
             Row(
               children: [
-                IconButton(
-                  tooltip: context.tr('Previous month'),
+                AppIconButton(
+                  tooltip: 'Previous month',
+                  flush: AppIconButton.toStart,
                   onPressed: () => _shift(-1),
-                  icon: AppIcon(chevStart(context)),
+                  icon: chevStart(context),
                 ),
                 Expanded(
                   child: Column(
@@ -116,10 +116,11 @@ class _StreakScreenState extends State<StreakScreen> {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: context.tr('Next month'),
+                AppIconButton(
+                  tooltip: 'Next month',
+                  flush: AppIconButton.toEnd,
                   onPressed: isLastMonth ? null : () => _shift(1),
-                  icon: AppIcon(chevEnd(context)),
+                  icon: chevEnd(context),
                 ),
               ],
             ),

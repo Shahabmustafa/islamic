@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/hadith_repo.dart';
 import '../../core/l10n.dart';
@@ -81,16 +80,12 @@ class _HadithScreenState extends State<HadithScreen> {
       appBar: AppBar(
         title: const ScreenTitle('Hadith'),
         actions: [
-          IconButton(
-            tooltip: context.tr('Copy'),
-            constraints: const BoxConstraints.tightFor(
-              width: kTouchTarget,
-              height: kTouchTarget,
-            ),
+          AppIconButton(
+            tooltip: 'Copy',
+            icon: AppIcons.copy,
             onPressed: () => _copy(code),
-            icon: AppIcon(AppIcons.copy, color: colors.muted),
           ),
-          const SizedBox(width: Gap.sm),
+          const SizedBox(width: Gap.lg),
         ],
       ),
       body: ListView(
@@ -144,12 +139,10 @@ class _HadithScreenState extends State<HadithScreen> {
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              // Starts at the page margin, like the text above it.
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: SmallButton(
+              label: 'View on HadeethEnc.com',
               onPressed: () =>
                   launchUrl(_page(code), mode: LaunchMode.externalApplication),
-              child: const Text('View on HadeethEnc.com'),
             ),
           ),
         ],

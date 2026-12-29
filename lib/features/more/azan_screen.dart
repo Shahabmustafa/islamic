@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
-import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
@@ -77,19 +75,11 @@ class AzanScreen extends StatelessWidget {
           : s.voiceFor(key).title,
       trailing: off
           ? const Chev()
-          : IconButton(
-              tooltip: context.tr(muted ? 'Unmute' : 'Mute'),
-              constraints: const BoxConstraints.tightFor(
-                width: kTouchTarget,
-                height: kTouchTarget,
-              ),
+          : AppIconButton(
+              tooltip: muted ? 'Unmute' : 'Mute',
+              icon: muted ? AppIcons.volumeOff : AppIcons.volumeUp,
+              color: muted ? AppColors.of(context).muted : null,
               onPressed: () => s.setPrayerMuted(key, !muted),
-              icon: AppIcon(
-                muted ? AppIcons.volumeOff : AppIcons.volumeUp,
-                color: muted
-                    ? AppColors.of(context).muted
-                    : Theme.of(context).colorScheme.primary,
-              ),
             ),
       onTap: () => showTakbirPicker(context, prayer: (key: key, name: name)),
     );

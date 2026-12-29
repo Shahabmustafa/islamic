@@ -70,14 +70,11 @@ class _QuranScreenState extends State<QuranScreen> {
       children: [
         TabHeader(
           title: 'Quran',
-          action: TextButton.icon(
+          action: SmallButton(
+            icon: AppIcons.menuBookOutlined,
+            label: 'Mushaf',
+            maxLines: 1,
             onPressed: () => openMushaf(context),
-            icon: const AppIcon(AppIcons.menuBookOutlined, size: 20),
-            label: const Text(
-              'Mushaf',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
           ),
         ),
         TextTabs(
@@ -135,7 +132,7 @@ class _QuranScreenState extends State<QuranScreen> {
     };
     final top = last == null ? 0 : 1;
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
+      padding: EdgeInsets.only(bottom: Gap.lg + bottomInset(context)),
       itemCount: repo.surahs.length + top,
       separatorBuilder: (_, i) => i < top
           ? const SizedBox(height: Gap.sm)
@@ -179,7 +176,7 @@ class _JuzList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
+      padding: EdgeInsets.only(bottom: Gap.lg + bottomInset(context)),
       itemCount: repo.juzStarts.length,
       separatorBuilder: (_, _) =>
           const Divider(indent: Gap.page, endIndent: Gap.page),
@@ -244,7 +241,9 @@ class _BookmarkList extends StatelessWidget {
               ),
             ),
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: Gap.lg)),
+        SliverToBoxAdapter(
+          child: SizedBox(height: Gap.lg + bottomInset(context)),
+        ),
       ],
     );
   }
@@ -263,7 +262,7 @@ class _BookmarkList extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(
           Gap.page,
           Gap.sm,
-          Gap.sm,
+          Gap.lg,
           Gap.sm,
         ),
         child: Row(
@@ -288,16 +287,9 @@ class _BookmarkList extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: context.tr('Remove bookmark'),
-              constraints: const BoxConstraints.tightFor(
-                width: kTouchTarget,
-                height: kTouchTarget,
-              ),
-              icon: AppIcon(
-                AppIcons.deleteOutline,
-                color: AppColors.of(context).muted,
-              ),
+            AppIconButton(
+              tooltip: 'Remove bookmark',
+              icon: AppIcons.deleteOutline,
               onPressed: () => settings.toggleBookmark(sur.number, n),
             ),
           ],

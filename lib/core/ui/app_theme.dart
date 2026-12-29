@@ -14,10 +14,13 @@ abstract final class Gap {
 /// Smallest comfortable touch target.
 const double kTouchTarget = 48;
 
+/// Shadow of the bars that lie over the content.
+const double kFloatingElevation = 3;
+
 abstract final class Corner {
   static const double control = 10; // buttons, chips, fields
   static const double group = 12; // grouped lists and cards
-  static const double sheet = 20; // bottom sheets
+  static const double sheet = 20; // bottom sheets and floating bars
 }
 
 /// Brand colors that ColorScheme has no slot for.
@@ -32,6 +35,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.brandCard,
     required this.onBrandCardMuted,
     required this.goldOnBrandCard,
+    required this.tonal,
   });
 
   final Color muted;
@@ -42,6 +46,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color brandCard;
   final Color onBrandCardMuted;
   final Color goldOnBrandCard;
+
+  /// Fill of the small buttons. Translucent, so it shows on every background.
+  final Color tonal;
 
   /// The Kaaba is black in both themes. Always draw it with a gold outline.
   static const Color kaaba = Color(0xFF111111);
@@ -55,6 +62,7 @@ class AppColors extends ThemeExtension<AppColors> {
     brandCard: Color(0xFF1F5A46),
     onBrandCardMuted: Color(0xFFC5DAD1),
     goldOnBrandCard: Color(0xFFE9C877),
+    tonal: Color(0x1A1F5A46),
   );
 
   static const dark = AppColors(
@@ -66,6 +74,7 @@ class AppColors extends ThemeExtension<AppColors> {
     brandCard: Color(0xFF1B4636),
     onBrandCardMuted: Color(0xFFB9D3C8),
     goldOnBrandCard: Color(0xFFE9C877),
+    tonal: Color(0x248CC7AE),
   );
 
   static AppColors of(BuildContext context) =>
@@ -81,6 +90,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? brandCard,
     Color? onBrandCardMuted,
     Color? goldOnBrandCard,
+    Color? tonal,
   }) {
     return AppColors(
       muted: muted ?? this.muted,
@@ -91,6 +101,7 @@ class AppColors extends ThemeExtension<AppColors> {
       brandCard: brandCard ?? this.brandCard,
       onBrandCardMuted: onBrandCardMuted ?? this.onBrandCardMuted,
       goldOnBrandCard: goldOnBrandCard ?? this.goldOnBrandCard,
+      tonal: tonal ?? this.tonal,
     );
   }
 
@@ -107,6 +118,7 @@ class AppColors extends ThemeExtension<AppColors> {
       brandCard: mix(brandCard, other.brandCard),
       onBrandCardMuted: mix(onBrandCardMuted, other.onBrandCardMuted),
       goldOnBrandCard: mix(goldOnBrandCard, other.goldOnBrandCard),
+      tonal: mix(tonal, other.tonal),
     );
   }
 }
@@ -229,10 +241,11 @@ abstract final class AppTheme {
         titleTextStyle: text(22, 30, FontWeight.w700, family: displayFont),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: page,
+        // The floating bar behind it has the color.
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         indicatorColor: Colors.transparent,
-        height: 72,
+        height: 68,
         elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
@@ -278,12 +291,19 @@ abstract final class AppTheme {
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? scheme.onPrimary
-              : c.controlBorder,
+              : scheme.surface,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? scheme.primary
-              : Colors.transparent,
+              : c.controlBorder,
+        ),
+        // An icon keeps the thumb at one size; the check shows "on" without
+        // relying on color.
+        thumbIcon: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? Icon(Icons.check, color: scheme.primary)
+              : const Icon(Icons.check, color: Colors.transparent),
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
@@ -327,7 +347,7 @@ abstract final class AppTheme {
         focusedErrorBorder: field(scheme.error, 2),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.transparent,
+        backgroundColor: scheme.surface,
         selectedColor: scheme.primary,
         showCheckmark: false,
         side: WidgetStateBorderSide.resolveWith(

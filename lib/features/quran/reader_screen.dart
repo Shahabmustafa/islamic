@@ -119,19 +119,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
       appBar: AppBar(
         title: ScreenTitle(s.englishName),
         actions: [
-          IconButton(
-            icon: const AppIcon(AppIcons.menuBookOutlined),
-            tooltip: context.tr('Mushaf page'),
+          AppIconButton(
+            icon: AppIcons.menuBookOutlined,
+            tooltip: 'Mushaf page',
             onPressed: () => openMushaf(
               context,
               at: (s.number, _lastSaved ?? widget.startAyah ?? 1),
             ),
           ),
-          IconButton(
-            icon: const AppIcon(AppIcons.textFields),
-            tooltip: context.tr('Display settings'),
+          AppIconButton(
+            icon: AppIcons.textFields,
+            tooltip: 'Display settings',
             onPressed: _showTextSettings,
           ),
+          const SizedBox(width: Gap.lg),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(kTouchTarget + 1),
@@ -455,9 +456,9 @@ class _EditionStatus extends StatelessWidget {
           SizedBox(
             height: kTouchTarget,
             child: failed
-                ? TextButton(
+                ? SmallButton(
+                    label: 'Try again',
                     onPressed: () => texts.retry(edition, surah),
-                    child: const Text('Try again'),
                   )
                 : const Center(
                     child: SizedBox.square(

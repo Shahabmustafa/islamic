@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -49,16 +48,14 @@ class QazaScreen extends StatelessWidget {
     _plain(context, () => log.setLeft(q, count));
   }
 
-  Future<void> _addDays(
-    BuildContext context,
-    List<QazaPrayer> prayers,
-  ) async {
+  Future<void> _addDays(BuildContext context, List<QazaPrayer> prayers) async {
     final log = context.read<QazaLog>();
     final days = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _AddDaysSheet(withWitr: prayers.contains(QazaPrayer.witr)),
+      builder: (_) =>
+          _AddDaysSheet(withWitr: prayers.contains(QazaPrayer.witr)),
     );
     if (days == null || !context.mounted) return;
     _withUndo(
@@ -103,12 +100,12 @@ class QazaScreen extends StatelessWidget {
       appBar: AppBar(
         title: const ScreenTitle('Qaza prayers'),
         actions: [
-          IconButton(
-            tooltip: context.tr('Clear all'),
-            icon: const AppIcon(AppIcons.restartAlt),
+          AppIconButton(
+            tooltip: 'Clear all',
+            icon: AppIcons.restartAlt,
             onPressed: empty ? null : () => _clear(context),
           ),
-          const SizedBox(width: Gap.sm),
+          const SizedBox(width: Gap.lg),
         ],
       ),
       body: SafeArea(
@@ -180,7 +177,9 @@ class _Total extends StatelessWidget {
           ),
         ),
         Text(
-          left == 0 ? 'Nothing left to make up. Alhamdulillah!' : 'left to make up',
+          left == 0
+              ? 'Nothing left to make up. Alhamdulillah!'
+              : 'left to make up',
           style: text.bodyLarge,
         ),
         if (madeUp > 0)
@@ -214,7 +213,7 @@ class _PrayerCount extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(
         Gap.lg,
         Gap.sm,
-        Gap.xs,
+        Gap.lg,
         Gap.sm,
       ),
       child: Row(
@@ -227,74 +226,21 @@ class _PrayerCount extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Gap.sm),
-          _StepButton(
-            icon: AppIcons.removeCircleOutline,
-            tooltip: '$name: ${context.tr('One made up')}',
-            onPressed: count == 0 ? null : onMadeUp,
-          ),
-          Semantics(
-            button: true,
-            label: '$name: ${context.tr('${fmtCount(count)} left to make up')}',
-            excludeSemantics: true,
-            onTap: onEdit,
-            child: InkWell(
-              onTap: onEdit,
-              borderRadius: BorderRadius.circular(Corner.control),
-              child: Container(
-                width: _numberWidth,
-                height: kTouchTarget,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Corner.control),
-                  border: Border.all(
-                    color: AppColors.of(context).controlBorder,
-                  ),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    fmtCount(count),
-                    style: text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          _StepButton(
-            icon: AppIcons.add,
-            tooltip: '$name: ${context.tr('One missed')}',
-            onPressed: count >= QazaLog.maxCount ? null : onMissed,
+          ValueStepper(
+            label: fmtCount(count),
+            numberWidth: _numberWidth,
+            minusTooltip: '$name: ${context.tr('One made up')}',
+            onMinus: count == 0 ? null : onMadeUp,
+            plusTooltip: '$name: ${context.tr('One missed')}',
+            onPlus: count >= QazaLog.maxCount ? null : onMissed,
+            numberSemantics:
+                '$name: ${context.tr('${fmtCount(count)} left to make up')}',
+            onNumberTap: onEdit,
           ),
         ],
       ),
     );
   }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-  final String icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    constraints: const BoxConstraints.tightFor(
-      width: kTouchTarget,
-      height: kTouchTarget,
-    ),
-    onPressed: onPressed,
-    icon: AppIcon(icon),
-  );
 }
 
 List<TextInputFormatter> _digits(int length) => [

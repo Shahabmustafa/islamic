@@ -76,7 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final qaza = context.select<QazaLog, int>((q) => q.total);
     final repo = context.read<QuranRepo>();
     final text = Theme.of(context).textTheme;
-    final colors = AppColors.of(context);
     final h = hijriFor(_now, s.hijriOffset);
     final today = computePrayerDay(s, _now);
     final next = nextPrayerFrom(s, _now);
@@ -107,7 +106,12 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, Gap.xl),
+      padding: EdgeInsets.fromLTRB(
+        Gap.page,
+        Gap.lg,
+        Gap.page,
+        Gap.xl + bottomInset(context),
+      ),
       children: [
         // ── Dates
         Row(
@@ -129,14 +133,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: context.tr('Settings'),
-              constraints: const BoxConstraints.tightFor(
-                width: kTouchTarget,
-                height: kTouchTarget,
-              ),
+            AppIconButton(
+              tooltip: 'Settings',
+              icon: AppIcons.settings,
+              flush: AppIconButton.toEnd,
               onPressed: () => _push(const SettingsScreen()),
-              icon: AppIcon(AppIcons.settings, color: colors.muted),
             ),
           ],
         ),
@@ -261,7 +262,11 @@ class _HomeScreenState extends State<HomeScreen> {
       s,
       _now,
     ).byKey('maghrib').instant.isAfter(_now);
-    final day = DateTime(_now.year, _now.month, _now.day + (iftarPassed ? 1 : 0));
+    final day = DateTime(
+      _now.year,
+      _now.month,
+      _now.day + (iftarPassed ? 1 : 0),
+    );
     if (hijriFor(day, s.hijriOffset).hMonth != 9) return null;
     final limits = computePrayerLimits(s, day);
     return AppRow(
@@ -452,9 +457,9 @@ class _Tracker extends StatelessWidget {
                 DateTime(now.year, now.month, now.day - 1),
                 keys,
               ),
-              onOpen: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const StreakScreen()),
-              ),
+              onOpen: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const StreakScreen())),
             ),
             if (leaderboard) const LeaderboardRow(),
             if (qaza > 0)
@@ -554,7 +559,10 @@ class _Streak extends StatelessWidget {
         .map((k) => '${k[0].toUpperCase()}${k.substring(1)}')
         .join(', ');
     final (detail, action) = switch (streak.status) {
-      StreakStatus.none => ('Mark all five prayers in a day to start one.', null),
+      StreakStatus.none => (
+        'Mark all five prayers in a day to start one.',
+        null,
+      ),
       StreakStatus.open => (
         'Mark all five today to make it ${streak.days + 1} days.',
         null,
@@ -617,10 +625,9 @@ class _Streak extends StatelessWidget {
               start: Gap.lg + 24 + Gap.md,
               end: Gap.lg,
             ),
-            child: TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: SmallButton(
+              label: action,
               onPressed: () => onMarkYesterday(streak.missed),
-              child: Text(action),
             ),
           ),
       ],
