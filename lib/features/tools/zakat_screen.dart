@@ -204,11 +204,14 @@ class _ZakatScreenState extends State<ZakatScreen> {
             children: [_amount('debts', 'Debts you owe (due now)', last: true)],
           ),
           const SectionTitle('Summary'),
-          _SummaryRow('Total zakatable wealth', assets),
-          _SummaryRow('Less: debts', -_v('debts')),
-          const Divider(height: Gap.lg),
-          _SummaryRow('Net wealth', net, strong: true),
-          _SummaryRow('Nisab threshold', nisab),
+          RowGroup(
+            children: [
+              _SummaryRow('Total zakatable wealth', assets),
+              _SummaryRow('Less: debts', -_v('debts')),
+              _SummaryRow('Net wealth', net, strong: true),
+              _SummaryRow('Nisab threshold', nisab),
+            ],
+          ),
           const SizedBox(height: Gap.lg),
           Text(
             'Zakat is due on wealth held for a full lunar year. This is a guide only; please consult a trusted scholar for your situation.',
@@ -219,7 +222,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Zakat Calculator')),
+      appBar: AppBar(title: const ScreenTitle('Zakat Calculator')),
       // Part of the body, not a bottom bar, so that it stays above the
       // keyboard and the result changes in view while typing.
       body: Column(
@@ -462,7 +465,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+    padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
     child: Row(
       children: [
         Expanded(

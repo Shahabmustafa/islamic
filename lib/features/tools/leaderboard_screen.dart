@@ -20,6 +20,26 @@ import '../../core/ui/app_widgets.dart';
 import '../account/login_screen.dart';
 import 'leaderboard_name_sheet.dart';
 
+/// The way to the [LeaderboardScreen], on Home and on the streak screen.
+class LeaderboardRow extends StatelessWidget {
+  const LeaderboardRow({super.key});
+
+  @override
+  Widget build(BuildContext context) => AppRow(
+    leading: AppIcon(
+      AppIcons.leaderboard,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+    title: 'Leaderboard',
+    subtitle: 'Top 100 streaks',
+    onTap: () => openLeaderboard(context),
+  );
+}
+
+void openLeaderboard(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen()),
+);
+
 /// The 100 longest prayer streaks, and the user's own place.
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key, this.clock = DateTime.now});
@@ -151,7 +171,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final me = _me;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Leaderboard'),
+        title: const ScreenTitle('Leaderboard'),
         actions: [if (me != null) _menu()],
       ),
       body: SafeArea(top: false, bottom: _entries == null, child: _body()),
@@ -195,7 +215,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _body() {
     if (_userId == null) {
       return StateMessage(
-        icon: AppIcons.person,
+        icon: AppIcons.leaderboard,
+        picture: const _EmptyPodium(),
         title: LoginFeature.leaderboard.reason,
         message: 'Days in a row with all five prayers',
         primaryLabel: 'Log in',
@@ -205,7 +226,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     }
     if (_error case final error?) {
       return StateMessage(
-        icon: AppIcons.list,
+        icon: AppIcons.leaderboard,
         title: 'Could not load the leaderboard',
         message: error,
         primaryLabel: 'Try again',
@@ -222,7 +243,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     ];
     if (listed.isEmpty) {
       return StateMessage(
-        icon: AppIcons.list,
+        icon: AppIcons.leaderboard,
+        picture: const _EmptyPodium(),
         title: 'Nobody is on the list yet',
         message: 'Pray all five prayers today to get on the list',
       );
@@ -345,6 +367,53 @@ class _PodiumState extends State<_Podium>
         child: Semantics(
           sortKey: OrdinalSortKey(n.toDouble()),
           child: _Arch(entry, key: entry.isMe ? widget.myKey : null),
+        ),
+      ),
+    );
+  }
+}
+
+/// The three arches with nobody in them yet.
+class _EmptyPodium extends StatelessWidget {
+  const _EmptyPodium();
+
+  static const double _height = 148;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: _height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, n) in _PodiumState._order.indexed) ...[
+              if (i > 0) const SizedBox(width: Gap.sm),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: _PodiumState._drop[n] / 1.4),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: colors.brandCard,
+                      shape: const _ArchBorder(),
+                    ),
+                    child: Center(
+                      child: w.Text(
+                        '${n + 1}',
+                        // Part of the drawing, so it keeps its size.
+                        textScaler: TextScaler.noScaling,
+                        style: text.headlineMedium?.copyWith(
+                          color: colors.goldOnBrandCard,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -16,7 +16,7 @@ class PrivacyScreen extends StatelessWidget {
     Localizations.localeOf(context); // rebuild when the language changes
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy policy')),
+      appBar: AppBar(title: const ScreenTitle('Privacy policy')),
       body: SafeArea(
         top: false,
         child: SelectionArea(

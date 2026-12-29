@@ -19,15 +19,14 @@ class EditionsScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
-        title: const Text('Translations and tafseer'),
+        title: const ScreenTitle('Translations and tafseer'),
       ),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
           children: [
-            const SectionTitle('Translations'),
+            const SectionTitle('Translations', first: true),
             RowGroup(
               children: [
                 _ToggleRow(

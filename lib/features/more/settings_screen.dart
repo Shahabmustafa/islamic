@@ -43,7 +43,7 @@ class SettingsScreen extends StatelessWidget {
     final keys = _prayers.keys.toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: const ScreenTitle('Settings')),
       body: SafeArea(
         top: false,
         child: ListView(

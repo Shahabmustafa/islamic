@@ -17,7 +17,7 @@ class TasbihHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tasbih history')),
+      appBar: AppBar(title: const ScreenTitle('Tasbih history')),
       body: SafeArea(
         child: days.isEmpty
             ? const StateMessage(

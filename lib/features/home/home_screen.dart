@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
+import '../../core/auth/account.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
@@ -25,6 +26,7 @@ import '../quran/ayah_meaning.dart';
 import '../quran/edition_text.dart';
 import '../shell.dart';
 import '../tools/hijri_screen.dart';
+import '../tools/leaderboard_screen.dart';
 import '../tools/names_screen.dart';
 import '../tools/qaza_screen.dart';
 import '../tools/streak_screen.dart';
@@ -82,6 +84,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final dayOfYear = _now.difference(DateTime(_now.year)).inDays;
     final dua = duas[dayOfYear % duas.length];
 
+    final leaderboard = context.watch<Account>().enabled;
+    final comingUp = [
+      ?_fastingRow(s),
+      if (_now.weekday == DateTime.friday)
+        AppRow(
+          title: "Jumu'ah Mubarak",
+          subtitle: 'Send blessings upon the Prophet ﷺ, read Surah Al-Kahf',
+          onTap: () => openSurah(context, repo.surah(18)),
+        ),
+      for (final e in events)
+        AppRow(
+          title: e.event.name,
+          subtitle: switch (e.daysAway) {
+            0 => 'Today',
+            1 => 'Tomorrow',
+            _ => '${fmtDate(e.date)}, in ${e.daysAway} days',
+          },
+          onTap: () => _push(const HijriScreen()),
+        ),
+    ];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, Gap.xl),
       children: [
@@ -136,47 +159,59 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => showLocationSheet(context),
           ),
         if (s.prayerAlerts) const AlertProblemNotice(),
-        _Tracker(day: today, now: _now, next: next, settings: s),
-        const SizedBox(height: Gap.sm),
-        const Divider(),
-
-        ..._fastingRow(s),
-
-        // ── Qaza
-        AppRow(
-          horizontalPadding: 0,
-          title: 'Qaza prayers',
-          subtitle: qaza == 0
-              ? 'Count the prayers you have to make up'
-              : '${fmtCount(qaza)} left to make up',
-          onTap: () => _push(const QazaScreen()),
+        _Tracker(
+          day: today,
+          now: _now,
+          next: next,
+          settings: s,
+          leaderboard: leaderboard,
+          qaza: qaza,
         ),
-        const Divider(),
 
-        // ── Friday
-        if (_now.weekday == DateTime.friday) ...[
-          AppRow(
-            horizontalPadding: 0,
-            title: "Jumu'ah Mubarak",
-            subtitle: 'Send blessings upon the Prophet ﷺ, read Surah Al-Kahf',
-            onTap: () => openSurah(context, repo.surah(18)),
-          ),
-          const Divider(),
-        ],
+        // ── Tools
+        const SectionTitle('Tools'),
+        ToolGrid(
+          items: [
+            _tool(
+              AppIcons.volunteerActivism,
+              'Masnoon duas',
+              () => const DuaScreen(),
+            ),
+            _tool(AppIcons.touchApp, 'Tasbih', () => const TasbihScreen()),
+            _tool(AppIcons.autoAwesome, '99 Names', () => const NamesScreen()),
+            _tool(
+              AppIcons.restartAlt,
+              'Qaza prayers',
+              () => const QazaScreen(),
+            ),
+            _tool(
+              AppIcons.calendarMonth,
+              'Hijri calendar',
+              () => const HijriScreen(),
+            ),
+            _tool(
+              AppIcons.wbTwilight,
+              'Sehri and iftar',
+              () => FastingTimesScreen(month: _now),
+            ),
+            _tool(
+              AppIcons.handCoin,
+              'Zakat calculator',
+              () => const ZakatScreen(),
+            ),
+            if (leaderboard)
+              _tool(
+                AppIcons.leaderboard,
+                'Leaderboard',
+                () => const LeaderboardScreen(),
+              ),
+          ],
+        ),
 
         // ── Coming up
-        if (events.isNotEmpty) ...[
-          AppRow(
-            horizontalPadding: 0,
-            title: events.first.event.name,
-            subtitle: events.first.daysAway == 0
-                ? 'Today'
-                : events.first.daysAway == 1
-                ? 'Tomorrow'
-                : '${fmtDate(events.first.date)}, in ${events.first.daysAway} days',
-            onTap: () => _push(const HijriScreen()),
-          ),
-          const Divider(),
+        if (comingUp.isNotEmpty) ...[
+          const SectionTitle('Coming up'),
+          RowGroup(children: comingUp),
         ],
 
         // ── Continue reading
@@ -186,16 +221,18 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (context) {
               final sur = repo.surah(s.lastSurah!);
               final ay = s.lastAyah ?? 1;
-              return AppRow(
-                horizontalPadding: 0,
-                leading: NumberMark(sur.number),
-                title: sur.englishName,
-                subtitle: 'Ayah $ay of ${sur.ayahs.length}',
-                onTap: () => openSurah(context, sur, ayah: ay),
+              return RowGroup(
+                children: [
+                  AppRow(
+                    leading: NumberMark(sur.number),
+                    title: sur.englishName,
+                    subtitle: 'Ayah $ay of ${sur.ayahs.length}',
+                    onTap: () => openSurah(context, sur, ayah: ay),
+                  ),
+                ],
               );
             },
           ),
-          const Divider(),
         ],
 
         // ── Verse of the day
@@ -207,79 +244,30 @@ class _HomeScreenState extends State<HomeScreen> {
         // ── Dua of the day
         const SectionTitle('Dua of the day'),
         _DuaOfTheDay(dua: dua, onTap: () => _push(const DuaScreen())),
-        const SizedBox(height: Gap.md),
-        const Divider(),
-
-        // ── Tools
-        const SectionTitle('Tools'),
-        RowList(
-          children: [
-            _tool(
-              AppIcons.volunteerActivism,
-              'Masnoon duas',
-              'Daily supplications',
-              const DuaScreen(),
-            ),
-            _tool(
-              AppIcons.touchApp,
-              'Tasbih',
-              'Dhikr counter',
-              const TasbihScreen(),
-            ),
-            _tool(
-              AppIcons.autoAwesome,
-              '99 Names',
-              'Asma ul-Husna',
-              const NamesScreen(),
-            ),
-            _tool(
-              AppIcons.calendarMonth,
-              'Hijri calendar',
-              'Islamic events',
-              const HijriScreen(),
-            ),
-            _tool(
-              AppIcons.handCoin,
-              'Zakat calculator',
-              'Nisab and amount due',
-              const ZakatScreen(),
-            ),
-          ],
-        ),
       ],
     );
   }
 
   /// Sehri and iftar on a day of Ramadan. After iftar it shows the next day, so
   /// the first sehri is there on the evening before Ramadan.
-  List<Widget> _fastingRow(AppSettings s) {
+  Widget? _fastingRow(AppSettings s) {
     final iftarPassed = !computePrayerDay(
       s,
       _now,
     ).byKey('maghrib').instant.isAfter(_now);
     final day = DateTime(_now.year, _now.month, _now.day + (iftarPassed ? 1 : 0));
-    if (hijriFor(day, s.hijriOffset).hMonth != 9) return const [];
+    if (hijriFor(day, s.hijriOffset).hMonth != 9) return null;
     final limits = computePrayerLimits(s, day);
-    return [
-      AppRow(
-        horizontalPadding: 0,
-        title: iftarPassed ? 'Tomorrow’s fast' : 'Today’s fast',
-        subtitle:
-            'Sehri ends ${fmtTime(limits.sehriEnds)}, iftar ${fmtTime(limits.iftar)}',
-        onTap: () => _push(FastingTimesScreen(month: day)),
-      ),
-      const Divider(),
-    ];
+    return AppRow(
+      title: iftarPassed ? 'Tomorrow’s fast' : 'Today’s fast',
+      subtitle:
+          'Sehri ends ${fmtTime(limits.sehriEnds)}, iftar ${fmtTime(limits.iftar)}',
+      onTap: () => _push(FastingTimesScreen(month: day)),
+    );
   }
 
-  Widget _tool(String icon, String title, String subtitle, Widget page) =>
-      AppRow(
-        horizontalPadding: 0,
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        onTap: () => _push(page),
-      );
+  ToolItem _tool(String icon, String label, Widget Function() page) =>
+      ToolItem(icon: icon, label: label, onTap: () => _push(page()));
 }
 
 class _NextPrayer extends StatelessWidget {
@@ -409,11 +397,19 @@ class _Tracker extends StatelessWidget {
     required this.now,
     required this.next,
     required this.settings,
+    required this.leaderboard,
+    required this.qaza,
   });
   final PrayerDay day;
   final DateTime now;
   final PrayerEntry next;
   final AppSettings settings;
+
+  /// False while login, which the leaderboard needs, is not set up.
+  final bool leaderboard;
+
+  /// Prayers left to make up.
+  final int qaza;
 
   @override
   Widget build(BuildContext context) {
@@ -433,22 +429,41 @@ class _Tracker extends StatelessWidget {
             ),
           ],
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        RowGroup(
           children: [
-            for (final e in day.fard) Expanded(child: _cell(context, e)),
+            Padding(
+              padding: const EdgeInsets.all(Gap.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final e in day.fard) Expanded(child: _cell(context, e)),
+                ],
+              ),
+            ),
+            _Streak(
+              streak: prayerStreakAt(settings, now),
+              onMarkYesterday: (keys) => settings.markPrayed(
+                DateTime(now.year, now.month, now.day - 1),
+                keys,
+              ),
+              onOpen: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const StreakScreen()),
+              ),
+            ),
+            if (leaderboard) const LeaderboardRow(),
+            if (qaza > 0)
+              AppRow(
+                leading: AppIcon(
+                  AppIcons.restartAlt,
+                  color: AppColors.of(context).muted,
+                ),
+                title: 'Qaza prayers',
+                subtitle: '${fmtCount(qaza)} left to make up',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const QazaScreen()),
+                ),
+              ),
           ],
-        ),
-        const SizedBox(height: Gap.sm),
-        _Streak(
-          streak: prayerStreakAt(settings, now),
-          onMarkYesterday: (keys) => settings.markPrayed(
-            DateTime(now.year, now.month, now.day - 1),
-            keys,
-          ),
-          onOpen: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const StreakScreen()),
-          ),
         ),
       ],
     );
@@ -528,6 +543,7 @@ class _Streak extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final colors = AppColors.of(context);
     final missed = streak.missed
         .map((k) => '${k[0].toUpperCase()}${k.substring(1)}')
         .join(', ');
@@ -557,9 +573,17 @@ class _Streak extends StatelessWidget {
         InkWell(
           onTap: onOpen,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Gap.lg,
+              vertical: Gap.sm,
+            ),
             child: Row(
               children: [
+                AppIcon(
+                  AppIcons.flame,
+                  color: streak.days > 0 ? scheme.primary : colors.muted,
+                ),
+                const SizedBox(width: Gap.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -581,10 +605,17 @@ class _Streak extends StatelessWidget {
           ),
         ),
         if (action != null)
-          TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => onMarkYesterday(streak.missed),
-            child: Text(action),
+          Padding(
+            // Starts where the text above it starts.
+            padding: const EdgeInsetsDirectional.only(
+              start: Gap.lg + 24 + Gap.md,
+              end: Gap.lg,
+            ),
+            child: TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => onMarkYesterday(streak.missed),
+              child: Text(action),
+            ),
           ),
       ],
     );

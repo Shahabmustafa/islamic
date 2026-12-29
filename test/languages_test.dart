@@ -33,6 +33,8 @@ void main() {
   group('words', () {
     // Published translations of the names' meanings are only there in Urdu.
     final meanings = {for (final n in divineNames) n.meaning};
+    // Languages without Arabic letters show the surah names as they are.
+    final surahNames = {for (final s in loadRepo().surahs) s.englishName};
     final slots = RegExp(r'\{(\d)(?::([^}]*))?\}');
 
     for (final lang in AppLang.values.skip(1)) {
@@ -44,7 +46,12 @@ void main() {
             if (!words.containsKey(k)) k,
         };
         expect(
-          missing.difference({...meanings, ...properNames, bismillah}),
+          missing.difference({
+            ...meanings,
+            ...properNames,
+            ...surahNames,
+            bismillah,
+          }),
           isEmpty,
         );
         expect(words.values.where((v) => v.isEmpty), isEmpty);
@@ -104,7 +111,7 @@ void main() {
 
   test('surah names are in Arabic letters where the language uses them', () {
     final surahs = loadRepo().surahs;
-    for (final lang in [AppLang.ar, AppLang.fa, AppLang.ps]) {
+    for (final lang in [AppLang.ar, AppLang.fa, AppLang.ps, AppLang.ur]) {
       L10n.lang = lang;
       for (final s in surahs) {
         expect(tr(s.englishName), isNot(s.englishName));
@@ -114,6 +121,8 @@ void main() {
     expect(tr('Al-Baqara 2:255'), 'البقرة 2:255');
     expect(tr('Al-Baqara • Ayah 2'), 'البقرة • الآية 2');
     expect(tr('Al-Baqara, ayah 2'), 'البقرة، الآية 2');
+    L10n.lang = AppLang.ur;
+    expect(tr('Al-Baqara 2:255'), 'البقرۃ 2:255');
     L10n.lang = AppLang.hi;
     expect(tr('Al-Baqara 2:255'), 'Al-Baqara 2:255');
   });

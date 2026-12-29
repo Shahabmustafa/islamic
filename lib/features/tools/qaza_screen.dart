@@ -101,7 +101,7 @@ class QazaScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Qaza prayers'),
+        title: const ScreenTitle('Qaza prayers'),
         actions: [
           IconButton(
             tooltip: context.tr('Clear all'),
@@ -124,8 +124,7 @@ class QazaScreen extends StatelessWidget {
             else
               _Total(left: log.total, madeUp: log.madeUp),
             const SizedBox(height: Gap.lg),
-            const Divider(),
-            RowList(
+            RowGroup(
               children: [
                 for (final q in prayers)
                   _PrayerCount(
@@ -141,8 +140,7 @@ class QazaScreen extends StatelessWidget {
                   ),
               ],
             ),
-            const Divider(),
-            const SizedBox(height: Gap.lg),
+            const SizedBox(height: Gap.md),
             Text(
               'Tap minus when you have made one up. Tap a number to type it.',
               style: text.bodyMedium,
@@ -213,7 +211,12 @@ class _PrayerCount extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final name = context.tr(prayer.label);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Gap.lg,
+        Gap.sm,
+        Gap.xs,
+        Gap.sm,
+      ),
       child: Row(
         children: [
           Expanded(

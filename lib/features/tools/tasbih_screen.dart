@@ -182,7 +182,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tasbih'),
+        title: const ScreenTitle('Tasbih'),
         actions: [
           IconButton(
             tooltip: context.tr('History'),

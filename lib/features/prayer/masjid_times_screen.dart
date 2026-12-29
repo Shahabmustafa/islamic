@@ -23,13 +23,13 @@ class MasjidTimesScreen extends StatelessWidget {
     const max = AppSettings.maxPrayerShift;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Match my masjid')),
+      appBar: AppBar(title: const ScreenTitle('Match my masjid')),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
           children: [
-            const SectionTitle('Prayer times'),
+            const SectionTitle('Prayer times', first: true),
             Text(
               'Move a time by up to 30 minutes. Alerts and the home screen widget follow it.',
               style: text.bodyMedium,

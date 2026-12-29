@@ -185,33 +185,35 @@ class _PrayerScreenState extends State<PrayerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: Gap.sm),
-              AppRow(
-                horizontalPadding: 0,
-                title: 'Match my masjid',
-                subtitle: s.prayerShift.isEmpty
-                    ? 'Move prayer times, add jamaat and Jumu’ah'
-                    : 'You moved some prayer times',
-                onTap: () => _push(const MasjidTimesScreen()),
-              ),
-              const Divider(),
               const SectionTitle('Sehri and iftar'),
-              _FastTime('Sehri ends', limits.sehriEnds),
-              _FastTime('Iftar', limits.iftar),
-              AppRow(
-                horizontalPadding: 0,
-                title: 'Whole year',
-                subtitle: 'Sehri and iftar for every day',
-                onTap: () => _push(FastingTimesScreen(month: _day)),
+              RowGroup(
+                children: [
+                  _FastTime('Sehri ends', limits.sehriEnds),
+                  _FastTime('Iftar', limits.iftar),
+                  AppRow(
+                    title: 'Whole year',
+                    subtitle: 'Sehri and iftar for every day',
+                    onTap: () => _push(FastingTimesScreen(month: _day)),
+                  ),
+                ],
               ),
-              const Divider(),
-              AppRow(
-                horizontalPadding: 0,
-                title: 'When each prayer ends',
-                subtitle: 'The rule used here, with sources',
-                onTap: () => showPrayerEndsSheet(context, limits.midnight),
+              const SizedBox(height: Gap.xl),
+              RowGroup(
+                children: [
+                  AppRow(
+                    title: 'Match my masjid',
+                    subtitle: s.prayerShift.isEmpty
+                        ? 'Move prayer times, add jamaat and Jumu’ah'
+                        : 'You moved some prayer times',
+                    onTap: () => _push(const MasjidTimesScreen()),
+                  ),
+                  AppRow(
+                    title: 'When each prayer ends',
+                    subtitle: 'The rule used here, with sources',
+                    onTap: () => showPrayerEndsSheet(context, limits.midnight),
+                  ),
+                ],
               ),
-              const Divider(),
             ],
           ),
         ),
@@ -236,7 +238,7 @@ class _FastTime extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         spacing: Gap.md,

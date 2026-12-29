@@ -91,7 +91,7 @@ class _QuranScreenState extends State<QuranScreen> {
               surahRow: _surahRow,
               onClear: () => _search.currentState?.clear(),
             ),
-            0 => _surahs(repo.surahs),
+            0 => _surahs(repo, s),
             1 => _JuzList(repo: repo),
             _ => _BookmarkList(
               repo: repo,
@@ -104,13 +104,44 @@ class _QuranScreenState extends State<QuranScreen> {
     );
   }
 
-  Widget _surahs(List<Surah> surahs) => ListView.separated(
-    padding: const EdgeInsets.only(bottom: Gap.lg),
-    itemCount: surahs.length,
-    separatorBuilder: (_, _) =>
-        const Divider(indent: Gap.page, endIndent: Gap.page),
-    itemBuilder: (_, i) => _surahRow(surahs[i]),
-  );
+  Widget _surahs(QuranRepo repo, AppSettings s) {
+    final last = switch (s.lastSurah) {
+      final n? => (surah: repo.surah(n), ayah: s.lastAyah ?? 1),
+      null => null,
+    };
+    final top = last == null ? 0 : 1;
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: Gap.lg),
+      itemCount: repo.surahs.length + top,
+      separatorBuilder: (_, i) => i < top
+          ? const SizedBox(height: Gap.sm)
+          : const Divider(indent: Gap.page, endIndent: Gap.page),
+      itemBuilder: (_, i) => i < top
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Gap.page,
+                Gap.sm,
+                Gap.page,
+                0,
+              ),
+              child: RowGroup(
+                children: [
+                  AppRow(
+                    leading: AppIcon(
+                      AppIcons.bookmark,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    title: 'Continue reading',
+                    subtitle: '${last!.surah.englishName}, ayah ${last.ayah}',
+                    onTap: () =>
+                        openSurah(context, last.surah, ayah: last.ayah),
+                  ),
+                ],
+              ),
+            )
+          : _surahRow(repo.surahs[i - top]),
+    );
+  }
 
   Widget _surahRow(Surah s) => SurahRow(
     numberBadge: NumberMark(s.number),

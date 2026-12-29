@@ -128,7 +128,7 @@ class _MushafScreenState extends State<MushafScreen> {
     final layout = _layout;
     if (layout == null) {
       return Scaffold(
-        appBar: AppBar(titleSpacing: 0, title: const Text('Mushaf')),
+        appBar: AppBar(title: const ScreenTitle('Mushaf')),
         body: _failed
             ? const StateMessage(
                 icon: AppIcons.menuBookOutlined,
@@ -149,8 +149,7 @@ class _MushafScreenState extends State<MushafScreen> {
     final (surah, _) = layout.top(_page);
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
-        title: Text(surah.englishName),
+        title: ScreenTitle(surah.englishName),
         actions: [
           TextButton(onPressed: _pickPage, child: Text('Page $_page')),
           const SizedBox(width: Gap.md),

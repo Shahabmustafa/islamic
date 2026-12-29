@@ -58,7 +58,7 @@ class _StreakScreenState extends State<StreakScreen> {
         _month.month == history.today.month;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Prayer streak')),
+      appBar: AppBar(title: const ScreenTitle('Prayer streak')),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -77,8 +77,8 @@ class _StreakScreenState extends State<StreakScreen> {
               'A day with all five prayers gives 1 point and adds 1 day to the streak.',
               style: text.bodyMedium,
             ),
-            const SizedBox(height: Gap.md),
-            RowList(
+            const SizedBox(height: Gap.lg),
+            _Figures(
               children: [
                 _figure(context, 'Points', '${history.points}'),
                 _figure(
@@ -89,17 +89,8 @@ class _StreakScreenState extends State<StreakScreen> {
               ],
             ),
             if (context.watch<Account>().enabled) ...[
-              const Divider(),
-              AppRow(
-                horizontalPadding: 0,
-                title: 'Leaderboard',
-                subtitle: 'Top 100 streaks',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const LeaderboardScreen(),
-                  ),
-                ),
-              ),
+              const SizedBox(height: Gap.md),
+              const RowGroup(children: [LeaderboardRow()]),
             ],
             const SizedBox(height: Gap.lg),
             Row(
@@ -172,13 +163,12 @@ class _StreakScreenState extends State<StreakScreen> {
             const SizedBox(height: Gap.sm),
             const _Legend(),
             _dayTitle(context, history),
-            RowList(
+            RowGroup(
               children: [
                 for (final key in prayerKeys)
                   _prayerRow(s, key, history.markOf(_day, key)),
               ],
             ),
-            const Divider(),
             const SizedBox(height: Gap.md),
             Text(
               'A prayer counts as qaza when its time ends without a tick. If you prayed on time and forgot, choose the day and tick it.',
@@ -190,14 +180,27 @@ class _StreakScreenState extends State<StreakScreen> {
     );
   }
 
-  Widget _figure(BuildContext context, String title, String value) =>
-      MergeSemantics(
-        child: AppRow(
-          horizontalPadding: 0,
-          title: title,
-          trailing: Text(value, style: Theme.of(context).textTheme.titleSmall),
+  Widget _figure(BuildContext context, String title, String value) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Gap.lg,
+          vertical: Gap.md,
         ),
-      );
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              value,
+              style: text.titleSmall?.copyWith(fontSize: 22, height: 1.4),
+            ),
+            Text(title, style: text.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _dayTitle(BuildContext context, PrayerHistory history) => Row(
     crossAxisAlignment: CrossAxisAlignment.end,
@@ -206,7 +209,7 @@ class _StreakScreenState extends State<StreakScreen> {
         child: SectionTitle(_day == history.today ? 'Today' : fmtDate(_day)),
       ),
       const SizedBox(width: Gap.md),
-      Flexible(
+      Expanded(
         child: Padding(
           padding: const EdgeInsets.only(bottom: Gap.sm),
           child: Text(
@@ -224,7 +227,6 @@ class _StreakScreenState extends State<StreakScreen> {
     return Semantics(
       checked: prayed,
       child: AppRow(
-        horizontalPadding: 0,
         title: '${key[0].toUpperCase()}${key.substring(1)}',
         subtitle: switch (mark) {
           PrayerMark.prayed => 'Prayed',
@@ -242,6 +244,34 @@ class _StreakScreenState extends State<StreakScreen> {
       ),
     );
   }
+}
+
+/// Two numbers side by side in one group.
+class _Figures extends StatelessWidget {
+  const _Figures({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => RowGroup(
+    children: [
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, child) in children.indexed) ...[
+              if (i > 0)
+                const VerticalDivider(
+                  width: 1,
+                  indent: Gap.md,
+                  endIndent: Gap.md,
+                ),
+              Expanded(child: child),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 int _count(Iterable<PrayerMark> marks, PrayerMark mark) =>

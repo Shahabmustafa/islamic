@@ -202,15 +202,36 @@ class TabHeader extends StatelessWidget {
   }
 }
 
-class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+/// Title in the app bar of a pushed screen. Shrinks instead of being cut.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key});
 
   final String text;
 
   @override
+  Widget build(BuildContext context) => Padding(
+    // Amiri sits high in its line; this levels it with the back arrow.
+    padding: const EdgeInsetsDirectional.only(top: Gap.xs, end: Gap.md),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(text),
+    ),
+  );
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.first = false});
+
+  final String text;
+
+  /// True at the top of a screen, where the app bar already leaves room.
+  final bool first;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: Gap.xl, bottom: Gap.sm),
+      padding: EdgeInsets.only(top: first ? Gap.sm : Gap.xl, bottom: Gap.sm),
       child: Semantics(
         header: true,
         child: Text(text, style: Theme.of(context).textTheme.titleSmall),
@@ -267,6 +288,126 @@ class RowList extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A tool in a [ToolGrid].
+@immutable
+class ToolItem {
+  const ToolItem({required this.icon, required this.label, required this.onTap});
+
+  /// One of [AppIcons].
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// The tools of the app side by side in one group. Uses fewer columns when a
+/// large font or a long word needs the room, so no word is ever broken.
+class ToolGrid extends StatelessWidget {
+  const ToolGrid({super.key, required this.items});
+
+  final List<ToolItem> items;
+
+  static const int _maxColumns = 4;
+  static const double _inset = 2;
+
+  /// The labels may shrink this much, to the size of the tab bar labels, when
+  /// that keeps one more column.
+  static const double _minScale = 12 / 13;
+
+  /// Width of the longest single word of all labels.
+  double _widestWord(BuildContext context, TextStyle? style) {
+    var widest = 0.0;
+    for (final item in items) {
+      for (final word in context.tr(item.label).split(' ')) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        if (painter.width > widest) widest = painter.width;
+        painter.dispose();
+      }
+    }
+    return widest;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface,
+    );
+    return RowGroup(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(Gap.xs),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final word = _widestWord(context, style);
+              // One pixel more keeps rounding from breaking the longest word.
+              const around = 2 * _inset + 1;
+              final columns = (box.maxWidth / (word * _minScale + around))
+                  .floor()
+                  .clamp(1, _maxColumns);
+              final scale = ((box.maxWidth / columns - around) / word).clamp(
+                _minScale,
+                1.0,
+              );
+              final label = style?.apply(fontSizeFactor: scale);
+              return Column(
+                children: [
+                  for (var i = 0; i < items.length; i += columns)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var j = i; j < i + columns; j++)
+                          Expanded(
+                            child: j < items.length
+                                ? _cell(context, items[j], label)
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cell(BuildContext context, ToolItem item, TextStyle? style) =>
+      Semantics(
+        button: true,
+        child: InkWell(
+          onTap: item.onTap,
+          borderRadius: BorderRadius.circular(Corner.control),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _inset,
+              vertical: Gap.md,
+            ),
+            child: Column(
+              children: [
+                AppIcon(
+                  item.icon,
+                  size: 28,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(height: Gap.sm),
+                Text(
+                  item.label,
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// Points toward the end of the line in both text directions.
@@ -537,20 +678,32 @@ class PrayerTimesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RowGroup(children: [for (final e in entries) _PrayerRow(entry: e)]);
+    // After Isha the next prayer is on the next day, so the current one stands
+    // out instead.
+    final hasNext = entries.any((e) => e.isNext);
+    return RowGroup(
+      children: [
+        for (final e in entries)
+          _PrayerRow(
+            entry: e,
+            highlighted: hasNext ? e.isNext : e.isCurrent,
+          ),
+      ],
+    );
   }
 }
 
 class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.entry});
+  const _PrayerRow({required this.entry, required this.highlighted});
 
   final PrayerRowData entry;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
-    final color = entry.isNext
+    final color = highlighted
         ? theme.colorScheme.primary
         : entry.isPast || !entry.isPrayer
         ? colors.muted
@@ -558,7 +711,7 @@ class _PrayerRow extends StatelessWidget {
     final style = TextStyle(
       fontSize: entry.isPrayer ? 17 : 14,
       height: 1.4,
-      fontWeight: entry.isNext
+      fontWeight: highlighted
           ? FontWeight.w600
           : entry.isPrayer
           ? FontWeight.w500
@@ -568,7 +721,7 @@ class _PrayerRow extends StatelessWidget {
     );
     final small = theme.textTheme.bodySmall;
     return ColoredBox(
-      color: entry.isNext ? colors.selectedRow : Colors.transparent,
+      color: highlighted ? colors.selectedRow : Colors.transparent,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: entry.isPrayer ? 62 : 40),
         child: Padding(
@@ -1015,10 +1168,8 @@ class NameRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Gap.page, vertical: 4),
       child: Row(
         children: [
-          SizedBox(
-            width: 36,
-            child: Text('$number', style: theme.textTheme.bodyMedium),
-          ),
+          NumberMark(number),
+          const SizedBox(width: Gap.md),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1229,6 +1380,7 @@ class StateMessage extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.picture,
     this.primaryLabel,
     this.onPrimary,
     this.secondaryLabel,
@@ -1238,6 +1390,9 @@ class StateMessage extends StatelessWidget {
   final String icon;
   final String title;
   final String message;
+
+  /// Drawn over the full width in place of [icon].
+  final Widget? picture;
   final String? primaryLabel;
   final VoidCallback? onPrimary;
   final String? secondaryLabel;
@@ -1253,15 +1408,16 @@ class StateMessage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppIcon(
-                icon,
-                size: 32,
-                color: AppColors.of(context).muted,
-              ),
-            ),
-            const SizedBox(height: Gap.lg),
+            picture ??
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppIcon(
+                    icon,
+                    size: 32,
+                    color: AppColors.of(context).muted,
+                  ),
+                ),
+            SizedBox(height: picture == null ? Gap.lg : Gap.xl),
             Text(
               title,
               style: text.bodyLarge?.copyWith(

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/l10n.dart';
 import '../../core/notification_service.dart';
 import '../../core/settings.dart';
-import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 
 /// Saves a notification switch with [set]. Turning it on asks for permission
@@ -38,14 +37,9 @@ Future<void> toggleNotification(
 /// The switch for Islamic day alerts, shown in Settings and under the events
 /// of the Hijri calendar.
 class EventAlertsRow extends StatelessWidget {
-  const EventAlertsRow({
-    super.key,
-    this.icon,
-    this.horizontalPadding = Gap.lg,
-  });
+  const EventAlertsRow({super.key, this.icon});
 
   final String? icon;
-  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +50,6 @@ class EventAlertsRow extends StatelessWidget {
     return MergeSemantics(
       child: AppRow(
         icon: icon,
-        horizontalPadding: horizontalPadding,
         title: 'Islamic day alerts',
         subtitle: 'Notify on the day itself, such as Eid or the first of Ramadan',
         trailing: Switch(value: s.eventAlerts, onChanged: toggle),

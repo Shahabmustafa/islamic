@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart';
 
-import '../../core/l10n.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/names.dart';
@@ -11,7 +10,7 @@ class NamesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('99 Names of Allah')),
+      appBar: AppBar(title: const ScreenTitle('99 Names of Allah')),
       body: SafeArea(
         top: false,
         child: ListView.separated(
