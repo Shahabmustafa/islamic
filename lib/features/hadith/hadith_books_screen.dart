@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
-import '../../core/app_icons.dart';
 import '../../core/hadith_repo.dart';
 import '../../core/l10n.dart';
-import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/hadith_books.dart';
@@ -67,21 +63,9 @@ class _Books extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final lang = context.watch<AppSettings>().hadithLang;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.sm, Gap.page, Gap.xl),
       children: [
-        RowGroup(
-          children: [
-            AppRow(
-              icon: AppIcons.translate,
-              title: 'Hadith translation',
-              subtitle: lang.english,
-              onTap: () => _pickLanguage(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: Gap.lg),
         RowGroup(
           children: [
             for (final book in HadithBook.values)
@@ -108,63 +92,14 @@ class _Books extends StatelessWidget {
           'Selected hadiths from each book, not the whole book. Texts, grades and explanations are from HadeethEnc.com, shown unchanged.',
           style: text.bodySmall,
         ),
+        if (hadiths.any((h) => h.language != L10n.lang.code)) ...[
+          const SizedBox(height: Gap.sm),
+          Text(
+            'Hadiths that are not translated into your language yet are shown in English.',
+            style: text.bodySmall,
+          ),
+        ],
       ],
-    );
-  }
-
-  void _pickLanguage(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => const _LanguageSheet(),
-  );
-}
-
-class _LanguageSheet extends StatelessWidget {
-  const _LanguageSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final settings = context.watch<AppSettings>();
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SheetHeader('Hadith translation'),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final l in AppLang.values)
-                    Semantics(
-                      selected: l == settings.hadithLang,
-                      child: AppRow(
-                        title: l.native,
-                        translateTitle: false,
-                        subtitle: l.subtitle,
-                        selected: l == settings.hadithLang,
-                        horizontalPadding: Gap.page,
-                        trailing: l == settings.hadithLang
-                            ? AppIcon(
-                                AppIcons.checkCircle,
-                                color: Theme.of(context).colorScheme.primary,
-                              )
-                            : const SizedBox.shrink(),
-                        onTap: () {
-                          settings.setHadithLang(l);
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

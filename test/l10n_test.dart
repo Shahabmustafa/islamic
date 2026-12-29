@@ -83,14 +83,6 @@ void main() {
       expect(again.countryCode, 'SA');
       expect(again.hanafi, false);
       expect(again.location.name, 'Riyadh, Saudi Arabia');
-      expect([again.showUrdu, again.showEnglish], [true, false]);
-    });
-
-    test('keeping the default English still turns the Urdu translation off', () async {
-      SharedPreferences.setMockInitialValues({});
-      final s = AppSettings(await SharedPreferences.getInstance());
-      s.completeOnboarding();
-      expect([s.showUrdu, s.showEnglish], [false, true]);
     });
 
     test('prayer tracker counts today', () async {

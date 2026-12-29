@@ -8,15 +8,18 @@ import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/quran_editions.dart';
 
-/// Turns extra translations on, and saves translations and tafseer for reading
-/// without internet.
+/// The Quran translation and tafseer in the language of the app, and saving them
+/// for reading without internet.
 class EditionsScreen extends StatelessWidget {
   const EditionsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppSettings>();
+    final lang = context.watch<AppSettings>().lang;
     final text = Theme.of(context).textTheme;
+    final translation = editionForLanguage(lang.code);
+    final tafseer = tafseerForLanguage(lang.code);
+    final urdu = lang == AppLang.ur;
     return Scaffold(
       appBar: AppBar(title: const ScreenTitle('Translations and tafseer')),
       body: SafeArea(
@@ -24,54 +27,30 @@ class EditionsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
           children: [
-            const SectionTitle('Translations', first: true),
-            RowGroup(
-              children: [
-                _ToggleRow(
-                  title: 'Urdu',
-                  subtitle: 'Fateh Muhammad Jalandhry',
-                  value: s.showUrdu,
-                  onChanged: s.setShowUrdu,
+            if (lang != AppLang.ar) ...[
+              const SectionTitle('Translation', first: true),
+              if (translation != null)
+                _Edition(translation)
+              else
+                // Part of the app, so there is nothing to download.
+                RowGroup(
+                  children: [
+                    AppRow(
+                      title: urdu ? 'Urdu' : 'English',
+                      subtitle: urdu
+                          ? 'Fateh Muhammad Jalandhry'
+                          : 'Sahih International',
+                    ),
+                  ],
                 ),
-                _ToggleRow(
-                  title: 'English',
-                  subtitle: 'Sahih International',
-                  value: s.showEnglish,
-                  onChanged: s.setShowEnglish,
-                ),
-                for (final e in translationEditions)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _ToggleRow(
-                        title: e.language,
-                        subtitle: e.author,
-                        value: s.extraTranslations.contains(e.key),
-                        onChanged: (_) => s.toggleTranslation(e.key),
-                      ),
-                      if (s.extraTranslations.contains(e.key)) _Offline(e),
-                    ],
-                  ),
-              ],
-            ),
-            const SectionTitle('Tafseer'),
+            ],
+            SectionTitle('Tafseer', first: lang == AppLang.ar),
             Text(
               'Tap an ayah while reading and choose Tafseer.',
               style: text.bodyMedium,
             ),
             const SizedBox(height: Gap.sm),
-            RowGroup(
-              children: [
-                for (final e in tafseerEditions)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppRow(title: e.language, subtitle: e.author),
-                      _Offline(e),
-                    ],
-                  ),
-              ],
-            ),
+            _Edition(tafseer),
             const SizedBox(height: Gap.lg),
             Text(
               'From QuranEnc.com, shown unchanged. Each surah needs internet the first time and then stays on your phone.',
@@ -84,27 +63,22 @@ class EditionsScreen extends StatelessWidget {
   }
 }
 
-class _ToggleRow extends StatelessWidget {
-  const _ToggleRow({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
+class _Edition extends StatelessWidget {
+  const _Edition(this.edition);
 
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
+  final QuranEdition edition;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: AppRow(
-      title: title,
-      subtitle: subtitle,
-      trailing: Switch(value: value, onChanged: onChanged),
-      onTap: () => onChanged(!value),
-    ),
+  Widget build(BuildContext context) => RowGroup(
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppRow(title: edition.language, subtitle: edition.author),
+          _Offline(edition),
+        ],
+      ),
+    ],
   );
 }
 

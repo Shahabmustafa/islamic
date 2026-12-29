@@ -70,6 +70,7 @@ final longHadith = Hadith(
   grade: 'word ' * 30,
   attribution: 'word ' * 60,
   books: const {HadithBook.tirmidhi: '3050, 3051', HadithBook.ahmad: null},
+  language: 'en',
   version: '1.36.0',
   searchKey: '',
 );
@@ -228,7 +229,6 @@ void main() {
               'myEvents':
                   '[{"id":1,"title":"Khandan ki salana dawat aur milad ki mehfil","month":6,"day":30,"remind":true},{"id":2,"title":"Umrah","month":1,"day":2,"year":1448}]',
               'quranReminder': true,
-              'showUrdu': true,
               'shift_dhuhr': -5,
               'shift_isha': 10,
               'jamaat_fajr': 23 * 60, // outside its time
@@ -241,7 +241,6 @@ void main() {
               'qaza_made_up': 1234,
               'lastAyah': 1,
               'translationView': translation,
-              'extraTranslations': ['pashto_zakaria', 'english_rwwad'],
               'locName': 'Dera Ismail Khan, Pakistan',
               'locLat': 31.83,
               'locLon': 70.9,

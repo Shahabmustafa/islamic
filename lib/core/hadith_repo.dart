@@ -20,6 +20,7 @@ class Hadith {
     required this.grade,
     required this.attribution,
     required this.books,
+    required this.language,
     required this.version,
     required this.searchKey,
   });
@@ -46,6 +47,9 @@ class Hadith {
   /// "1258-1259". Null when the source does not clearly give one.
   final Map<HadithBook, String?> books;
 
+  /// Code of the language of [text], [title] and the rest.
+  final String language;
+
   /// Version of the [text] on HadeethEnc.com.
   final String version;
 
@@ -61,8 +65,8 @@ class HadithRepo {
   final Future<ByteData> Function(String asset) _read;
   final Map<String, Future<List<Hadith>>> _loaded = {};
 
-  /// Every hadith that has a translation in [language]. A failed load is
-  /// tried again the next time.
+  /// The hadiths with a translation in [language], then the others in English.
+  /// A failed load is tried again the next time.
   Future<List<Hadith>> load(String language) =>
       _loaded[language] ??= _load(language).onError<Object>((e, stack) {
         _loaded.remove(language);
@@ -71,33 +75,45 @@ class HadithRepo {
       });
 
   Future<List<Hadith>> _load(String language) async {
-    final arabic = await _bytes('ar');
-    final translation = language == 'ar' ? null : await _bytes(language);
-    return compute(parseHadiths, (arabic, translation));
+    // Arabic is the source of all of them and needs no translation.
+    final shown = language == 'ar' ? ['ar'] : {language, 'en'};
+    return compute(parseHadiths, (
+      arabic: await _bytes('ar'),
+      shown: [for (final code in shown) (code, await _bytes(code))],
+    ));
   }
 
   Future<Uint8List> _bytes(String language) async =>
       Uint8List.sublistView(await _read('assets/hadith/$language.bin'));
 }
 
-/// Reads the files that tool/build_hadith_assets.py writes. Without a
-/// [translation] file the result is in Arabic.
+typedef HadithFiles = ({Uint8List arabic, List<(String, Uint8List)> shown});
+
+/// Reads the files that tool/build_hadith_assets.py writes. A hadith comes from
+/// the first of the shown languages that has it.
 @visibleForTesting
-List<Hadith> parseHadiths((Uint8List arabic, Uint8List? translation) files) {
+List<Hadith> parseHadiths(HadithFiles files) {
   Map<String, dynamic> read(Uint8List bytes) =>
       jsonDecode(utf8.decode(gzip.decode(bytes))) as Map<String, dynamic>;
   List<List<dynamic>> rows(Map<String, dynamic> file) =>
       (file['hadiths'] as List).cast();
-  final arabic = read(files.$1);
-  final shown = files.$2 == null ? arabic : read(files.$2!);
-  final byId = {for (final r in rows(arabic)) r[0] as int: r};
+  final arabic = {for (final r in rows(read(files.arabic))) r[0] as int: r};
+  final seen = <int>{};
   return [
-    for (final r in rows(shown))
-      _hadith(r, byId[r[0]]!, shown['version'] as String),
+    for (final (code, bytes) in files.shown)
+      if (read(bytes) case final file)
+        for (final r in rows(file))
+          if (seen.add(r[0] as int))
+            _hadith(r, arabic[r[0]]!, code, file['version'] as String),
   ];
 }
 
-Hadith _hadith(List<dynamic> row, List<dynamic> arabic, String version) =>
+Hadith _hadith(
+  List<dynamic> row,
+  List<dynamic> arabic,
+  String language,
+  String version,
+) =>
     Hadith(
       id: row[0] as int,
       title: row[1] as String,
@@ -115,9 +131,10 @@ Hadith _hadith(List<dynamic> row, List<dynamic> arabic, String version) =>
             final number => number,
           },
       },
+      language: language,
       version: version,
       searchKey: hadithSearchKey(
-        identical(row, arabic) ? row[2] as String : '${arabic[2]} ${row[2]}',
+        language == 'ar' ? row[2] as String : '${arabic[2]} ${row[2]}',
       ),
     );
 

@@ -43,24 +43,13 @@ class _TafseerScreenState extends State<TafseerScreen> {
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettings>();
     final texts = context.watch<QuranTexts>();
-    final edition = tafseerByKey(settings.tafseerKey);
+    final edition = tafseerForLanguage(settings.lang.code);
     texts.ensure(edition, s.number);
     final a = s.ayahs[_ayah - 1];
 
     return Scaffold(
       appBar: AppBar(
         title: const ScreenTitle('Tafseer'),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(kTouchTarget + 1),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextTabs(
-              labels: [for (final e in tafseerEditions) e.language],
-              index: tafseerEditions.indexOf(edition),
-              onChanged: (i) => settings.setTafseer(tafseerEditions[i].key),
-            ),
-          ),
-        ),
       ),
       body: ListView(
         controller: _scroll,
@@ -79,6 +68,13 @@ class _TafseerScreenState extends State<TafseerScreen> {
           const SizedBox(height: Gap.lg),
           const Divider(),
           const SizedBox(height: Gap.lg),
+          if (edition.languageCode != settings.lang.code) ...[
+            Text(
+              'There is no tafseer in your language yet. This one is in Arabic.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: Gap.md),
+          ],
           ..._tafseer(context, settings, texts, edition),
         ],
       ),

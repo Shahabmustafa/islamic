@@ -642,14 +642,12 @@ class _Verse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppSettings>();
-    final text = Theme.of(context).textTheme;
-    // The translation follows the chosen language and the reader's switches.
-    final showUr = s.showUrdu || (!s.showEnglish && s.lang == AppLang.ur);
-    final showEn = s.showEnglish || (!s.showUrdu && s.lang == AppLang.en);
-    final own = s.lang == AppLang.ur || s.lang == AppLang.en
-        ? null
-        : ayahMeaning(context.watch<QuranTexts>(), surah.number, ayah);
+    context.watch<AppSettings>(); // a new language changes the translation
+    final meaning = ayahMeaning(
+      context.watch<QuranTexts>(),
+      surah.number,
+      ayah,
+    );
     return InkWell(
       onTap: () => openSurah(context, surah, ayah: ayah.number),
       child: Column(
@@ -657,19 +655,10 @@ class _Verse extends StatelessWidget {
         children: [
           ArabicText(ayah.arabic, isQuran: true),
           const SizedBox(height: Gap.sm),
-          if (own != null && !(showEn && own.code == AppLang.en.code)) ...[
-            EditionText(own.text, code: own.code, size: 16),
-            if (showUr || showEn) const SizedBox(height: Gap.sm),
+          if (meaning != null) ...[
+            EditionText(meaning.text, code: meaning.code, size: 16),
+            const SizedBox(height: Gap.sm),
           ],
-          if (showUr) UrduText(ayah.urdu),
-          if (showUr && showEn) const SizedBox(height: Gap.sm),
-          if (showEn)
-            Text(
-              ayah.english,
-              textDirection: TextDirection.ltr,
-              style: text.bodyLarge,
-            ),
-          const SizedBox(height: Gap.sm),
           _Reference('${surah.englishName} ${surah.number}:${ayah.number}'),
         ],
       ),

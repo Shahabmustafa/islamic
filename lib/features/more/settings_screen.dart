@@ -6,16 +6,18 @@ import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/settings.dart';
 import '../../core/quran_repo.dart';
+import '../../core/quran_texts.dart';
 import '../../core/widget_service.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
-import '../../data/quran_editions.dart';
 import '../../data/reciters.dart';
 import '../../data/takbir_voices.dart';
 import '../prayer/location_sheet.dart';
 import '../prayer/masjid_times_screen.dart';
 
+import '../quran/ayah_meaning.dart';
+import '../quran/edition_text.dart';
 import '../quran/editions_screen.dart';
 import '../quran/now_playing_screen.dart';
 import '../account/account_screen.dart';
@@ -84,24 +86,10 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: reciterById(s.reciterId).label(L10n.lang),
                   onTap: () => showReciterPicker(context),
                 ),
-                _switchRow(
-                  icon: AppIcons.translate,
-                  title: 'Urdu translation',
-                  subtitle: 'Fateh Muhammad Jalandhry',
-                  value: s.showUrdu,
-                  onChanged: s.setShowUrdu,
-                ),
-                _switchRow(
-                  icon: AppIcons.translate,
-                  title: 'English translation',
-                  subtitle: 'Sahih International',
-                  value: s.showEnglish,
-                  onChanged: s.setShowEnglish,
-                ),
                 AppRow(
                   icon: AppIcons.autoStories,
-                  title: 'More translations and tafseer',
-                  subtitle: 'Pashto, Persian and others',
+                  title: 'Translations and tafseer',
+                  subtitle: 'Read without internet',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const EditionsScreen()),
                   ),
@@ -122,12 +110,17 @@ class SettingsScreen extends StatelessWidget {
                         size: s.arabicSize,
                         isQuran: true,
                       ),
-                      if (s.showEnglish ||
-                          editionForLanguage(s.lang.code) != null) ...[
+                      if (ayahMeaning(
+                            context.watch<QuranTexts>(),
+                            1,
+                            context.read<QuranRepo>().surah(1).ayahs.first,
+                          )
+                          case final meaning?) ...[
                         const SizedBox(height: Gap.sm),
-                        Text(
-                          'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
-                          style: TextStyle(fontSize: s.transSize, height: 1.5),
+                        EditionText(
+                          meaning.text,
+                          code: meaning.code,
+                          size: s.transSize,
                         ),
                       ],
                       const SizedBox(height: Gap.md),

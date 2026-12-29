@@ -45,8 +45,9 @@ class _HadithScreenState extends State<HadithScreen> {
   Uri _page(String code) =>
       Uri.parse('https://hadeethenc.com/$code/browse/hadith/${_hadith.id}');
 
-  void _copy(String code) {
+  void _copy() {
     final h = _hadith;
+    final code = h.language;
     Clipboard.setData(
       ClipboardData(
         text: [
@@ -70,10 +71,10 @@ class _HadithScreenState extends State<HadithScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettings>();
-    final code = settings.hadithLang.code;
     final colors = AppColors.of(context);
     final style = Theme.of(context).textTheme;
     final h = _hadith;
+    final code = h.language;
     final last = widget.hadiths.length - 1;
 
     return Scaffold(
@@ -83,7 +84,7 @@ class _HadithScreenState extends State<HadithScreen> {
           AppIconButton(
             tooltip: 'Copy',
             icon: AppIcons.copy,
-            onPressed: () => _copy(code),
+            onPressed: _copy,
           ),
           const SizedBox(width: Gap.lg),
         ],

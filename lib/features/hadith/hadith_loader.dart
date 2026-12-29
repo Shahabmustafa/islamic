@@ -7,7 +7,7 @@ import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_widgets.dart';
 
-/// Loads the hadiths in the chosen language and shows a spinner or an error
+/// Loads the hadiths in the language of the app and shows a spinner or an error
 /// until [builder] can use them.
 class HadithLoader extends StatefulWidget {
   const HadithLoader({super.key, required this.builder});
@@ -28,7 +28,7 @@ class _HadithLoaderState extends State<HadithLoader> {
 
   @override
   Widget build(BuildContext context) {
-    final lang = context.select<AppSettings, AppLang>((s) => s.hadithLang);
+    final lang = context.select<AppSettings, AppLang>((s) => s.lang);
     if (lang != _lang) {
       _lang = lang;
       _load();
