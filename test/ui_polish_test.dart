@@ -173,6 +173,10 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.byType(CountryFlag).first);
+      await tester.pump();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
       expect(find.text('English'), findsOneWidget, reason: lang.code);
       expect(find.text('اردو'), findsOneWidget, reason: lang.code);
       await tester.pumpWidget(const SizedBox());

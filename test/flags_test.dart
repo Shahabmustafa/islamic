@@ -50,8 +50,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byType(CountryFlag), findsNWidgets(countries.length));
       expect(

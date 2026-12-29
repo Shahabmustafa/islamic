@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:provider/provider.dart';
 
 import '../../core/app_icons.dart';
 import '../../core/hadith_repo.dart';
 import '../../core/l10n.dart';
-import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../quran/edition_text.dart';
@@ -66,7 +64,6 @@ class _HadithRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final code = context.watch<AppSettings>().hadithLang.code;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -77,7 +74,7 @@ class _HadithRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            EditionText(hadith.title, code: code, size: 16, maxLines: 3),
+            EditionText(hadith.title, code: hadith.language, size: 16, maxLines: 3),
             const SizedBox(height: Gap.xs),
             Text(
               hadithBookNames(context, hadith),

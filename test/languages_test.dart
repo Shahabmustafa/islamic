@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:noorvia/core/l10n.dart';
 import 'package:noorvia/core/l10n/words.dart';
 import 'package:noorvia/core/quran_repo.dart';
-import 'package:noorvia/core/settings.dart';
 import 'package:noorvia/data/countries.dart';
 import 'package:noorvia/data/duas.dart';
 import 'package:noorvia/data/names.dart';
@@ -19,13 +17,8 @@ import 'support/harness.dart';
 const properNames = {
   'Fateh Muhammad Jalandhry',
   'Sahih International',
-  'Abu Zakaria Abdussalam',
-  'Muhammad Junagarhi',
   'Aaqib Azeez',
 };
-
-const bismillah =
-    'In the name of Allah, the Entirely Merciful, the Especially Merciful.';
 
 void main() {
   tearDown(() => L10n.lang = AppLang.en);
@@ -46,12 +39,7 @@ void main() {
             if (!words.containsKey(k)) k,
         };
         expect(
-          missing.difference({
-            ...meanings,
-            ...properNames,
-            ...surahNames,
-            bismillah,
-          }),
+          missing.difference({...meanings, ...properNames, ...surahNames}),
           isEmpty,
         );
         expect(words.values.where((v) => v.isEmpty), isEmpty);
@@ -151,40 +139,18 @@ void main() {
     });
   });
 
-  group('the Quran translation follows the language', () {
-    Future<AppSettings> fresh([Map<String, Object> values = const {}]) async {
-      SharedPreferences.setMockInitialValues(values);
-      return AppSettings(await SharedPreferences.getInstance());
+  test('translation and tafseer are in the language of the app', () {
+    for (final lang in AppLang.values) {
+      final translation = editionForLanguage(lang.code);
+      final tafseer = tafseerForLanguage(lang.code).languageCode;
+      final bundled = [AppLang.en, AppLang.ur, AppLang.ar, AppLang.ms];
+      expect(
+        translation?.languageCode,
+        bundled.contains(lang) ? null : lang.code,
+      );
+      final none = [AppLang.en, AppLang.de, AppLang.ha, AppLang.ms];
+      expect(tafseer, none.contains(lang) ? 'ar' : lang.code);
     }
-
-    test('one translation is on, the one of the language', () async {
-      final s = await fresh();
-      for (final lang in [...AppLang.values, AppLang.en]) {
-        s.setLang(lang);
-        final edition = editionForLanguage(lang.code);
-        expect(edition?.languageCode ?? lang.code, lang.code);
-        expect(s.showUrdu, lang == AppLang.ur, reason: lang.code);
-        expect(
-          s.showEnglish,
-          lang == AppLang.en || lang == AppLang.ms,
-          reason: lang.code,
-        );
-        expect(s.extraTranslations, [?edition?.key], reason: lang.code);
-      }
-    });
-
-    test('a translation the user added stays on, and all is saved', () async {
-      final s = await fresh({
-        'extraTranslations': ['english_rwwad'],
-      });
-      s.setLang(AppLang.hi);
-      s.setLang(AppLang.hi);
-      s.setLang(AppLang.tr);
-      s.completeOnboarding();
-      final again = AppSettings(await SharedPreferences.getInstance());
-      expect(again.lang, AppLang.tr);
-      expect(again.extraTranslations, ['english_rwwad', 'turkish_rwwad']);
-    });
   });
 
   group('screens', () {
@@ -237,7 +203,8 @@ void main() {
       }
 
       final english = find.byWidgetPredicate(
-        (w) => w is RichText && _englishAyahs(repo).contains(w.text.toPlainText()),
+        (w) =>
+            w is RichText && _englishAyahs(repo).contains(w.text.toPlainText()),
       );
       await open(AppLang.hi, 'परीक्षण');
       expect(find.text('परीक्षण'), findsOneWidget);

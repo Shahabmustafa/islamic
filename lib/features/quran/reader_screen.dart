@@ -15,6 +15,7 @@ import '../../data/reciters.dart';
 import '../../data/quran_editions.dart';
 import 'audio_bar.dart';
 import 'ayah_actions.dart';
+import 'ayah_meaning.dart';
 import 'edition_text.dart';
 import 'editions_screen.dart';
 import 'mushaf_screen.dart';
@@ -104,15 +105,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final settings = context.watch<AppSettings>();
     final audio = context.watch<QuranAudio>();
     final playingHere = audio.surah?.number == s.number;
-    final translation = settings.translationView;
-    final extra = [
-      if (translation)
-        for (final e in translationEditions)
-          if (settings.extraTranslations.contains(e.key)) e,
-    ];
-    for (final e in extra) {
-      context.read<QuranTexts>().ensure(e, s.number);
-    }
+    // Arabic readers need no translation, so there is nothing to switch to.
+    final hasTranslation = settings.lang != AppLang.ar;
+    final translation = hasTranslation && settings.translationView;
+    // Null where the translation is part of the app.
+    final edition = translation ? editionForLanguage(settings.lang.code) : null;
+    if (edition != null) context.read<QuranTexts>().ensure(edition, s.number);
     final initial = (widget.startAyah ?? 0).clamp(0, s.ayahs.length);
 
     return Scaffold(
@@ -134,22 +132,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
           const SizedBox(width: Gap.lg),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(kTouchTarget + 1),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextTabs(
-              labels: const ['Arabic', 'Translation'],
-              index: translation ? 1 : 0,
-              onChanged: (i) => settings.setTranslationView(i == 1),
-            ),
-          ),
-        ),
+        bottom: hasTranslation
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(kTouchTarget + 1),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextTabs(
+                    labels: const ['Arabic', 'Translation'],
+                    index: translation ? 1 : 0,
+                    onChanged: (i) => settings.setTranslationView(i == 1),
+                  ),
+                ),
+              )
+            : null,
       ),
       body: Column(
         children: [
-          for (final e in extra) _EditionStatus(edition: e, surah: s.number),
-          Expanded(child: _ayahs(settings, audio, extra, initial)),
+          if (edition != null)
+            _EditionStatus(edition: edition, surah: s.number),
+          Expanded(
+            child: _ayahs(settings, audio, translation, edition, initial),
+          ),
         ],
       ),
       bottomNavigationBar: playingHere
@@ -181,7 +184,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _ayahs(
     AppSettings settings,
     QuranAudio audio,
-    List<QuranEdition> extra,
+    bool translation,
+    QuranEdition? edition,
     int initial,
   ) => ScrollablePositionedList.builder(
     itemScrollController: _scroll,
@@ -195,17 +199,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
           surah: s,
           bismillah: context.read<QuranRepo>().bismillah,
           size: settings.arabicSize,
-          editions: extra,
+          edition: edition,
         );
       }
       final a = s.ayahs[i - 1];
       final isPlaying =
           audio.surah?.number == s.number && audio.ayahIndex == i - 1;
-      if (settings.translationView) {
+      if (translation) {
         return _TranslationAyah(
           surah: s.number,
           ayah: a,
-          extra: extra,
+          edition: edition,
           settings: settings,
           highlighted: isPlaying,
           bookmarked: settings.isBookmarked(s.number, a.number),
@@ -228,16 +232,18 @@ class _SurahHeader extends StatelessWidget {
     required this.surah,
     required this.bismillah,
     required this.size,
-    required this.editions,
+    required this.edition,
   });
   final Surah surah;
   final String bismillah;
   final double size;
-  final List<QuranEdition> editions;
+  final QuranEdition? edition;
 
   @override
   Widget build(BuildContext context) {
-    final texts = context.watch<QuranTexts>();
+    final loaded = edition == null
+        ? null
+        : context.watch<QuranTexts>().text(edition!, surah.number);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
       child: Column(
@@ -258,12 +264,11 @@ class _SurahHeader extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
-          for (final e in editions)
-            if (texts.text(e, surah.number) case final loaded?)
-              Padding(
-                padding: const EdgeInsets.only(top: Gap.xs),
-                child: EditionSource(e, version: loaded.version),
-              ),
+          if (loaded != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Gap.xs),
+              child: EditionSource(edition!, version: loaded.version),
+            ),
           const SizedBox(height: Gap.sm),
           const Divider(),
         ],
@@ -334,7 +339,7 @@ class _TranslationAyah extends StatelessWidget {
   const _TranslationAyah({
     required this.surah,
     required this.ayah,
-    required this.extra,
+    required this.edition,
     required this.settings,
     required this.highlighted,
     required this.bookmarked,
@@ -342,7 +347,7 @@ class _TranslationAyah extends StatelessWidget {
   });
   final int surah;
   final Ayah ayah;
-  final List<QuranEdition> extra;
+  final QuranEdition? edition;
   final AppSettings settings;
   final bool highlighted;
   final bool bookmarked;
@@ -352,7 +357,13 @@ class _TranslationAyah extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final texts = context.watch<QuranTexts>();
-    final scheme = Theme.of(context).colorScheme;
+    final loaded = edition == null ? null : texts.text(edition!, surah);
+    // Only the Arabic while the translation loads, so that no other language
+    // flashes up. When it cannot be loaded the English one is shown.
+    final waiting =
+        edition != null && loaded == null && !texts.failed(edition!, surah);
+    final meaning = waiting ? null : ayahMeaning(texts, surah, ayah);
+    final notes = loaded?.footnotes[ayah.number - 1] ?? '';
     return Material(
       color: highlighted ? colors.selectedRow : Colors.transparent,
       child: InkWell(
@@ -385,41 +396,22 @@ class _TranslationAyah extends StatelessWidget {
                     size: settings.arabicSize,
                     isQuran: true,
                   ),
-                  if (settings.showUrdu) ...[
+                  if (meaning != null) ...[
                     const SizedBox(height: Gap.md),
-                    UrduText(ayah.urdu, size: settings.transSize),
-                  ],
-                  if (settings.showEnglish) ...[
-                    const SizedBox(height: Gap.md),
-                    Text(
-                      ayah.english,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        fontSize: settings.transSize,
-                        height: 1.5,
-                        color: scheme.onSurface,
-                      ),
+                    EditionText(
+                      meaning.text,
+                      code: meaning.code,
+                      size: settings.transSize,
                     ),
                   ],
-                  for (final e in extra)
-                    if (texts.text(e, surah) case final loaded?) ...[
-                      const SizedBox(height: Gap.md),
-                      EditionText(
-                        loaded.of(e, ayah.number),
-                        code: e.languageCode,
-                        size: settings.transSize,
-                      ),
-                      if (loaded.footnotes[ayah.number - 1] case final notes
-                          when notes.isNotEmpty &&
-                              e.key != 'urdu_junagarhi') ...[
-                        const SizedBox(height: Gap.xs),
-                        EditionText(
-                          notes,
-                          code: e.languageCode,
-                          size: settings.transSize - 3,
-                        ),
-                      ],
-                    ],
+                  if (notes.isNotEmpty) ...[
+                    const SizedBox(height: Gap.xs),
+                    EditionText(
+                      notes,
+                      code: edition!.languageCode,
+                      size: settings.transSize - 3,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -431,7 +423,7 @@ class _TranslationAyah extends StatelessWidget {
   }
 }
 
-/// Loading or failed state of an extra translation. Takes no space once the
+/// Loading or failed state of the translation. Takes no space once the
 /// text is there; its source is then named at the top of the surah.
 class _EditionStatus extends StatelessWidget {
   const _EditionStatus({required this.edition, required this.surah});
@@ -510,25 +502,8 @@ class _ReaderSettingsSheet extends StatelessWidget {
             ),
             AppRow(
               horizontalPadding: Gap.page,
-              title: 'Urdu translation',
-              subtitle: 'Fateh Muhammad Jalandhry',
-              trailing: Switch(value: s.showUrdu, onChanged: s.setShowUrdu),
-              onTap: () => s.setShowUrdu(!s.showUrdu),
-            ),
-            AppRow(
-              horizontalPadding: Gap.page,
-              title: 'English translation',
-              subtitle: 'Sahih International',
-              trailing: Switch(
-                value: s.showEnglish,
-                onChanged: s.setShowEnglish,
-              ),
-              onTap: () => s.setShowEnglish(!s.showEnglish),
-            ),
-            AppRow(
-              horizontalPadding: Gap.page,
-              title: 'More translations and tafseer',
-              subtitle: 'Pashto, Persian and others',
+              title: 'Translations and tafseer',
+              subtitle: 'Read without internet',
               onTap: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute(builder: (_) => const EditionsScreen())),

@@ -12,7 +12,11 @@ import '../../core/ui/app_widgets.dart';
 import '../../data/countries.dart';
 import '../prayer/city_picker.dart';
 
-/// First-launch flow: pick a language, a country, then a city.
+const _skipNote =
+    'If you skip, the app will be in English. You can change it in Settings.';
+
+/// First-launch flow: a country, a language, then a city. The first two are only
+/// passed by choosing one or by skipping, which leaves the app in English.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.locate = detectLocation});
 
@@ -26,6 +30,9 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   int _step = 0;
   Country? _country;
+
+  /// Null until the user chooses one, so that English is not taken for a choice.
+  AppLang? _lang;
   AppLocation? _city;
   String _query = '';
 
@@ -37,86 +44,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     s.completeOnboarding();
   }
 
-  void _skip() => context.read<AppSettings>().completeOnboarding();
+  void _skipCountry() => context.read<AppSettings>()
+    ..setLang(AppLang.en)
+    ..completeOnboarding();
+
+  void _skipLanguage() {
+    context.read<AppSettings>().setLang(AppLang.en);
+    setState(() {
+      _lang = AppLang.en;
+      _step = 2;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 320),
-          switchInCurve: Curves.easeOutCubic,
-          transitionBuilder: (c, a) => FadeTransition(
-            opacity: a,
-            child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0.06, 0),
-                end: Offset.zero,
-              ).animate(a),
-              child: c,
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _step--);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutCubic,
+            transitionBuilder: (c, a) => FadeTransition(
+              opacity: a,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0.06, 0),
+                  end: Offset.zero,
+                ).animate(a),
+                child: c,
+              ),
             ),
-          ),
-          child: KeyedSubtree(
-            key: ValueKey(_step),
-            child: switch (_step) {
-              0 => _language(),
-              1 => _countryStep(),
-              _ => _cityStep(_country!),
-            },
+            child: KeyedSubtree(
+              key: ValueKey(_step),
+              child: switch (_step) {
+                0 => _countryStep(),
+                1 => _languageStep(_country!),
+                _ => _cityStep(_country!),
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  // ── Step 1: language
-  Widget _language() {
-    final s = context.watch<AppSettings>();
-    final text = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(Gap.page),
-            children: [
-              ArabicText(
-                context.read<QuranRepo>().bismillah,
-                size: 26,
-                isQuran: true,
-              ),
-              const SizedBox(height: Gap.xl),
-              Text('Welcome', style: text.headlineMedium),
-              const SizedBox(height: Gap.sm),
-              Text('Choose your language', style: text.bodyLarge),
-              Text(
-                'The whole app and the Quran translation will use it.',
-                style: text.bodyMedium,
-              ),
-              const SizedBox(height: Gap.lg),
-              RowGroup(
-                children: [
-                  for (final l in AppLang.values)
-                    _Choice(
-                      title: l.native,
-                      translateTitle: false,
-                      subtitle: l.subtitle,
-                      selected: s.lang == l,
-                      onTap: () => s.setLang(l),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        _BottomBar(
-          primary: 'Continue',
-          onPrimary: () => setState(() => _step = 1),
-        ),
-      ],
-    );
-  }
-
-  // ── Step 2: country
+  // ── Step 1: country
   Widget _countryStep() {
     context.watch<AppSettings>();
     final text = Theme.of(context).textTheme;
@@ -127,9 +103,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Expanded(
           child: ListView(
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BackButton(onPressed: () => setState(() => _step = 0)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.page,
+                  Gap.page,
+                  Gap.page,
+                  Gap.lg,
+                ),
+                child: ArabicText(
+                  context.read<QuranRepo>().bismillah,
+                  size: 26,
+                  isQuran: true,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -143,7 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Text('Choose your country', style: text.headlineMedium),
                     Text(
-                      'It sets how prayer times are calculated. You choose your city next.',
+                      'It sets how prayer times are calculated.',
                       style: text.bodyMedium,
                     ),
                     const SizedBox(height: Gap.lg),
@@ -174,10 +159,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         _BottomBar(
           primary: 'Continue',
-          onPrimary: _country == null ? null : () => setState(() => _step = 2),
+          onPrimary: _country == null ? null : () => setState(() => _step = 1),
           secondary: 'Skip for now',
-          onSecondary: _skip,
-          note: 'You can change these any time in Settings.',
+          onSecondary: _skipCountry,
+          note: _skipNote,
+        ),
+      ],
+    );
+  }
+
+  // ── Step 2: language
+  Widget _languageStep(Country country) {
+    final s = context.watch<AppSettings>();
+    final text = Theme.of(context).textTheme;
+    // The language of the country is the likeliest choice.
+    final languages = {country.lang, ...AppLang.values};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: ListView(
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BackButton(onPressed: () => setState(() => _step = 0)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Gap.page,
+                  0,
+                  Gap.page,
+                  Gap.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Choose your language', style: text.headlineMedium),
+                    Text(
+                      'The whole app and the Quran translation will use it.',
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              for (final l in languages)
+                _Choice(
+                  title: l.native,
+                  translateTitle: false,
+                  subtitle: l.subtitle,
+                  selected: _lang == l,
+                  onTap: () {
+                    _lang = l;
+                    s.setLang(l);
+                  },
+                ),
+            ],
+          ),
+        ),
+        _BottomBar(
+          primary: 'Continue',
+          onPrimary: _lang == null ? null : () => setState(() => _step = 2),
+          secondary: 'Skip for now',
+          onSecondary: _skipLanguage,
+          note: _skipNote,
         ),
       ],
     );

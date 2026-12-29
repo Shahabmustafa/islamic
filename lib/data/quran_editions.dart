@@ -26,20 +26,14 @@ class QuranEdition {
   final String languageCode;
   final String author;
 
-  /// Version on 28 December 2026, used until the server names a newer one.
+  /// Version when this was written, used until the server names a newer one.
   final String version;
   final EditionField field;
 }
 
+/// The Quran translation of each language of the app. Urdu and English are part
+/// of the app, Arabic needs none, and QuranEnc.com has no Malay one.
 const translationEditions = <QuranEdition>[
-  QuranEdition(
-    'pashto_zakaria',
-    kind: EditionKind.translation,
-    language: 'Pashto',
-    languageCode: 'ps',
-    author: 'Abu Zakaria Abdussalam',
-    version: '1.0.1',
-  ),
   QuranEdition(
     'pashto_rwwad',
     kind: EditionKind.translation,
@@ -47,30 +41,6 @@ const translationEditions = <QuranEdition>[
     languageCode: 'ps',
     author: 'Rowwad Translation Center',
     version: '1.0.1',
-  ),
-  QuranEdition(
-    'urdu_junagarhi',
-    kind: EditionKind.translation,
-    language: 'Urdu',
-    languageCode: 'ur',
-    author: 'Muhammad Junagarhi',
-    version: '1.1.3',
-  ),
-  QuranEdition(
-    'english_hilali_khan',
-    kind: EditionKind.translation,
-    language: 'English',
-    languageCode: 'en',
-    author: 'Hilali and Khan',
-    version: '1.1.3',
-  ),
-  QuranEdition(
-    'english_rwwad',
-    kind: EditionKind.translation,
-    language: 'English',
-    languageCode: 'en',
-    author: 'Rowwad Translation Center',
-    version: '1.0.22',
   ),
   QuranEdition(
     'persian_ih',
@@ -180,32 +150,83 @@ const tafseerEditions = <QuranEdition>[
     author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
     version: '1.0.0',
   ),
+  QuranEdition(
+    'persian_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Persian',
+    languageCode: 'fa',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'hindi_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Hindi',
+    languageCode: 'hi',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'bengali_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Bengali',
+    languageCode: 'bn',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'turkish_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Turkish',
+    languageCode: 'tr',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.1.0',
+  ),
+  QuranEdition(
+    'indonesian_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Indonesian',
+    languageCode: 'id',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'tamil_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Tamil',
+    languageCode: 'ta',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'sinhalese_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'Sinhala',
+    languageCode: 'si',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
+  QuranEdition(
+    'french_mokhtasar',
+    kind: EditionKind.tafseer,
+    language: 'French',
+    languageCode: 'fr',
+    author: 'Al-Mukhtasar, Tafsir Center for Quranic Studies',
+    version: '1.0.0',
+  ),
 ];
 
-/// The translation that is turned on together with an app language. Urdu and
-/// English are part of the app, Arabic needs none, and QuranEnc.com has no Malay
-/// one.
-const _editionByLanguage = {
-  'ps': 'pashto_rwwad',
-  'fa': 'persian_ih',
-  'hi': 'hindi_omari',
-  'bn': 'bengali_rwwad',
-  'tr': 'turkish_rwwad',
-  'id': 'indonesian_affairs',
-  'ta': 'tamil_omar',
-  'si': 'sinhalese_mahir',
-  'ha': 'hausa_gummi',
-  'fr': 'french_rashid',
-  'de': 'german_bubenheim',
-};
-
-QuranEdition? editionForLanguage(String code) {
-  final key = _editionByLanguage[code];
-  if (key == null) return null;
-  return translationEditions.firstWhere((e) => e.key == key);
+QuranEdition? _find(List<QuranEdition> editions, String code) {
+  for (final e in editions) {
+    if (e.languageCode == code) return e;
+  }
+  return null;
 }
 
-QuranEdition tafseerByKey(String? key) => tafseerEditions.firstWhere(
-  (e) => e.key == key,
-  orElse: () => tafseerEditions.first,
-);
+QuranEdition? editionForLanguage(String code) =>
+    _find(translationEditions, code);
+
+/// The tafseer of a language. QuranEnc.com has none in English, German, Hausa
+/// and Malay; the Arabic one is used there.
+QuranEdition tafseerForLanguage(String code) =>
+    _find(tafseerEditions, code) ?? _find(tafseerEditions, 'ar')!;

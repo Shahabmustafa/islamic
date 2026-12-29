@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/countries.dart';
-import '../data/quran_editions.dart';
 import '../data/takbir_voices.dart';
 import 'l10n.dart';
 import 'my_events.dart';
@@ -182,8 +181,6 @@ class AppSettings extends ChangeNotifier {
     reciterId = _p.getString('reciter') ?? 'alafasy';
     arabicSize = _p.getDouble('arabicSize') ?? 30;
     transSize = _p.getDouble('transSize') ?? 17;
-    showUrdu = _p.getBool('showUrdu') ?? true;
-    showEnglish = _p.getBool('showEnglish') ?? true;
     translationView = _p.getBool('translationView') ?? false;
     final m = _p.getString('method');
     method = CalculationMethod.values.firstWhere(
@@ -201,9 +198,6 @@ class AppSettings extends ChangeNotifier {
     lastSurah = _p.getInt('lastSurah');
     lastAyah = _p.getInt('lastAyah');
     mushafPage = _p.getInt('mushafPage');
-    extraTranslations = (_p.getStringList('extraTranslations') ?? []).toList();
-    tafseerKey = _p.getString('tafseer');
-    _hadithLang = _p.getString('hadithLang');
     prayerAlerts = _p.getBool('prayerAlerts') ?? false;
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
@@ -261,13 +255,14 @@ class AppSettings extends ChangeNotifier {
   late String reciterId;
   late double arabicSize;
   late double transSize;
-  late bool showUrdu;
-  late bool showEnglish;
   late bool translationView;
   late CalculationMethod method;
   late bool hanafi;
   late int hijriOffset;
   late List<String> bookmarks; // "surah:ayah"
+
+  /// The one language of the app. The Quran translation, tafseer, hadiths and
+  /// duas follow it; nothing else lets the user choose a language.
   late AppLang lang;
   String? countryCode;
   late bool onboarded;
@@ -276,13 +271,6 @@ class AppSettings extends ChangeNotifier {
   int? lastSurah;
   int? lastAyah;
   int? mushafPage;
-  late List<String> extraTranslations; // QuranEnc.com edition keys
-  String? tafseerKey;
-
-  /// Language of the hadith translations. Follows the app until one is chosen.
-  AppLang get hadithLang =>
-      _hadithLang == null ? lang : AppLang.fromCode(_hadithLang);
-  String? _hadithLang;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
   /// What a prayer alert plays, unless the prayer has a voice of its own.
@@ -342,29 +330,9 @@ class AppSettings extends ChangeNotifier {
     transSize = v;
     _p.setDouble('transSize', v);
   });
-  void setShowUrdu(bool v) => _save(() {
-    showUrdu = v;
-    _p.setBool('showUrdu', v);
-  });
-  void setShowEnglish(bool v) => _save(() {
-    showEnglish = v;
-    _p.setBool('showEnglish', v);
-  });
   void setTranslationView(bool v) => _save(() {
     translationView = v;
     _p.setBool('translationView', v);
-  });
-  void toggleTranslation(String key) => _save(() {
-    if (!extraTranslations.remove(key)) extraTranslations.add(key);
-    _p.setStringList('extraTranslations', extraTranslations);
-  });
-  void setTafseer(String key) => _save(() {
-    tafseerKey = key;
-    _p.setString('tafseer', key);
-  });
-  void setHadithLang(AppLang l) => _save(() {
-    _hadithLang = l.code;
-    _p.setString('hadithLang', l.code);
   });
   void setMethod(CalculationMethod m) => _save(() {
     method = m;
@@ -539,30 +507,11 @@ class AppSettings extends ChangeNotifier {
     _p.setInt('quranMinute', m);
   }, reschedule: true);
 
-  /// Changes the app language. The Quran translation follows it.
   void setLang(AppLang l) => _save(() {
-    final before = editionForLanguage(lang.code);
-    if (l != lang) extraTranslations.remove(before?.key);
     lang = l;
     L10n.lang = l;
     _p.setString('lang', l.code);
-    _followLanguage();
   }, reschedule: true);
-
-  /// Turns on the Quran translation of [lang] and turns the bundled ones for
-  /// other languages off. A language without its own edition gets the English
-  /// one; Arabic needs none.
-  void _followLanguage() {
-    final edition = editionForLanguage(lang.code);
-    showUrdu = lang == AppLang.ur;
-    showEnglish = !showUrdu && lang != AppLang.ar && edition == null;
-    if (edition != null && !extraTranslations.contains(edition.key)) {
-      extraTranslations.add(edition.key);
-    }
-    _p.setBool('showUrdu', showUrdu);
-    _p.setBool('showEnglish', showEnglish);
-    _p.setStringList('extraTranslations', extraTranslations);
-  }
 
   /// Applies a country: the usual calculation method and Asr school, and [city].
   /// Without a city it starts at the capital, so ask for the city right after.
@@ -587,9 +536,7 @@ class AppSettings extends ChangeNotifier {
   void completeOnboarding() => _save(() {
     onboarded = true;
     _p.setBool('onboarded', true);
-    // Lock in the chosen language (also when the default English was kept) and its translation.
     _p.setString('lang', lang.code);
-    _followLanguage();
   });
 
   // ── Daily prayer tracker

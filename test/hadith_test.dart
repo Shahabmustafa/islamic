@@ -11,6 +11,7 @@ import 'package:noorvia/data/hadith_books.dart';
 import 'package:noorvia/features/hadith/hadith_book_screen.dart';
 import 'package:noorvia/features/hadith/hadith_books_screen.dart';
 import 'package:noorvia/features/hadith/hadith_screen.dart';
+import 'package:noorvia/features/quran/edition_text.dart';
 
 import 'support/harness.dart';
 
@@ -18,7 +19,12 @@ Uint8List _file(String code) =>
     File('assets/hadith/$code.bin').readAsBytesSync();
 
 List<Hadith> _parse(String code) =>
-    parseHadiths((_file('ar'), code == 'ar' ? null : _file(code)));
+    parseHadiths((arabic: _file('ar'), shown: [(code, _file(code))]));
+
+/// What the app shows in this language.
+Future<List<Hadith>> _shown(String code) => HadithRepo(
+  read: (asset) async => ByteData.sublistView(File(asset).readAsBytesSync()),
+).load(code);
 
 void main() {
   final repo = loadRepo();
@@ -117,14 +123,24 @@ void main() {
     expect(searchHadiths(hindi, 'नमाज़'), isNotEmpty);
   });
 
-  test('the translation follows the app until one is chosen', () async {
-    final s = await makeSettings({'lang': 'ur'});
-    expect(s.hadithLang, AppLang.ur);
-    s.setLang(AppLang.fr);
-    expect(s.hadithLang, AppLang.fr);
-    s.setHadithLang(AppLang.ur);
-    s.setLang(AppLang.en);
-    expect(s.hadithLang, AppLang.ur);
+  test('what is not translated yet comes last, in English', () async {
+    final english = {for (final h in _parse('en')) h.id: h};
+    for (final code in ['ur', 'de', 'ms']) {
+      final own = _parse(code), all = await _shown(code);
+      expect(all.length, english.length, reason: code);
+      expect({for (final h in all) h.id}, english.keys.toSet());
+      expect([for (final h in all.take(own.length)) h.text], [
+        for (final h in own) h.text,
+      ]);
+      for (final h in all.skip(own.length)) {
+        expect(h.language, 'en');
+        expect(h.text, english[h.id]!.text);
+        expect(h.version, english[h.id]!.version);
+      }
+    }
+    final arabic = await _shown('ar');
+    expect(arabic, hasLength(_parse('ar').length));
+    expect({for (final h in arabic) h.language}, {'ar'});
   });
 
   /// Lets files and isolates, which the fake clock does not run, finish.
@@ -237,16 +253,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('another translation can be chosen', (tester) async {
-    final s = await open(tester, const HadithBooksScreen());
-    await tester.tap(find.text('Hadith translation'));
-    await settle(tester);
-    await tester.tap(find.text('اردو'));
-    await settle(tester);
+  testWidgets('the hadiths follow the app, without a choice of their own', (
+    tester,
+  ) async {
+    final s = await open(
+      tester,
+      const HadithBooksScreen(),
+      settings: {'lang': 'de', 'hadithLang': 'ur'},
+    );
+    expect(find.text(tr('Hadith')), findsOneWidget);
+    expect(find.text('اردو'), findsNothing);
+    s.setLang(AppLang.fr);
+    await tester.pump();
     await loaded(tester);
-    expect(s.hadithLang, AppLang.ur);
-    expect(s.lang, AppLang.en);
-    expect(find.text('Urdu'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'prière');
+    await tester.pump();
+    expect(
+      tester.widgetList<EditionText>(find.byType(EditionText)).first.code,
+      'fr',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

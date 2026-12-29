@@ -1,6 +1,7 @@
 import 'package:adhan/adhan.dart';
 
 import '../core/l10n.dart';
+import '../core/l10n/words.dart';
 
 /// A country offered at first launch. Choosing one sets the
 /// usual prayer-time calculation method and the Asr school. The city is asked next.
@@ -76,7 +77,9 @@ Country? countryByCode(String? code) {
   return null;
 }
 
-/// Matches the English or translated name, or the city.
+/// Matches the English or translated name, or the city. The start of the name in
+/// any other language matches too, because the country is asked before the
+/// language.
 List<Country> searchCountries(String query) {
   final q = query.trim().toLowerCase();
   return [
@@ -84,7 +87,10 @@ List<Country> searchCountries(String query) {
       if (q.isEmpty ||
           c.name.toLowerCase().contains(q) ||
           tr(c.name).toLowerCase().contains(q) ||
-          c.capital.toLowerCase().contains(q))
+          c.capital.toLowerCase().contains(q) ||
+          wordsByLanguage.values.any(
+            (words) => words[c.name]?.toLowerCase().startsWith(q) ?? false,
+          ))
         c,
   ];
 }
