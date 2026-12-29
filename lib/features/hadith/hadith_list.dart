@@ -5,6 +5,7 @@ import '../../core/hadith_repo.dart';
 import '../../core/l10n.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import '../../data/hadith_books.dart';
 import '../quran/edition_text.dart';
 import 'hadith_screen.dart';
 
@@ -47,8 +48,11 @@ class HadithList extends StatelessWidget {
 }
 
 /// "Sahih al-Bukhari 1521 · Sahih Muslim 1350", in the language of the app.
-String hadithBookNames(BuildContext context, Hadith hadith) => [
-  for (final MapEntry(key: book, value: number) in hadith.books.entries)
+String hadithBookNames(BuildContext context, Hadith hadith) =>
+    bookNames(context, hadith.books);
+
+String bookNames(BuildContext context, Map<HadithBook, String?> books) => [
+  for (final MapEntry(key: book, value: number) in books.entries)
     [
       context.tr(book.title),
       // Isolated, so that "1258-1259" is not turned round in Urdu.

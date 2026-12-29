@@ -56,6 +56,7 @@ void main() {
       'everyayah.com': 'everyayah.com',
       'quranenc.com': 'quranenc.com',
       'hadeethenc.com': 'hadeethenc.com',
+      'islamqa.org': 'islamqa.org',
     };
     final text = privacyPolicy(urdu: false).expand((s) => s.body).join(' ');
     for (final host in hosts) {

@@ -264,6 +264,8 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^([\d,]+) streak$'), (m) => _fill('{0} streak', [m[1]!])),
   (RegExp(r'^([\d,]+) prayers?$'), (m) => _fill('{0} prayers', [m[1]!])),
   (RegExp(r'^([\d,]+) prayers? in total$'), (m) => _fill('{0} prayers in total', [m[1]!])),
+  (RegExp(r'^(\d+) rakats$'), (m) => _fill('{0} rakats', [m[1]!])),
+  (RegExp(r'^Darul Uloom Deoband, fatwa ([\d/]+)$'), (m) => _fill('Darul Uloom Deoband, fatwa {0}', [m[1]!])),
   (RegExp(r'^Place (\d+) on the leaderboard$'), (m) => _fill('Place {0} on the leaderboard', [m[1]!])),
   (RegExp(r'^(.+) · (Hanafi|Standard) Asr\. Change in Settings\. Times can differ from your local masjid by a few minutes\.$'), (m) => _fill('{0} · {1} Asr. Change in Settings. Times can differ from your local masjid by a few minutes.', [_tokens(m[1]!), tr(m[2]!)])),
 ];
