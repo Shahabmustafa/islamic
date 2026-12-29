@@ -38,10 +38,9 @@ void main() {
     }
   }
 
-  void expectStreak(DateTime now, StreakStatus status, int days, [List<String> missed = const []]) {
+  void expectStreak(DateTime now, StreakStatus status, int days) {
     final r = prayerStreakAt(s, now);
     expect((r.status, r.days), (status, days));
-    expect(r.missed, missed);
   }
 
   test('nothing marked is no streak, not a broken one', () {
@@ -49,56 +48,44 @@ void main() {
     expect(encodeStreak(s, at(14)).split('|').last, '');
   });
 
-  test('grows by a day once all five are marked', () {
-    full([25, 26]);
-    expectStreak(at(10), StreakStatus.brokenToday, 0, ['fajr']);
-    s.togglePrayed(day(27), 'fajr');
+  test('one prayer is enough for a day', () {
+    s.markPrayed(day(25), ['fajr']);
+    s.markPrayed(day(26), ['isha']);
     expectStreak(at(10), StreakStatus.open, 2);
+    s.markPrayed(day(27), ['dhuhr']);
+    expectStreak(at(15), StreakStatus.counted, 3);
     full([27]);
-    expectStreak(at(20), StreakStatus.complete, 3);
+    expectStreak(at(23), StreakStatus.counted, 3);
   });
 
-  test('breaks when the time of one prayer ends, and a late tick restores it', () {
-    full([24, 25, 26]);
-    s.togglePrayed(day(27), 'fajr');
-    expectStreak(at(15), StreakStatus.open, 3); // Dhuhr has not ended
-    expectStreak(at(17), StreakStatus.brokenToday, 0, ['dhuhr']);
-    s.togglePrayed(day(27), 'dhuhr');
-    expectStreak(at(17), StreakStatus.open, 3);
+  test('missed prayers do not break it while the day has one', () {
+    s.markPrayed(day(26), ['fajr']);
+    s.markPrayed(day(27), ['fajr']);
+    expectStreak(at(23), StreakStatus.counted, 2);
   });
 
-  test('a day with a missed prayer does not count, the next starts at 1', () {
-    full([24, 25, 27]);
-    s.markPrayed(day(26), all.where((k) => k != 'asr'));
-    expectStreak(at(20), StreakStatus.complete, 1);
-  });
-
-  test('Isha stays open after midnight until Fajr', () {
+  test('a day without any prayer breaks it after its Isha is over', () {
     full([24, 25]);
-    s.markPrayed(day(26), all.take(4));
     expectStreak(at(23, 26), StreakStatus.open, 2);
-    expectStreak(at(1), StreakStatus.ishaOpen, 2, ['isha']);
-    s.markPrayed(day(26), ['isha']);
-    expectStreak(at(1), StreakStatus.open, 3);
-  });
-
-  test('yesterday can be put right until today is over', () {
-    full([24, 25]);
-    s.markPrayed(day(26), all.take(4));
-    s.togglePrayed(day(27), 'fajr');
-    expectStreak(at(10), StreakStatus.brokenYesterday, 0, ['isha']);
-    s.markPrayed(day(26), ['isha']);
-    expectStreak(at(10), StreakStatus.open, 3);
+    expectStreak(at(1), StreakStatus.ishaOpen, 2);
+    expectStreak(at(10), StreakStatus.broken, 0);
+    expectStreak(at(10, 28), StreakStatus.none, 0);
+    // The next prayer starts a new one.
+    s.markPrayed(day(27), ['dhuhr']);
+    expectStreak(at(14), StreakStatus.counted, 1);
+    // A late tick for a prayer that was prayed brings the old one back.
+    s.markPrayed(day(26), ['maghrib']);
+    expectStreak(at(14), StreakStatus.counted, 4);
   });
 
   test('the widget gets the moment at which the streak breaks', () {
-    full([25, 26]);
-    s.togglePrayed(day(27), 'fajr');
+    s.markPrayed(day(26), ['asr']);
+    s.markPrayed(day(27), ['fajr']);
     final lines = encodeStreak(s, at(14)).split('\n').map((l) => l.split('|')).toList();
     expect(lines.map((l) => l[1]), ['2-day streak', 'Streak broken', '']);
     final breaks = DateTime.fromMillisecondsSinceEpoch(int.parse(lines[1][0]));
-    // Hanafi Asr in late December.
-    expect(breaks.isAfter(at(15)) && breaks.isBefore(at(17)), true);
+    // Fajr after the day without a prayer.
+    expect(breaks.isAfter(at(4, 29)) && breaks.isBefore(at(8, 29)), true);
   });
 
   test('marking tells the app to refresh the widget', () {
@@ -114,8 +101,12 @@ void main() {
     test('a full day is a point, and the longest streak stays', () {
       full([1, 2, 3, 10, 11, 26]);
       s.markPrayed(day(25), all.take(4));
+      s.markPrayed(day(12), ['isha']);
       expect(history(1).points, 6);
       expect(history(1).longest, 3);
+      s.markPrayed(day(13), ['isha']);
+      expect(history(1).longest, 4);
+      expect(history(1).total, 6 * 5 + 4 + 2);
     });
 
     test('every point is kept, also after more than a year', () {
@@ -194,7 +185,8 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text(tr('1-day streak')), findsOneWidget);
+        // No prayer on the 14th; the days after it have at least one.
+        expect(find.text(tr('13-day streak')), findsOneWidget);
 
         final cell = find.text('25');
         await tester.scrollUntilVisible(cell, 100, scrollable: find.byType(Scrollable).first);
@@ -208,7 +200,7 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(s.isPrayed(day(25), 'asr'), true);
-        expect(prayerStreakAt(s, at(17)).days, 7);
+        expect(prayerStreakAt(s, at(17)).days, 13);
       });
     }
   });
@@ -255,11 +247,11 @@ void main() {
         for (var d = 2; d < 9; d++) {
           s.markPrayed(ago(d), all);
         }
-        s.markPrayed(ago(1), broken ? all.skip(1) : all);
+        s.markPrayed(ago(1), broken ? const [] : all);
         s.markPrayed(ago(0), broken ? const [] : all);
         await tester.pumpWidget(
           app(
-            Scaffold(body: SafeArea(child: HomeScreen(onNavigate: (_) {}, clock: () => at(broken ? 5 : 21)))),
+            Scaffold(body: SafeArea(child: HomeScreen(onNavigate: (_) {}, clock: () => at(broken ? 10 : 21)))),
             settings: s,
             repo: loadRepo(),
             textScale: scale,
@@ -270,12 +262,22 @@ void main() {
         final label = broken ? 'Streak broken' : '9-day streak';
         expect(find.text(tr(label)), findsOneWidget);
         if (broken) {
-          final button = find.text(tr('I prayed on time'));
+          final button = find.text(tr('Open yesterday'));
           await tester.scrollUntilVisible(button, 100);
+          await tester.ensureVisible(button);
+          await tester.pump();
           await tester.tap(button);
           await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          final screen = find.byType(StreakScreen);
+          expect(tester.widget<StreakScreen>(screen).day, ago(1));
+          await tester.tap(find.byType(BackButton));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          // A tick for one prayer is enough to bring it back.
+          s.markPrayed(ago(1), ['fajr']);
+          await tester.pump();
           expect(find.text(tr(label)), findsNothing);
-          expect(s.isPrayed(ago(1), 'fajr'), true);
         }
       });
     }

@@ -426,6 +426,7 @@ class _Tracker extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final count = settings.prayedCount(now);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -453,13 +454,11 @@ class _Tracker extends StatelessWidget {
             ),
             _Streak(
               streak: prayerStreakAt(settings, now),
-              onMarkYesterday: (keys) => settings.markPrayed(
-                DateTime(now.year, now.month, now.day - 1),
-                keys,
-              ),
-              onOpen: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const StreakScreen())),
+              total: settings.prayed.length,
+              allPrayed: count == prayerKeys.length,
+              onMarkIsha: () => settings.markPrayed(yesterday, ['isha']),
+              onOpenYesterday: () => _openStreak(context, yesterday),
+              onOpen: () => _openStreak(context),
             ),
             if (leaderboard) const LeaderboardRow(),
             if (qaza > 0)
@@ -539,15 +538,29 @@ class _Tracker extends StatelessWidget {
   }
 }
 
+void _openStreak(BuildContext context, [DateTime? day]) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => StreakScreen(day: day)));
+
 /// The prayer streak, and what keeps it going or broke it.
 class _Streak extends StatelessWidget {
   const _Streak({
     required this.streak,
-    required this.onMarkYesterday,
+    required this.total,
+    required this.allPrayed,
+    required this.onMarkIsha,
+    required this.onOpenYesterday,
     required this.onOpen,
   });
   final PrayerStreak streak;
-  final ValueChanged<List<String>> onMarkYesterday;
+
+  /// Every prayer ever marked.
+  final int total;
+
+  /// All five of today.
+  final bool allPrayed;
+  final VoidCallback onMarkIsha;
+  final VoidCallback onOpenYesterday;
   final VoidCallback onOpen;
 
   @override
@@ -555,30 +568,33 @@ class _Streak extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
-    final missed = streak.missed
-        .map((k) => '${k[0].toUpperCase()}${k.substring(1)}')
-        .join(', ');
-    final (detail, action) = switch (streak.status) {
+    final (detail, action, onAction) = switch (streak.status) {
       StreakStatus.none => (
-        'Mark all five prayers in a day to start one.',
+        'Mark one prayer in a day to start one.',
+        null,
         null,
       ),
       StreakStatus.open => (
-        'Mark all five today to make it ${streak.days + 1} days.',
+        'Mark one prayer today to make it ${streak.days + 1} days.',
+        null,
         null,
       ),
-      StreakStatus.complete => ('All five prayers done. Alhamdulillah!', null),
+      StreakStatus.counted => (
+        allPrayed
+            ? 'All five prayers done. Alhamdulillah!'
+            : 'Today is counted in your streak.',
+        null,
+        null,
+      ),
       StreakStatus.ishaOpen => (
-        'Yesterday’s Isha is not marked yet. Its time lasts until Fajr.',
+        'No prayer is marked for yesterday. The time of Isha lasts until Fajr.',
         'Mark Isha',
+        onMarkIsha,
       ),
-      StreakStatus.brokenToday => (
-        'Not marked in time: $missed. If you prayed on time, tick it above.',
-        null,
-      ),
-      StreakStatus.brokenYesterday => (
-        'Not marked yesterday: $missed.',
-        'I prayed on time',
+      StreakStatus.broken => (
+        'No prayer was marked yesterday. If you prayed, open the day and tick it.',
+        'Open yesterday',
+        onOpenYesterday,
       ),
     };
     return Column(
@@ -609,6 +625,15 @@ class _Streak extends StatelessWidget {
                         ),
                       ),
                       Text(detail, style: text.bodyMedium),
+                      if (total > 0)
+                        Text(
+                          total == 1
+                              ? '1 prayer in total'
+                              : '${fmtCount(total)} prayers in total',
+                          style: text.bodyMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -625,10 +650,7 @@ class _Streak extends StatelessWidget {
               start: Gap.lg + 24 + Gap.md,
               end: Gap.lg,
             ),
-            child: SmallButton(
-              label: action,
-              onPressed: () => onMarkYesterday(streak.missed),
-            ),
+            child: SmallButton(label: action, onPressed: onAction),
           ),
       ],
     );

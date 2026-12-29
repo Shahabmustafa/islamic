@@ -3,15 +3,19 @@ import 'package:flutter/foundation.dart';
 import '../prayer_streak.dart';
 import '../settings.dart';
 
-/// One user on the list. Nothing else about them ever reaches the phone.
+/// One user on the list.
 @immutable
 class LeaderboardEntry {
   const LeaderboardEntry({
+    required this.profileId,
     required this.place,
     required this.name,
     required this.days,
     this.isMe = false,
   });
+
+  /// Opens the [UserProfile]. Not the id of the account.
+  final String profileId;
 
   /// Equal streaks share a place. Null for a user without a streak.
   final int? place;
@@ -20,7 +24,33 @@ class LeaderboardEntry {
   final bool isMe;
 }
 
-/// The longest prayer streaks of all users who joined.
+/// What a user shows of themselves: totals, never which prayer was marked when.
+@immutable
+class UserProfile {
+  const UserProfile({
+    required this.name,
+    required this.place,
+    required this.days,
+    required this.totals,
+    required this.sharesTotals,
+    this.isMe = false,
+  });
+
+  final String name;
+
+  /// Null without a streak.
+  final int? place;
+  final int days;
+
+  /// Null when another user keeps them private. The user's own are always there.
+  final ProfileTotals? totals;
+  final bool sharesTotals;
+  final bool isMe;
+}
+
+typedef ProfileTotals = ({int prayers, int fullDays, int longest});
+
+/// The longest prayer streaks of all users who joined, and their profiles.
 ///
 /// Every method but [publishQuietly] throws an AuthFailure when it fails.
 abstract class Leaderboard {
@@ -30,8 +60,12 @@ abstract class Leaderboard {
   /// not among them, and is missing when they have not joined.
   Future<List<LeaderboardEntry>> load();
 
-  /// Puts the user on the list, or changes their name.
-  Future<void> join(String name);
+  /// The profile of an entry, or the user's own without an id. Null when it is
+  /// not there: the user left the list, or has not joined it.
+  Future<UserProfile?> loadProfile([String? id]);
+
+  /// Puts the user on the list, or changes their profile.
+  Future<void> saveProfile(String name, {required bool sharesTotals});
   Future<void> leave();
 
   /// Tells the server which day the streak ends with. It counts the days itself

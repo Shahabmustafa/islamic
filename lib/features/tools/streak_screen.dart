@@ -12,7 +12,10 @@ import 'leaderboard_screen.dart';
 
 /// The streak, its points, and a calendar of the prayers prayed and missed.
 class StreakScreen extends StatefulWidget {
-  const StreakScreen({super.key, this.clock = DateTime.now});
+  const StreakScreen({super.key, this.day, this.clock = DateTime.now});
+
+  /// The day that is open at first, today when null.
+  final DateTime? day;
 
   /// The current time; tests pass a fixed one.
   final DateTime Function() clock;
@@ -31,8 +34,8 @@ class _StreakScreenState extends State<StreakScreen> {
   void initState() {
     super.initState();
     final now = widget.clock();
-    _day = DateTime(now.year, now.month, now.day);
-    _month = DateTime(now.year, now.month);
+    _day = widget.day ?? DateTime(now.year, now.month, now.day);
+    _month = DateTime(_day.year, _day.month);
   }
 
   void _shift(int months) =>
@@ -73,18 +76,19 @@ class _StreakScreenState extends State<StreakScreen> {
             ),
             const SizedBox(height: Gap.xs),
             Text(
-              'A day with all five prayers gives 1 point and adds 1 day to the streak.',
+              'Each day with at least one prayer adds 1 day to the streak. A day with all five gives 1 point.',
               style: text.bodyMedium,
             ),
             const SizedBox(height: Gap.lg),
-            _Figures(
+            RowGroup(
               children: [
-                _figure(context, 'Points', '${history.points}'),
-                _figure(
-                  context,
-                  'Longest streak',
-                  history.longest == 1 ? '1 day' : '${history.longest} days',
-                ),
+                FigureRow([
+                  (title: 'Total prayers', value: fmtCount(history.total)),
+                ]),
+                FigureRow([
+                  (title: 'Points', value: '${history.points}'),
+                  (title: 'Longest streak', value: fmtDays(history.longest)),
+                ]),
               ],
             ),
             if (context.watch<Account>().enabled) ...[
@@ -181,28 +185,6 @@ class _StreakScreenState extends State<StreakScreen> {
     );
   }
 
-  Widget _figure(BuildContext context, String title, String value) {
-    final text = Theme.of(context).textTheme;
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Gap.lg,
-          vertical: Gap.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              value,
-              style: text.titleSmall?.copyWith(fontSize: 22, height: 1.4),
-            ),
-            Text(title, style: text.bodyMedium),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _dayTitle(BuildContext context, PrayerHistory history) => Row(
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
@@ -245,34 +227,6 @@ class _StreakScreenState extends State<StreakScreen> {
       ),
     );
   }
-}
-
-/// Two numbers side by side in one group.
-class _Figures extends StatelessWidget {
-  const _Figures({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => RowGroup(
-    children: [
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, child) in children.indexed) ...[
-              if (i > 0)
-                const VerticalDivider(
-                  width: 1,
-                  indent: Gap.md,
-                  endIndent: Gap.md,
-                ),
-              Expanded(child: child),
-            ],
-          ],
-        ),
-      ),
-    ],
-  );
 }
 
 int _count(Iterable<PrayerMark> marks, PrayerMark mark) =>

@@ -296,6 +296,59 @@ class RowGroup extends StatelessWidget {
   }
 }
 
+/// A number and what it counts, for a [FigureRow].
+typedef Figure = ({String title, String value});
+
+/// Numbers side by side, as one row of a [RowGroup].
+class FigureRow extends StatelessWidget {
+  const FigureRow(this.figures, {super.key});
+
+  final List<Figure> figures;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, (:title, :value)) in figures.indexed) ...[
+            if (i > 0)
+              const VerticalDivider(
+                width: 1,
+                indent: Gap.md,
+                endIndent: Gap.md,
+              ),
+            Expanded(
+              child: MergeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Gap.lg,
+                    vertical: Gap.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        value,
+                        style: text.titleSmall?.copyWith(
+                          fontSize: 22,
+                          height: 1.4,
+                        ),
+                      ),
+                      Text(title, style: text.bodyMedium),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Rows straight on the page, split by hairlines. No container around them.
 class RowList extends StatelessWidget {
   const RowList({super.key, required this.children});

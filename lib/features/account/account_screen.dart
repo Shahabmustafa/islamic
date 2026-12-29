@@ -6,9 +6,11 @@ import '../../core/auth/account.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
+import '../../core/leaderboard/leaderboard.dart';
 import '../../core/sync/account_sync.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
+import '../tools/profile_screen.dart';
 import 'login_screen.dart';
 
 /// The account group at the top of Settings. Empty while login is not set up.
@@ -177,6 +179,17 @@ class _AccountScreenState extends State<AccountScreen> {
                   title: user?.email ?? '',
                   translateTitle: false,
                 ),
+                if (context.read<Leaderboard?>() != null)
+                  AppRow(
+                    icon: AppIcons.leaderboard,
+                    title: 'Your profile',
+                    subtitle: 'What others see on the leaderboard',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ProfileScreen(),
+                      ),
+                    ),
+                  ),
                 AppRow(
                   icon: AppIcons.restartAlt,
                   title: 'Save now',
