@@ -39,8 +39,15 @@ class RecitationDownloads extends ChangeNotifier {
   final Future<Directory> Function() _root;
 
   /// Completes when the files already on the device are known.
-  late final Future<void> ready;
+  late Future<void> ready;
   Directory? _dir;
+
+  /// True until the first look at the files is over.
+  bool get opening => _opening;
+  bool _opening = true;
+
+  /// True when the folder could not be opened, for example without free space.
+  bool get unavailable => !_opening && _dir == null;
   bool _disposed = false;
 
   /// Complete files, as "folder/SSSAAA.mp3".
@@ -48,8 +55,19 @@ class RecitationDownloads extends ChangeNotifier {
   final Map<String, _Job> _jobs = {};
   final Set<String> _failed = {};
 
+  /// Looks at the files again after [unavailable].
+  Future<void> reopen() {
+    if (_opening) return ready;
+    _opening = true;
+    _notify();
+    return ready = _scan();
+  }
+
   Future<void> _scan() async {
-    if (!supported) return;
+    if (!supported) {
+      _opening = false;
+      return;
+    }
     try {
       final dir = await _root();
       await dir.create(recursive: true);
@@ -66,6 +84,7 @@ class RecitationDownloads extends ChangeNotifier {
     } catch (e) {
       debugPrint('Recitation downloads are unavailable: $e');
     }
+    _opening = false;
     _notify();
   }
 
@@ -82,6 +101,29 @@ class RecitationDownloads extends ChangeNotifier {
     final dir = _dir;
     final file = r.ayahFile(surah, ayah);
     return dir != null && _files.contains(file) ? '${dir.path}/$file' : null;
+  }
+
+  /// Every recitation with something on the device or on its way, by surah and
+  /// then in the order of [reciters].
+  List<(Reciter, int)> get all {
+    final surahs = <String, Set<int>>{}; // by folder
+    for (final f in _files) {
+      final slash = f.lastIndexOf('/');
+      final name = f.substring(slash + 1);
+      final surah = int.tryParse(name.substring(0, 3));
+      if (surah == null) continue;
+      // 1:1 alone is the Bismillah of another surah, not Al-Fatihah.
+      if (name == '001001.mp3') continue;
+      (surahs[f.substring(0, slash)] ??= {}).add(surah);
+    }
+    return [
+      for (var n = 1; n <= 114; n++)
+        for (final r in reciters)
+          if ((surahs[r.folder]?.contains(n) ?? false) ||
+              _jobs.containsKey('${r.id}-$n') ||
+              _failed.contains('${r.id}-$n'))
+            (r, n),
+    ];
   }
 
   int total(Surah s) => _ayahs(s).length;
@@ -225,7 +267,9 @@ class RecitationDownloads extends ChangeNotifier {
   /// while any other recitation of this reciter is saved or being saved.
   bool _bismillahNeeded(Reciter r, Surah s) {
     final own = {for (final (a, b) in _ayahs(s)) r.ayahFile(a, b)};
-    return _files.any((f) => f.startsWith('${r.folder}/') && !own.contains(f)) ||
+    return _files.any(
+          (f) => f.startsWith('${r.folder}/') && !own.contains(f),
+        ) ||
         _jobs.keys.any((k) => k.startsWith('${r.id}-') && k != _key(r, s));
   }
 

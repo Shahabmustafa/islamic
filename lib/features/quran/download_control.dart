@@ -96,6 +96,33 @@ class DownloadError extends StatelessWidget {
   }
 }
 
+/// Asks first, because getting it back needs internet.
+Future<void> confirmRemoveDownload(
+  BuildContext context,
+  Reciter reciter,
+  Surah surah,
+) async {
+  final downloads = context.read<RecitationDownloads>();
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Remove download?'),
+      content: const Text('You will need internet to listen to it again.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Keep'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Remove'),
+        ),
+      ],
+    ),
+  );
+  if (yes ?? false) await downloads.remove(reciter, surah);
+}
+
 /// Saves the surah in this reciter's voice for listening without internet, and
 /// shows how far that is.
 class DownloadControl extends StatelessWidget {
@@ -106,30 +133,6 @@ class DownloadControl extends StatelessWidget {
   });
   final Surah surah;
   final Reciter reciter;
-
-  Future<void> _confirmRemove(
-    BuildContext context,
-    RecitationDownloads downloads,
-  ) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Remove download?'),
-        content: const Text('You will need internet to listen to it again.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
-    if (yes ?? false) await downloads.remove(reciter, surah);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +182,7 @@ class DownloadControl extends StatelessWidget {
           icon: const AppIcon(AppIcons.checkCircle),
           label: 'Downloaded',
           tooltip: 'Downloaded, plays without internet',
-          onTap: () => _confirmRemove(context, downloads),
+          onTap: () => confirmRemoveDownload(context, reciter, surah),
         );
     }
   }

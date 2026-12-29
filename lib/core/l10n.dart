@@ -203,6 +203,7 @@ final _patterns = <(RegExp, String Function(Match))>[
   (RegExp(r'^In (\d+) days$'), (m) => _fill('In {0} days', [m[1]!])),
   (RegExp(r'^Rounds completed: (\d+)$'), (m) => _fill('Rounds completed: {0}', [m[1]!])),
   (RegExp(r'^Downloading, (\d+) of (\d+)$'), (m) => _fill('Downloading, {0} of {1}', [m[1]!, m[2]!])),
+  (RegExp(r'^Not finished, (\d+) of (\d+)$'), (m) => _fill('Not finished, {0} of {1}', [m[1]!, m[2]!])),
   (RegExp(r'^Total (\d+)$'), (m) => _fill('Total {0}', [m[1]!])),
   (RegExp(r'^Enter a number from 1 to (\d+)$'), (m) => _fill('Enter a number from 1 to {0}', [m[1]!])),
   (RegExp(r'^of (\d+)$'), (m) => _fill('of {0}', [m[1]!])),
