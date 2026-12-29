@@ -37,6 +37,11 @@ import 'package:noorvia/features/quran/quran_screen.dart';
 import 'package:noorvia/features/quran/reader_screen.dart';
 import 'package:noorvia/features/quran/tafseer_screen.dart';
 import 'package:noorvia/features/shell.dart';
+import 'package:noorvia/core/hadith_repo.dart';
+import 'package:noorvia/data/hadith_books.dart';
+import 'package:noorvia/features/hadith/hadith_book_screen.dart';
+import 'package:noorvia/features/hadith/hadith_books_screen.dart';
+import 'package:noorvia/features/hadith/hadith_screen.dart';
 import 'package:noorvia/features/tools/hijri_screen.dart';
 import 'package:noorvia/features/tools/leaderboard_screen.dart';
 import 'package:noorvia/features/tools/my_event_sheet.dart';
@@ -54,10 +59,26 @@ import 'package:noorvia/features/tools/zakat_screen.dart';
 
 import 'support/harness.dart';
 
+/// Not a hadith: words of the length that the longest titles have.
+final longHadith = Hadith(
+  id: 12345,
+  title: 'title ' * 60,
+  arabic: 'كلمة ' * 200,
+  text: 'word ' * 300,
+  explanation: '${'word ' * 200}\n\n${'word ' * 200}',
+  lessons: '${'word ' * 60}\n${'word ' * 60}',
+  grade: 'word ' * 30,
+  attribution: 'word ' * 60,
+  books: const {HadithBook.tirmidhi: '3050, 3051', HadithBook.ahmad: null},
+  version: '1.36.0',
+  searchKey: '',
+);
+
 /// Every screen, on small and wide phones, with large fonts, in every language
 /// and themes. A RenderFlex overflow fails the test by itself.
 void main() {
   final repo = loadRepo();
+  final hadiths = HadithRepo(); // keeps each language after the first screen
   final overpass = FakeOverpass(
     File('test/fixtures/overpass_karachi.json').readAsStringSync(),
   );
@@ -119,6 +140,10 @@ void main() {
     'tasbih': () => const TasbihScreen(),
     'zakat': () => const ZakatScreen(),
     'duas': () => const DuaScreen(),
+    'hadith books': () => const HadithBooksScreen(),
+    'hadith search': () => const HadithBooksScreen(),
+    'hadith list': () => const HadithBookScreen(book: HadithBook.tirmidhi),
+    'hadith': () => HadithScreen(hadiths: [longHadith], index: 0),
     'qaza': () => const QazaScreen(),
     'streak': () => const StreakScreen(),
     'leaderboard logged out': () => const LeaderboardScreen(),
@@ -157,23 +182,21 @@ void main() {
     ),
     'juz sheet': () => sheet((c) => showJuzQuarters(c, repo, 14)),
     'target sheet': () => sheet((c) => showTargetSheet(c, 70)),
-    'bead sheet': () =>
-        sheet((c) => showBeadPicker(c, beadStyles.first)),
+    'bead sheet': () => sheet((c) => showBeadPicker(c, beadStyles.first)),
     'reciter sheet': () => sheet(showReciterPicker),
     'takbir sheet': () => sheet(showTakbirPicker),
-    'prayer azan sheet': () => sheet(
-      (c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr')),
-    ),
+    'prayer azan sheet': () =>
+        sheet((c) => showTakbirPicker(c, prayer: (key: 'fajr', name: 'Fajr'))),
     'azan screen': () => const AzanScreen(),
   };
 
   // Longer than any note on the site, with the notes as the site writes them.
   final note = List.filled(60, 'یہ آزمائشی متن ہے جو صرف لمبائی دیکھتا ہے۔');
-  final typed = {'quran search': 'patience'};
+  final typed = {'quran search': 'patience', 'hadith search': 'a'};
   final loadsAssets = {
     ...typed.keys,
     for (final n in screens.keys)
-      if (n.startsWith('mushaf')) n,
+      if (n.startsWith('mushaf') || n.startsWith('hadith')) n,
   };
 
   const variants = <(Size, double)>[
@@ -223,12 +246,16 @@ void main() {
               'locLat': 31.83,
               'locLon': 70.9,
             });
+            if (name.startsWith('hadith')) {
+              await tester.runAsync(() => hadiths.load(lang.code));
+            }
             await tester.pumpWidget(
               app(
                 build(),
                 settings: settings,
                 repo: repo,
                 audio: FakeAudio(repo.surah(3)),
+                hadiths: hadiths,
                 texts: FakeTexts(
                   repo,
                   body: name.endsWith('offline') ? null : note.join(' '),

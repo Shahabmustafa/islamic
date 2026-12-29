@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:noorvia/core/audio_controller.dart';
 import 'package:noorvia/core/auth/account.dart';
 import 'package:noorvia/core/auth/auth_service.dart';
+import 'package:noorvia/core/hadith_repo.dart';
 import 'package:noorvia/core/l10n.dart';
 import 'package:noorvia/core/l10n_delegates.dart';
 import 'package:noorvia/core/leaderboard/leaderboard.dart';
@@ -274,6 +275,7 @@ Widget app(
   AuthService? auth,
   RemoteData? remote,
   Leaderboard? leaderboard,
+  HadithRepo? hadiths,
   double textScale = 1,
 }) => MultiProvider(
   providers: [
@@ -285,6 +287,7 @@ Widget app(
     ),
     ChangeNotifierProvider<QuranTexts>(create: (_) => texts ?? FakeTexts(repo)),
     Provider.value(value: repo),
+    Provider.value(value: hadiths ?? HadithRepo()),
     Provider<Leaderboard?>.value(value: leaderboard),
     ChangeNotifierProvider(create: (_) => Account(auth)),
     ChangeNotifierProvider(

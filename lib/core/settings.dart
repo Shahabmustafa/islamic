@@ -203,6 +203,7 @@ class AppSettings extends ChangeNotifier {
     mushafPage = _p.getInt('mushafPage');
     extraTranslations = (_p.getStringList('extraTranslations') ?? []).toList();
     tafseerKey = _p.getString('tafseer');
+    _hadithLang = _p.getString('hadithLang');
     prayerAlerts = _p.getBool('prayerAlerts') ?? false;
     alertPrayers = (_p.getStringList('alertPrayers') ??
             const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'])
@@ -277,6 +278,11 @@ class AppSettings extends ChangeNotifier {
   int? mushafPage;
   late List<String> extraTranslations; // QuranEnc.com edition keys
   String? tafseerKey;
+
+  /// Language of the hadith translations. Follows the app until one is chosen.
+  AppLang get hadithLang =>
+      _hadithLang == null ? lang : AppLang.fromCode(_hadithLang);
+  String? _hadithLang;
   late bool prayerAlerts;
   late List<String> alertPrayers; // fard prayer keys that should notify
   /// What a prayer alert plays, unless the prayer has a voice of its own.
@@ -355,6 +361,10 @@ class AppSettings extends ChangeNotifier {
   void setTafseer(String key) => _save(() {
     tafseerKey = key;
     _p.setString('tafseer', key);
+  });
+  void setHadithLang(AppLang l) => _save(() {
+    _hadithLang = l.code;
+    _p.setString('hadithLang', l.code);
   });
   void setMethod(CalculationMethod m) => _save(() {
     method = m;

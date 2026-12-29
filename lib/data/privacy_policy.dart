@@ -117,6 +117,8 @@ const _en = <PrivacySection>[
           'the app. The other translations and the tafseer come from '
           'quranenc.com, which can see which surah and edition was asked for. '
           'The app also asks it now and then whether an edition has changed.',
+      'The hadiths are inside the app too. "View on HadeethEnc.com" opens '
+          'that hadith on the website hadeethenc.com.',
     ],
   ),
   (
@@ -210,6 +212,7 @@ const _ur = <PrivacySection>[
     body: [
       'تلاوت everyayah.com سے چلتی اور ڈاؤن لوڈ ہوتی ہے۔ یہ سائٹ دیکھ سکتی ہے کہ کون سی آیت اور کون سا قاری مانگا گیا۔',
       'قرآن کا متن اور بنیادی انگریزی اور اردو ترجمہ ایپ کے اندر موجود ہیں۔ باقی ترجمے اور تفسیر quranenc.com سے آتے ہیں۔ یہ سائٹ دیکھ سکتی ہے کہ کون سی سورت اور کون سا ترجمہ یا تفسیر مانگی گئی۔ ایپ کبھی کبھی اس سے یہ بھی پوچھتی ہے کہ کوئی ترجمہ یا تفسیر بدلی تو نہیں۔',
+      'احادیث بھی ایپ کے اندر موجود ہیں۔ ”HadeethEnc.com پر دیکھیں“ دبانے سے وہ حدیث hadeethenc.com کی ویب سائٹ پر کھلتی ہے۔',
     ],
   ),
   (
