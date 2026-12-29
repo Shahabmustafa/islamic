@@ -23,9 +23,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             intent.getStringExtra(PrayerAlarms.EXTRA_BODY) ?: "",
             intent.getStringExtra(PrayerAlarms.EXTRA_VOICE),
         )
-        val isTest = intent.getBooleanExtra(PrayerAlarms.EXTRA_TEST, false)
-        if (!isTest) PrayerAlarms.queueNext(context)
-        if (!isTest && !PrayerAlarms.claim(context, alert.at)) return
+        PrayerAlarms.queueNext(context)
+        if (!PrayerAlarms.claim(context, alert.at)) return
         if (PrayerAlarms.show(context, alert)) watchButtons(context.applicationContext, alert)
     }
 

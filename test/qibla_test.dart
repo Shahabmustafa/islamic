@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/magnetic_north.dart';
-import 'package:testing_project/features/qibla/qibla_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/magnetic_north.dart';
+import 'package:noorvia/features/qibla/qibla_screen.dart';
 
 import 'support/harness.dart';
 

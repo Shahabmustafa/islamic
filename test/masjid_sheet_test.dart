@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/features/masjid/masjid_screen.dart';
-import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/features/masjid/masjid_screen.dart';
+import 'package:noorvia/features/masjid/masjid_service.dart';
 
 import 'support/harness.dart';
 

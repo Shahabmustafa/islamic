@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/features/masjid/masjid_service.dart';
+import 'package:noorvia/features/masjid/masjid_service.dart';
 
 void main() {
   final body = File('test/fixtures/overpass_karachi.json').readAsStringSync();

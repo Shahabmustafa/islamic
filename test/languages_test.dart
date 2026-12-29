@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/l10n/words.dart';
-import 'package:testing_project/core/quran_repo.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/data/countries.dart';
-import 'package:testing_project/data/duas.dart';
-import 'package:testing_project/data/names.dart';
-import 'package:testing_project/data/quran_editions.dart';
-import 'package:testing_project/features/home/home_screen.dart';
-import 'package:testing_project/features/onboarding/onboarding_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/l10n/words.dart';
+import 'package:noorvia/core/quran_repo.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/data/countries.dart';
+import 'package:noorvia/data/duas.dart';
+import 'package:noorvia/data/names.dart';
+import 'package:noorvia/data/quran_editions.dart';
+import 'package:noorvia/features/home/home_screen.dart';
+import 'package:noorvia/features/onboarding/onboarding_screen.dart';
 
 import 'support/harness.dart';
 

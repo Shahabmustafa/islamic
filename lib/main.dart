@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -26,6 +27,8 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell.dart';
 
 Future<void> main() async {
+  // The messages for developers stay out of the log of a released app.
+  if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
   WidgetsFlutterBinding.ensureInitialized();
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.noorvia.app.recitation',

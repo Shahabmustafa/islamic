@@ -5,13 +5,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/notification_service.dart';
-import 'package:testing_project/core/prayer_alarms.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/data/takbir_voices.dart';
-import 'package:testing_project/features/more/azan_screen.dart';
-import 'package:testing_project/features/more/settings_screen.dart';
-import 'package:testing_project/features/more/takbir_sheet.dart';
+import 'package:noorvia/core/notification_service.dart';
+import 'package:noorvia/core/prayer_alarms.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/data/takbir_voices.dart';
+import 'package:noorvia/features/more/azan_screen.dart';
+import 'package:noorvia/features/more/settings_screen.dart';
+import 'package:noorvia/features/more/takbir_sheet.dart';
 
 import 'support/harness.dart';
 

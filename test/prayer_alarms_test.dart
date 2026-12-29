@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/notification_service.dart';
-import 'package:testing_project/core/prayer_alarms.dart';
-import 'package:testing_project/core/prayer_service.dart';
-import 'package:testing_project/features/home/home_screen.dart';
-import 'package:testing_project/features/more/alert_check_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/notification_service.dart';
+import 'package:noorvia/core/prayer_alarms.dart';
+import 'package:noorvia/core/prayer_service.dart';
+import 'package:noorvia/features/home/home_screen.dart';
+import 'package:noorvia/features/more/alert_check_screen.dart';
 
 import 'support/harness.dart';
 
@@ -163,7 +163,6 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Test azan'), findsOneWidget);
     expect(find.textContaining('Next alert: '), findsOneWidget);
     expect(find.text('Not allowed, so alerts may come late'), findsOneWidget);
     expect(find.text('Fix'), findsOneWidget);

@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:adhan/adhan.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/core/prayer_service.dart';
-import 'package:testing_project/core/quran_repo.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/data/duas.dart';
-import 'package:testing_project/data/names.dart';
-import 'package:testing_project/data/reciters.dart';
+import 'package:noorvia/core/prayer_service.dart';
+import 'package:noorvia/core/quran_repo.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/data/duas.dart';
+import 'package:noorvia/data/names.dart';
+import 'package:noorvia/data/reciters.dart';
 
 void main() {
   late QuranRepo repo;

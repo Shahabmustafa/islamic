@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show Scaffold, Size, TextField;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/quran_search.dart';
-import 'package:testing_project/features/quran/quran_screen.dart';
+import 'package:noorvia/core/quran_search.dart';
+import 'package:noorvia/features/quran/quran_screen.dart';
 
 import 'support/harness.dart';
 

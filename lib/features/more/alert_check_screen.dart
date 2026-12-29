@@ -28,10 +28,10 @@ class AlertCheckRow extends StatelessWidget {
     valueListenable: NotificationService.instance.status,
     builder: (context, status, _) => AppRow(
       icon: AppIcons.verifiedOutlined,
-      title: 'Test and check alerts',
+      title: 'Prayer alert check',
       subtitle: status != null && status.needsAttention
           ? _problem(status)
-          : 'Hear a test and see what can stop alerts',
+          : 'See what can stop alerts',
       onTap: () => _open(context),
     ),
   );
@@ -94,8 +94,8 @@ List<String> batterySteps(String manufacturer) {
   };
 }
 
-/// Lets the user hear a test alert, and shows what on this phone can block,
-/// mute or delay prayer alerts, with a way to each setting.
+/// Shows what on this phone can block, mute or delay prayer alerts, with a way
+/// to each setting.
 class AlertCheckScreen extends StatefulWidget {
   const AlertCheckScreen({super.key});
 
@@ -140,25 +140,6 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
     if (mounted) setState(() => _failed = failed);
   }
 
-  Future<void> _test() async {
-    final messenger = ScaffoldMessenger.of(context);
-    var message = 'Lock your phone now. The alert comes in 10 seconds.';
-    try {
-      if (await _service.requestPermission(exact: false)) {
-        await _service.testPrayerAlert();
-      } else {
-        message = 'Notifications are blocked. Allow them in system settings.';
-      }
-    } catch (e) {
-      debugPrint('Test alert failed: $e');
-      message = 'The test could not be started. Please try again.';
-    }
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message)));
-    await _refresh();
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const ScreenTitle('Prayer alert check')),
@@ -199,18 +180,13 @@ class _AlertCheckScreenState extends State<AlertCheckScreen>
               : 'Next alert: ${next.name}, ${fmtTime(next.wall)}',
           style: text.bodyLarge,
         ),
-        const SizedBox(height: Gap.lg),
-        FilledButton(onPressed: _test, child: const Text('Test azan')),
-        const SizedBox(height: Gap.sm),
-        Text(
-          'Press the button, then lock your phone. The alert comes after 10 seconds.',
-          style: text.bodyMedium,
-        ),
-        if (_android)
+        if (_android) ...[
+          const SizedBox(height: Gap.sm),
           Text(
             'To silence the voice, press the power or volume button.',
             style: text.bodyMedium,
           ),
+        ],
 
         const SectionTitle('On this phone'),
         RowGroup(

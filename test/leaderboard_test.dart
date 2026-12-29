@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/auth/auth_service.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/leaderboard/leaderboard.dart';
-import 'package:testing_project/core/prayer_streak.dart';
-import 'package:testing_project/core/settings.dart';
-import 'package:testing_project/features/account/login_screen.dart';
-import 'package:testing_project/features/tools/leaderboard_screen.dart';
-import 'package:testing_project/features/tools/streak_screen.dart';
+import 'package:noorvia/core/auth/auth_service.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/leaderboard/leaderboard.dart';
+import 'package:noorvia/core/prayer_streak.dart';
+import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/features/account/login_screen.dart';
+import 'package:noorvia/features/tools/leaderboard_screen.dart';
+import 'package:noorvia/features/tools/streak_screen.dart';
 
 import 'support/harness.dart';
 

@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:testing_project/core/l10n.dart';
-import 'package:testing_project/core/ui/app_widgets.dart';
-import 'package:testing_project/data/countries.dart';
-import 'package:testing_project/features/onboarding/onboarding_screen.dart';
+import 'package:noorvia/core/l10n.dart';
+import 'package:noorvia/core/ui/app_widgets.dart';
+import 'package:noorvia/data/countries.dart';
+import 'package:noorvia/features/onboarding/onboarding_screen.dart';
 
 import 'support/harness.dart';
 

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:testing_project/features/tools/tasbih_bead_picker.dart';
-import 'package:testing_project/features/tools/tasbih_bead_renderer.dart';
-import 'package:testing_project/features/tools/tasbih_bead_strand.dart';
-import 'package:testing_project/features/tools/tasbih_bead_styles.dart';
-import 'package:testing_project/features/tools/tasbih_history_screen.dart';
-import 'package:testing_project/features/tools/tasbih_screen.dart';
-import 'package:testing_project/features/tools/tasbih_store.dart';
+import 'package:noorvia/features/tools/tasbih_bead_picker.dart';
+import 'package:noorvia/features/tools/tasbih_bead_renderer.dart';
+import 'package:noorvia/features/tools/tasbih_bead_strand.dart';
+import 'package:noorvia/features/tools/tasbih_bead_styles.dart';
+import 'package:noorvia/features/tools/tasbih_history_screen.dart';
+import 'package:noorvia/features/tools/tasbih_screen.dart';
+import 'package:noorvia/features/tools/tasbih_store.dart';
 
 import 'support/harness.dart';
 

@@ -41,7 +41,6 @@ object PrayerAlarms {
     const val EXTRA_TITLE = "title"
     const val EXTRA_BODY = "body"
     const val EXTRA_VOICE = "voice"
-    const val EXTRA_TEST = "test"
 
     /** Shows the alert without sound. */
     const val MUTE = "mute"
@@ -60,7 +59,6 @@ object PrayerAlarms {
 
     /** More than one, so that a single alarm the phone drops does not end the chain. */
     private const val QUEUED = 10
-    private const val TEST_REQUEST = 1000
 
     /** An alert this late is shown without sound: the adhan must not be heard at a wrong time. */
     private const val LATE_MS = 15 * 60 * 1000L
@@ -81,7 +79,7 @@ object PrayerAlarms {
         queueNext(context)
     }
 
-    /** Chooses the recording for the test and for alerts that name none, by its name in res/raw. */
+    /** Chooses the recording for alerts that name none, by its name in res/raw. */
     fun setVoice(context: Context, voice: String) {
         prefs(context).edit().putString("voice", voice).commit()
         createChannels(context)
@@ -119,18 +117,11 @@ object PrayerAlarms {
         for (i in 0 until QUEUED) {
             val alert = next.getOrNull(i)
             if (alert == null) {
-                alarms.cancel(intent(context, i, PrayerAlert(0, "", ""), false))
+                alarms.cancel(intent(context, i, PrayerAlert(0, "", "")))
             } else {
-                set(context, alarms, alert.at, intent(context, i, alert, false))
+                set(context, alarms, alert.at, intent(context, i, alert))
             }
         }
-    }
-
-    /** Sends a test through the same alarm, receiver and channel as a real alert. */
-    fun test(context: Context, delayMs: Long, title: String, body: String) {
-        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
-        val at = System.currentTimeMillis() + delayMs
-        set(context, alarms, at, intent(context, TEST_REQUEST, PrayerAlert(at, title, body), true))
     }
 
     private fun set(context: Context, alarms: AlarmManager, at: Long, intent: PendingIntent) {
@@ -145,7 +136,7 @@ object PrayerAlarms {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
     }
 
-    private fun intent(context: Context, request: Int, alert: PrayerAlert, test: Boolean): PendingIntent {
+    private fun intent(context: Context, request: Int, alert: PrayerAlert): PendingIntent {
         val i = Intent(context, PrayerAlarmReceiver::class.java)
             .setAction(ACTION_ALERT)
             // Goes ahead of background work, such as everything a phone starts after a reboot.
@@ -154,7 +145,6 @@ object PrayerAlarms {
             .putExtra(EXTRA_TITLE, alert.title)
             .putExtra(EXTRA_BODY, alert.body)
             .putExtra(EXTRA_VOICE, alert.voice)
-            .putExtra(EXTRA_TEST, test)
         return PendingIntent.getBroadcast(
             context, request, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -235,7 +225,7 @@ object PrayerAlarms {
     fun soundUri(context: Context, voice: String): Uri =
         Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/$voice")
 
-    /** One channel for each voice in use, for the one of the test, and for [extra]. */
+    /** One channel for each voice in use, for the one of alerts that name none, and for [extra]. */
     private fun createChannels(context: Context, extra: String? = null) {
         if (Build.VERSION.SDK_INT < 26) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
