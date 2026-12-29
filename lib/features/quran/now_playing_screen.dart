@@ -133,9 +133,9 @@ class NowPlayingScreen extends StatelessWidget {
       appBar: AppBar(
         title: const ScreenTitle('Now playing'),
         actions: [
-          IconButton(
-            tooltip: context.tr('Open reader'),
-            icon: const AppIcon(AppIcons.menuBookOutlined),
+          AppIconButton(
+            tooltip: 'Open reader',
+            icon: AppIcons.menuBookOutlined,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => ReaderScreen(
@@ -145,6 +145,7 @@ class NowPlayingScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: Gap.lg),
         ],
       ),
       body: SafeArea(

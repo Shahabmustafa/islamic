@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/auth/account.dart';
 import '../../core/bead_sound.dart';
@@ -184,22 +183,22 @@ class _TasbihScreenState extends State<TasbihScreen>
       appBar: AppBar(
         title: const ScreenTitle('Tasbih'),
         actions: [
-          IconButton(
-            tooltip: context.tr('History'),
-            icon: const AppIcon(AppIcons.accessTime),
+          AppIconButton(
+            tooltip: 'History',
+            icon: AppIcons.accessTime,
             onPressed: _openHistory,
           ),
-          IconButton(
-            tooltip: context.tr('Sound and vibration'),
-            icon: const AppIcon(AppIcons.settings),
+          AppIconButton(
+            tooltip: 'Sound and vibration',
+            icon: AppIcons.settings,
             onPressed: _openFeedback,
           ),
-          IconButton(
-            tooltip: context.tr('Reset'),
-            icon: const AppIcon(AppIcons.restartAlt),
+          AppIconButton(
+            tooltip: 'Reset',
+            icon: AppIcons.restartAlt,
             onPressed: count == 0 ? null : _reset,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Gap.lg),
         ],
       ),
       body: SafeArea(
@@ -336,20 +335,11 @@ class _TargetButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = target > 0 ? 'of $target' : 'No limit';
-    return TextButton(
+    return SmallButton(
+      label: label,
+      semanticsLabel: '${context.tr(label)}, ${context.tr('Change target')}',
+      opensMenu: true,
       onPressed: onPressed,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            semanticsLabel:
-                '${context.tr(label)}, ${context.tr('Change target')}',
-          ),
-          const SizedBox(width: Gap.xs),
-          const AppIcon(AppIcons.arrowDropDownRounded, size: 20),
-        ],
-      ),
     );
   }
 }

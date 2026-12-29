@@ -49,7 +49,7 @@ class DownloadsList extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
+      padding: EdgeInsets.only(bottom: Gap.lg + bottomInset(context)),
       itemCount: all.length,
       separatorBuilder: (_, _) =>
           const Divider(indent: Gap.page, endIndent: Gap.page),
@@ -122,13 +122,10 @@ class _DownloadRow extends StatelessWidget {
         reciter.label(L10n.lang),
         if (progress != null) context.tr(progress),
       ].join('\n'),
-      trailing: IconButton(
-        tooltip: context.tr(tooltip),
-        constraints: const BoxConstraints.tightFor(
-          width: kTouchTarget,
-          height: kTouchTarget,
-        ),
-        icon: AppIcon(icon, color: AppColors.of(context).muted),
+      trailing: AppIconButton(
+        tooltip: tooltip,
+        icon: icon,
+        flush: AppIconButton.toEnd,
         onPressed: action,
       ),
       onTap: () => current ? audio.toggle() : audio.play(surah, 0, reciter),

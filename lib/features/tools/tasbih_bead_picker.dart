@@ -3,8 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide Text;
 
-import '../../core/app_icon.dart';
-import '../../core/app_icons.dart';
 import '../../core/l10n.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
@@ -152,24 +150,13 @@ class BeadStyleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Gap.page),
-      child: TextButton(
+      child: SmallButton(
+        leading: BeadThumb(style, size: 24),
+        label: style.name,
+        semanticsLabel:
+            '${context.tr('Change beads')}, ${context.tr(style.name)}',
+        opensMenu: true,
         onPressed: onPressed,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BeadThumb(style, size: 24),
-            const SizedBox(width: Gap.sm),
-            Flexible(
-              child: Text(
-                style.name,
-                semanticsLabel:
-                    '${context.tr('Change beads')}, ${context.tr(style.name)}',
-              ),
-            ),
-            const SizedBox(width: Gap.xs),
-            const AppIcon(AppIcons.arrowDropDownRounded, size: 20),
-          ],
-        ),
       ),
     );
   }

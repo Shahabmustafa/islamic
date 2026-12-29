@@ -174,6 +174,7 @@ class SettingsScreen extends StatelessWidget {
                           Gap.md,
                         ),
                         child: ChoiceRow(
+                          multiple: true,
                           labels: _prayers.values.toList(),
                           selected: {
                             for (var i = 0; i < keys.length; i++)
@@ -231,7 +232,9 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Match my masjid',
                   subtitle: 'Move prayer times, add jamaat and Jumu’ah',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const MasjidTimesScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const MasjidTimesScreen(),
+                    ),
                   ),
                 ),
                 AppRow(
@@ -274,9 +277,9 @@ class SettingsScreen extends StatelessWidget {
                     icon: AppIcons.gridViewRounded,
                     title: 'Home screen widget',
                     subtitle: 'Next prayer with live countdown',
-                    trailing: FilledButton(
+                    trailing: SmallButton(
+                      label: 'Add',
                       onPressed: () => _addWidget(context),
-                      child: const Text('Add'),
                     ),
                   ),
                 ],

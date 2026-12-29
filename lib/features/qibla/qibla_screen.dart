@@ -66,7 +66,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         1000;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: Gap.xl),
+      padding: EdgeInsets.only(bottom: Gap.xl + bottomInset(context)),
       children: [
         TabHeader(
           title: 'Qibla',

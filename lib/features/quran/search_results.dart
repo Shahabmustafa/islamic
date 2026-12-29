@@ -106,7 +106,7 @@ class _QuranSearchResultsState extends State<QuranSearchResults> {
     ];
     return ListView.separated(
       key: ValueKey(query), // a new search starts at the top
-      padding: const EdgeInsets.only(bottom: Gap.lg),
+      padding: EdgeInsets.only(bottom: Gap.lg + bottomInset(context)),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: top.length + matches.length,
       separatorBuilder: (_, i) => i == top.length - 1 && matches.isNotEmpty

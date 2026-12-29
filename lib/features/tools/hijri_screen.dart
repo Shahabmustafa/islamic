@@ -74,10 +74,11 @@ class _HijriScreenState extends State<HijriScreen> {
           children: [
             Row(
               children: [
-                IconButton(
-                  tooltip: context.tr('Previous month'),
+                AppIconButton(
+                  tooltip: 'Previous month',
+                  flush: AppIconButton.toStart,
                   onPressed: () => _shift(-1),
-                  icon: AppIcon(chevStart(context)),
+                  icon: chevStart(context),
                 ),
                 Expanded(
                   child: Column(
@@ -95,10 +96,11 @@ class _HijriScreenState extends State<HijriScreen> {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: context.tr('Next month'),
+                AppIconButton(
+                  tooltip: 'Next month',
+                  flush: AppIconButton.toEnd,
                   onPressed: () => _shift(1),
-                  icon: AppIcon(chevEnd(context)),
+                  icon: chevEnd(context),
                 ),
               ],
             ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/prayer_service.dart';
@@ -52,7 +51,7 @@ class _FastingTimesScreenState extends State<FastingTimesScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.lg),
               child: Row(
                 children: [
                   _arrow('Previous month', chevStart(context), -1),
@@ -83,11 +82,9 @@ class _FastingTimesScreenState extends State<FastingTimesScreen> {
                           s.location.name.split(',').first,
                           style: text.bodyMedium,
                         ),
-                        TextButton(
-                          // Ends where the times below it end.
-                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        SmallButton(
+                          label: 'Go to Ramadan',
                           onPressed: () => _goToRamadan(s.hijriOffset),
-                          child: const Text('Go to Ramadan'),
                         ),
                       ],
                     ),
@@ -151,15 +148,8 @@ class _FastingTimesScreenState extends State<FastingTimesScreen> {
     );
   }
 
-  Widget _arrow(String label, String icon, int by) => IconButton(
-    tooltip: context.tr(label),
-    constraints: const BoxConstraints.tightFor(
-      width: kTouchTarget,
-      height: kTouchTarget,
-    ),
-    onPressed: () => _shift(by),
-    icon: AppIcon(icon),
-  );
+  Widget _arrow(String label, String icon, int by) =>
+      AppIconButton(tooltip: label, icon: icon, onPressed: () => _shift(by));
 }
 
 /// Three columns that keep their width; long text in large fonts shrinks.

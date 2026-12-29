@@ -426,11 +426,18 @@ class _MasjidScreenState extends State<MasjidScreen> {
         PositionedDirectional(
           end: Gap.md,
           bottom: Gap.md + Corner.sheet,
-          child: IconButton.filled(
+          // Square and light, so it is not taken for a masjid on the map.
+          child: IconButton(
             tooltip: context.tr('Use my current location'),
-            constraints: const BoxConstraints.tightFor(
-              width: kTouchTarget,
-              height: kTouchTarget,
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(kTouchTarget),
+              backgroundColor: scheme.surface,
+              disabledBackgroundColor: scheme.surface,
+              foregroundColor: scheme.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Corner.control),
+                side: BorderSide(color: AppColors.of(context).controlBorder),
+              ),
             ),
             onPressed: _locating ? null : _useMyLocation,
             icon: _locating
@@ -438,7 +445,7 @@ class _MasjidScreenState extends State<MasjidScreen> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const AppIcon(AppIcons.myLocation, size: 22),
+                : const AppIcon(AppIcons.navigation, size: 22),
           ),
         ),
       ],
@@ -475,40 +482,45 @@ class _MasjidScreenState extends State<MasjidScreen> {
       for (final m in _items)
         if (m.id != _selected?.id) m,
     ];
-    return CustomScrollView(
-      controller: controller,
-      slivers: [
-        PinnedHeaderSliver(
-          child: _ListHeader(
-            title: state == null
-                ? '${_items.length} masajid within $km km'
-                : null,
+    // The list changes size while it slides over the map. For the tab bar only
+    // the slide itself counts.
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) => true,
+      child: CustomScrollView(
+        controller: controller,
+        slivers: [
+          PinnedHeaderSliver(
+            child: _ListHeader(
+              title: state == null
+                  ? '${_items.length} masajid within $km km'
+                  : null,
+            ),
           ),
-        ),
-        if (state != null)
-          SliverFillRemaining(hasScrollBody: false, child: state)
-        else ...[
-          SliverList.builder(
-            itemCount: list.length,
-            itemBuilder: (context, i) {
-              final m = list[i];
-              return Column(
-                key: ValueKey(m.id),
-                children: [
-                  _MasjidRow(
-                    masjid: m,
-                    selected: m.id == _selected?.id,
-                    onTap: () => _select(m),
-                    onDirections: () => _directions(m),
-                  ),
-                  const Divider(indent: Gap.page, endIndent: Gap.page),
-                ],
-              );
-            },
-          ),
-          SliverToBoxAdapter(child: _buildMissing()),
+          if (state != null)
+            SliverFillRemaining(hasScrollBody: false, child: state)
+          else ...[
+            SliverList.builder(
+              itemCount: list.length,
+              itemBuilder: (context, i) {
+                final m = list[i];
+                return Column(
+                  key: ValueKey(m.id),
+                  children: [
+                    _MasjidRow(
+                      masjid: m,
+                      selected: m.id == _selected?.id,
+                      onTap: () => _select(m),
+                      onDirections: () => _directions(m),
+                    ),
+                    const Divider(indent: Gap.page, endIndent: Gap.page),
+                  ],
+                );
+              },
+            ),
+            SliverToBoxAdapter(child: _buildMissing()),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -552,11 +564,11 @@ class _MasjidScreenState extends State<MasjidScreen> {
   }
 
   Widget _buildMissing() => Padding(
-    padding: const EdgeInsets.fromLTRB(
+    padding: EdgeInsets.fromLTRB(
       Gap.page,
       Gap.page,
       Gap.page,
-      Gap.page + Gap.lg,
+      Gap.page + Gap.lg + bottomInset(context),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -638,14 +650,10 @@ class _MasjidRow extends StatelessWidget {
     ].join(', '),
     selected: selected,
     onTap: onTap,
-    trailing: TextButton.icon(
+    trailing: SmallButton(
+      icon: AppIcons.directions,
+      label: 'Directions',
       onPressed: onDirections,
-      style: TextButton.styleFrom(
-        minimumSize: const Size(kTouchTarget, kTouchTarget),
-        padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
-      ),
-      icon: const AppIcon(AppIcons.directions, size: 18),
-      label: const Text('Directions'),
     ),
   );
 }

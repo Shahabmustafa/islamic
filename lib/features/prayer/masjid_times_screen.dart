@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -59,9 +58,9 @@ class MasjidTimesScreen extends StatelessWidget {
             if (s.prayerShift.isNotEmpty)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
+                child: SmallButton(
+                  label: 'Back to calculated times',
                   onPressed: s.resetPrayerShifts,
-                  child: const Text('Back to calculated times'),
                 ),
               ),
 
@@ -98,9 +97,8 @@ class MasjidTimesScreen extends StatelessWidget {
     );
   }
 
-  static DateTime _notFriday(DateTime d) => d.weekday == DateTime.friday
-      ? DateTime(d.year, d.month, d.day + 1)
-      : d;
+  static DateTime _notFriday(DateTime d) =>
+      d.weekday == DateTime.friday ? DateTime(d.year, d.month, d.day + 1) : d;
 
   Widget _shiftStepper(AppSettings s, String key, int max) {
     final value = s.prayerShift[key] ?? 0;
@@ -160,7 +158,7 @@ class _Row extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(
         Gap.lg,
         Gap.sm,
-        Gap.sm,
+        Gap.lg,
         Gap.sm,
       ),
       child: large
@@ -221,7 +219,7 @@ class _JamaatRow extends StatelessWidget {
           padding: const EdgeInsetsDirectional.fromSTEB(
             Gap.lg,
             Gap.sm,
-            Gap.sm,
+            Gap.md,
             Gap.sm,
           ),
           child: Row(
@@ -246,23 +244,15 @@ class _JamaatRow extends StatelessWidget {
               ),
               if (j == null)
                 const Padding(
-                  padding: EdgeInsetsDirectional.only(end: Gap.sm),
+                  padding: EdgeInsetsDirectional.only(end: Gap.xs),
                   child: Chev(),
                 )
               else
-                IconButton(
-                  tooltip: context.tr('Remove time'),
-                  constraints: const BoxConstraints.tightFor(
-                    width: kTouchTarget,
-                    height: kTouchTarget,
-                  ),
+                AppIconButton(
+                  tooltip: 'Remove time',
+                  icon: AppIcons.close,
                   onPressed: () =>
                       context.read<AppSettings>().setJamaat(storeKey, null),
-                  icon: AppIcon(
-                    AppIcons.close,
-                    size: 20,
-                    color: AppColors.of(context).muted,
-                  ),
                 ),
             ],
           ),

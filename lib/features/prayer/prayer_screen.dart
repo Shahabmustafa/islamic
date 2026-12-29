@@ -4,7 +4,6 @@ import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/prayer_service.dart';
 import '../../core/settings.dart';
 import '../../core/format.dart';
@@ -67,7 +66,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final jamaats = {for (final k in fardKeys) k: jamaatFor(s, _day, k)};
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: Gap.xl),
+      padding: EdgeInsets.only(bottom: Gap.xl + bottomInset(context)),
       children: [
         TabHeader(
           title: 'Prayer times',
@@ -102,11 +101,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Gap.lg,
+            vertical: Gap.sm,
+          ),
           child: Row(
             children: [
-              _DayButton(
-                label: 'Previous day',
+              AppIconButton(
+                tooltip: 'Previous day',
                 icon: chevStart(context),
                 onPressed: () => setState(
                   () => _day = DateTime(_day.year, _day.month, _day.day - 1),
@@ -131,8 +133,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ),
                 ),
               ),
-              _DayButton(
-                label: 'Next day',
+              AppIconButton(
+                tooltip: 'Next day',
                 icon: chevEnd(context),
                 onPressed: () => setState(
                   () => _day = DateTime(_day.year, _day.month, _day.day + 1),
@@ -255,29 +257,4 @@ class _FastTime extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DayButton extends StatelessWidget {
-  const _DayButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
-  final String label;
-  final String icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
-    child: IconButton(
-      tooltip: context.tr(label),
-      constraints: const BoxConstraints.tightFor(
-        width: kTouchTarget,
-        height: kTouchTarget,
-      ),
-      onPressed: onPressed,
-      icon: AppIcon(icon),
-    ),
-  );
 }

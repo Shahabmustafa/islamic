@@ -10,10 +10,17 @@ import 'now_playing_screen.dart';
 /// Connects [MiniPlayer] to the active recitation. Tapping it opens the full
 /// player. Takes no space while nothing is playing.
 class AudioBar extends StatelessWidget {
-  const AudioBar({super.key, this.addBottomInset = false});
+  const AudioBar({
+    super.key,
+    this.addBottomInset = false,
+    this.floating = false,
+  });
 
   /// True where no tab bar sits below the player.
   final bool addBottomInset;
+
+  /// See [MiniPlayer.floating].
+  final bool floating;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +45,7 @@ class AudioBar extends StatelessWidget {
         ),
       ),
       addBottomInset: addBottomInset,
+      floating: floating,
     );
   }
 }

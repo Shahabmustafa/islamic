@@ -2,7 +2,6 @@ import 'package:flutter/material.dart' hide Text;
 import '../../core/l10n.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_icon.dart';
 import '../../core/app_icons.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
@@ -147,16 +146,11 @@ class _DuaItem extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton(
-                tooltip: context.tr('Copy'),
-                // The icon ends at the page margin, like the text above it.
-                alignment: AlignmentDirectional.centerEnd,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: kTouchTarget,
-                  height: kTouchTarget,
-                ),
-                icon: AppIcon(AppIcons.copy, size: 20, color: colors.muted),
+              AppIconButton(
+                tooltip: 'Copy',
+                icon: AppIcons.copy,
+                // Ends at the page margin, like the text above it.
+                flush: AppIconButton.toEnd,
                 onPressed: () {
                   Clipboard.setData(
                     ClipboardData(

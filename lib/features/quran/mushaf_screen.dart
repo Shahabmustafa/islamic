@@ -151,8 +151,12 @@ class _MushafScreenState extends State<MushafScreen> {
       appBar: AppBar(
         title: ScreenTitle(surah.englishName),
         actions: [
-          TextButton(onPressed: _pickPage, child: Text('Page $_page')),
-          const SizedBox(width: Gap.md),
+          SmallButton(
+            label: 'Page $_page',
+            opensMenu: true,
+            onPressed: _pickPage,
+          ),
+          const SizedBox(width: Gap.page),
         ],
       ),
       body: SafeArea(
