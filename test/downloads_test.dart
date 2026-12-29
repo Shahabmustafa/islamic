@@ -111,6 +111,44 @@ void main() {
     expect(onDisk(), isEmpty);
   });
 
+  test('the list has every saved, cut off and running download', () async {
+    var online = true;
+    final d = make((p) => online ? ok(p) : http.Response('', 503));
+    expect(d.opening, true);
+    await d.ready;
+    expect((d.opening, d.unavailable), (false, false));
+    expect(d.all, isEmpty);
+    await d.download(reciters[1], ikhlas);
+    // Its Bismillah is 1:1, which alone is not a download of Al-Fatihah.
+    expect(d.all, [(reciters[1], 112)]);
+
+    final job = d.download(reciter, fatiha);
+    expect(d.all, [(reciter, 1), (reciters[1], 112)]);
+    await job;
+    online = false;
+    await d.download(reciter, ikhlas);
+    expect(d.all, [(reciter, 1), (reciter, 112), (reciters[1], 112)]);
+
+    final again = make(ok);
+    await again.ready;
+    expect(again.all, [(reciter, 1), (reciters[1], 112)]);
+    await again.remove(reciters[1], ikhlas);
+    expect(again.all, [(reciter, 1)]);
+  });
+
+  test('the folder can be opened again after a failure', () async {
+    var free = false;
+    final d = RecitationDownloads(
+      root: () async => free ? dir : throw const FileSystemException('Full'),
+      client: MockClient((_) async => http.Response('', 404)),
+    );
+    await d.ready;
+    expect(d.unavailable, true);
+    free = true;
+    await d.reopen();
+    expect(d.unavailable, false);
+  });
+
   test('half-written files from a closed app are cleaned up', () async {
     File('${dir.path}/${reciter.folder}/112001.mp3.x.part')
       ..createSync(recursive: true)

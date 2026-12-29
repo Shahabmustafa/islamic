@@ -8,14 +8,30 @@ import '../../core/l10n.dart';
 import '../../core/quran_repo.dart';
 import '../../core/quran_search.dart';
 import '../../core/quran_texts.dart';
+import '../../core/recitation_downloads.dart';
 import '../../core/settings.dart';
 import '../../core/ui/app_theme.dart';
 import '../../core/ui/app_widgets.dart';
 import '../shell.dart';
 import 'ayah_meaning.dart';
+import 'downloads_list.dart';
 import 'juz_quarters_sheet.dart';
 import 'mushaf_screen.dart';
 import 'search_results.dart';
+
+/// Surahs that people read most, shown under Bookmarks for everyone. They are
+/// not saved as bookmarks, so the user's own list and account stay as they are.
+const oftenReadSurahs = [36, 55, 56, 67, 73, 18, 32, 78];
+
+enum _Tab {
+  surah('Surah'),
+  juz('Juz'),
+  downloads('Downloads'),
+  bookmarks('Bookmarks');
+
+  const _Tab(this.label);
+  final String label;
+}
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
@@ -26,7 +42,11 @@ class QuranScreen extends StatefulWidget {
 
 class _QuranScreenState extends State<QuranScreen> {
   final _search = GlobalKey<SearchFieldState>();
-  int _tab = 0;
+  static final _tabs = [
+    for (final t in _Tab.values)
+      if (t != _Tab.downloads || RecitationDownloads.supported) t,
+  ];
+  _Tab _tab = _Tab.surah;
   String _query = '';
 
   /// Built the first time someone searches, then kept.
@@ -61,14 +81,14 @@ class _QuranScreenState extends State<QuranScreen> {
           ),
         ),
         TextTabs(
-          labels: const ['Surah', 'Juz', 'Bookmarks'],
-          index: _tab,
+          labels: [for (final t in _tabs) t.label],
+          index: _tabs.indexOf(_tab),
           onChanged: (i) => setState(() {
-            _tab = i;
+            _tab = _tabs[i];
             _query = '';
           }),
         ),
-        if (_tab == 0)
+        if (_tab == _Tab.surah)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Gap.page,
@@ -84,19 +104,23 @@ class _QuranScreenState extends State<QuranScreen> {
           ),
         Expanded(
           child: switch (_tab) {
-            0 when _query.trim().isNotEmpty => QuranSearchResults(
+            _Tab.surah when _query.trim().isNotEmpty => QuranSearchResults(
               repo: repo,
               index: _loadIndex,
               query: _query,
               surahRow: _surahRow,
               onClear: () => _search.currentState?.clear(),
             ),
-            0 => _surahs(repo, s),
-            1 => _JuzList(repo: repo),
-            _ => _BookmarkList(
+            _Tab.surah => _surahs(repo, s),
+            _Tab.juz => _JuzList(repo: repo),
+            _Tab.downloads => DownloadsList(
+              repo: repo,
+              onOpenQuran: () => setState(() => _tab = _Tab.surah),
+            ),
+            _Tab.bookmarks => _BookmarkList(
               repo: repo,
               settings: s,
-              onOpenQuran: () => setState(() => _tab = 0),
+              surahRow: _surahRow,
             ),
           },
         ),
@@ -118,12 +142,7 @@ class _QuranScreenState extends State<QuranScreen> {
           : const Divider(indent: Gap.page, endIndent: Gap.page),
       itemBuilder: (_, i) => i < top
           ? Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Gap.page,
-                Gap.sm,
-                Gap.page,
-                0,
-              ),
+              padding: const EdgeInsets.fromLTRB(Gap.page, Gap.sm, Gap.page, 0),
               child: RowGroup(
                 children: [
                   AppRow(
@@ -183,84 +202,107 @@ class _BookmarkList extends StatelessWidget {
   const _BookmarkList({
     required this.repo,
     required this.settings,
-    required this.onOpenQuran,
+    required this.surahRow,
   });
   final QuranRepo repo;
   final AppSettings settings;
-  final VoidCallback onOpenQuran;
+  final Widget Function(Surah) surahRow;
 
   @override
   Widget build(BuildContext context) {
-    if (settings.bookmarks.isEmpty) {
-      return StateMessage(
-        icon: AppIcons.bookmarkAddOutlined,
-        title: 'Nothing saved yet',
-        message: 'Tap any ayah while reading and choose Bookmark.',
-        primaryLabel: 'Open Quran',
-        onPrimary: onOpenQuran,
-      );
-    }
     final text = Theme.of(context).textTheme;
-    final texts = context.watch<QuranTexts>();
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Gap.lg),
-      itemCount: settings.bookmarks.length,
-      separatorBuilder: (_, _) =>
-          const Divider(indent: Gap.page, endIndent: Gap.page),
-      itemBuilder: (context, i) {
-        final parts = settings.bookmarks[i].split(':');
-        final sur = repo.surah(int.parse(parts[0]));
-        final n = int.parse(parts[1]);
-        final ay = sur.ayahs[n - 1];
-        final meaning = ayahMeaning(texts, sur.number, ay);
-        return InkWell(
-          onTap: () => openSurah(context, sur, ayah: n),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Gap.page,
-              Gap.sm,
-              Gap.sm,
-              Gap.sm,
-            ),
-            child: Row(
-              children: [
-                NumberMark(n),
-                const SizedBox(width: Gap.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(sur.englishName, style: text.bodyLarge),
-                      if (meaning != null)
-                        w.Text(
-                          meaning.text,
-                          textDirection: isRtlCode(meaning.code)
-                              ? TextDirection.rtl
-                              : TextDirection.ltr,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyMedium,
-                        ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.tr('Remove bookmark'),
-                  constraints: const BoxConstraints.tightFor(
-                    width: kTouchTarget,
-                    height: kTouchTarget,
-                  ),
-                  icon: AppIcon(
-                    AppIcons.deleteOutline,
-                    color: AppColors.of(context).muted,
-                  ),
-                  onPressed: () => settings.toggleBookmark(sur.number, n),
-                ),
-              ],
+    final own = settings.bookmarks;
+    Widget heading(String title, {bool first = false}) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
+      child: SectionTitle(title, first: first),
+    );
+    return CustomScrollView(
+      slivers: [
+        if (own.isNotEmpty) ...[
+          SliverToBoxAdapter(child: heading('Your bookmarks', first: true)),
+          SliverList.separated(
+            itemCount: own.length,
+            separatorBuilder: (_, _) =>
+                const Divider(indent: Gap.page, endIndent: Gap.page),
+            itemBuilder: (context, i) => _ownRow(context, own[i]),
+          ),
+        ],
+        SliverToBoxAdapter(child: heading('Often read', first: own.isEmpty)),
+        SliverList.separated(
+          itemCount: oftenReadSurahs.length,
+          separatorBuilder: (_, _) =>
+              const Divider(indent: Gap.page, endIndent: Gap.page),
+          itemBuilder: (_, i) => surahRow(repo.surah(oftenReadSurahs[i])),
+        ),
+        if (own.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Gap.page, Gap.lg, Gap.page, 0),
+              child: Text(
+                'Tap any ayah while reading and choose Bookmark.',
+                style: text.bodyMedium,
+              ),
             ),
           ),
-        );
-      },
+        const SliverToBoxAdapter(child: SizedBox(height: Gap.lg)),
+      ],
+    );
+  }
+
+  Widget _ownRow(BuildContext context, String bookmark) {
+    final text = Theme.of(context).textTheme;
+    final texts = context.watch<QuranTexts>();
+    final parts = bookmark.split(':');
+    final sur = repo.surah(int.parse(parts[0]));
+    final n = int.parse(parts[1]);
+    final ay = sur.ayahs[n - 1];
+    final meaning = ayahMeaning(texts, sur.number, ay);
+    return InkWell(
+      onTap: () => openSurah(context, sur, ayah: n),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Gap.page,
+          Gap.sm,
+          Gap.sm,
+          Gap.sm,
+        ),
+        child: Row(
+          children: [
+            NumberMark(n),
+            const SizedBox(width: Gap.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(sur.englishName, style: text.bodyLarge),
+                  if (meaning != null)
+                    w.Text(
+                      meaning.text,
+                      textDirection: isRtlCode(meaning.code)
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium,
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: context.tr('Remove bookmark'),
+              constraints: const BoxConstraints.tightFor(
+                width: kTouchTarget,
+                height: kTouchTarget,
+              ),
+              icon: AppIcon(
+                AppIcons.deleteOutline,
+                color: AppColors.of(context).muted,
+              ),
+              onPressed: () => settings.toggleBookmark(sur.number, n),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
