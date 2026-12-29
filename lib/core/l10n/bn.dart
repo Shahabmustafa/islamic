@@ -446,6 +446,7 @@ const Map<String, String> bnWords = {
   'Could not load the leaderboard': 'লিডারবোর্ড লোড করা যায়নি',
   'Nobody is on the list yet': 'তালিকায় এখনো কেউ নেই',
   'Your place': 'আপনার স্থান',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'শুধু যে নামাজ পড়েছেন সেটিতেই টিক দিন। আল্লাহ সব দেখেন।',
   'Mark one prayer in a day to start one.': 'শুরু করতে দিনের একটি নামাজে টিক দিন।',
   'Today is counted in your streak.': 'আজকের দিনটি আপনার ধারাবাহিকতায় গণনা হয়েছে।',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'গতকালের কোনো নামাজে টিক নেই। এশার সময় ফজর পর্যন্ত থাকে।',

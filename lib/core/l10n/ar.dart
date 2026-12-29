@@ -446,6 +446,7 @@ const Map<String, String> arWords = {
   'Could not load the leaderboard': 'تعذّر تحميل لوحة الصدارة',
   'Nobody is on the list yet': 'لا أحد في القائمة بعد',
   'Your place': 'مركزك',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'علّم فقط الصلوات التي صلّيتها. الله يرى كل شيء.',
   'Mark one prayer in a day to start one.': 'علّم صلاة واحدة في يوم لتبدأ.',
   'Today is counted in your streak.': 'اليوم محسوب في تتابعك.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'لم تُعلَّم أي صلاة لأمس. وقت العشاء يمتد إلى الفجر.',

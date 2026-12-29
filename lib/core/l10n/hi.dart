@@ -446,6 +446,7 @@ const Map<String, String> hiWords = {
   'Could not load the leaderboard': 'लीडरबोर्ड लोड नहीं हो सका',
   'Nobody is on the list yet': 'सूची में अभी कोई नहीं है',
   'Your place': 'आपकी जगह',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'सिर्फ़ उसी नमाज़ पर निशान लगाएँ जो आपने पढ़ी हो। अल्लाह सब देख रहा है।',
   'Mark one prayer in a day to start one.': 'शुरू करने के लिए दिन की एक नमाज़ पर निशान लगाएँ।',
   'Today is counted in your streak.': 'आज का दिन आपके सिलसिले में गिना गया है।',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'कल की किसी नमाज़ पर निशान नहीं है। इशा का वक़्त फ़ज्र तक है।',

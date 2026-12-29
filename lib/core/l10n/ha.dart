@@ -444,6 +444,7 @@ const Map<String, String> haWords = {
   'Could not load the leaderboard': 'Ba a iya buɗe jerin na gaba ba',
   'Nobody is on the list yet': 'Babu kowa a jerin tukuna',
   'Your place': 'Matsayinka',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Yi wa sallolin da ka yi kawai alama. Allah yana ganin komai.',
   'Mark one prayer in a day to start one.': 'Yi wa salla ɗaya alama a rana don farawa.',
   'Today is counted in your streak.': 'An ƙidaya yau a jerin kwanakinka.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Ba a yi wa kowace sallar jiya alama ba. Lokacin Isha yana kaiwa Asuba.',

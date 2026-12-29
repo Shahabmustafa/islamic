@@ -446,6 +446,7 @@ const Map<String, String> siWords = {
   'Could not load the leaderboard': 'ප්‍රමුඛ ලැයිස්තුව පූරණය කළ නොහැකි විය',
   'Nobody is on the list yet': 'ලැයිස්තුවේ තවම කිසිවෙක් නැත',
   'Your place': 'ඔබේ ස්ථානය',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'ඔබ ඉටු කළ සලාත පමණක් සලකුණු කරන්න. අල්ලාහ් සියල්ල දකියි.',
   'Mark one prayer in a day to start one.': 'ආරම්භ කිරීමට දිනකට එක් සලාතයක් සලකුණු කරන්න.',
   'Today is counted in your streak.': 'අද දිනය ඔබේ අඛණ්ඩතාවට ගණන් ගෙන ඇත.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'ඊයේ සඳහා කිසිදු සලාතයක් සලකුණු කර නැත. ඉෂා වේලාව ෆජ්ර් දක්වා ඇත.',

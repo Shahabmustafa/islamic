@@ -912,6 +912,18 @@ class _PrayerRow extends StatelessWidget {
 /// "+5", "0" or "-5".
 String signed(int n) => n > 0 ? '+$n' : '$n';
 
+/// Asks for honest ticks, wherever prayers are marked. The app's own words, not
+/// a verse or a hadith.
+class HonestyNote extends StatelessWidget {
+  const HonestyNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'Mark only the prayers you have prayed. Allah sees everything.',
+    style: Theme.of(context).textTheme.bodySmall,
+  );
+}
+
 /// Prayed / not prayed mark with an outline that is visible (3:1) on cream.
 class PrayerCheck extends StatelessWidget {
   const PrayerCheck({super.key, required this.value});

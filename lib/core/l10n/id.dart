@@ -444,6 +444,7 @@ const Map<String, String> idWords = {
   'Could not load the leaderboard': 'Papan peringkat tidak dapat dimuat',
   'Nobody is on the list yet': 'Belum ada yang masuk daftar',
   'Your place': 'Peringkat Anda',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Tandai hanya salat yang sudah Anda kerjakan. Allah melihat segalanya.',
   'Mark one prayer in a day to start one.': 'Tandai satu salat dalam sehari untuk memulai.',
   'Today is counted in your streak.': 'Hari ini sudah dihitung dalam rangkaian Anda.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Belum ada salat yang ditandai untuk kemarin. Waktu Isya sampai Subuh.',

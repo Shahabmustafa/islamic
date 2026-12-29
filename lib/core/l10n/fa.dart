@@ -446,6 +446,7 @@ const Map<String, String> faWords = {
   'Could not load the leaderboard': 'جدول برترین‌ها بارگیری نشد',
   'Nobody is on the list yet': 'هنوز کسی در فهرست نیست',
   'Your place': 'جایگاه شما',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'فقط نمازهایی را علامت بزنید که خوانده‌اید. خدا همه چیز را می‌بیند.',
   'Mark one prayer in a day to start one.': 'برای شروع، یک نماز در روز را علامت بزنید.',
   'Today is counted in your streak.': 'امروز در روزهای پیاپی شما حساب شد.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'برای دیروز هیچ نمازی علامت نخورده است. وقت عشا تا صبح است.',

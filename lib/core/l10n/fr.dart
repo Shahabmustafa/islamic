@@ -444,6 +444,7 @@ const Map<String, String> frWords = {
   'Could not load the leaderboard': 'Impossible de charger le classement',
   'Nobody is on the list yet': 'Personne n’est encore dans la liste',
   'Your place': 'Votre place',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Cochez seulement les prières que vous avez accomplies. Allah voit tout.',
   'Mark one prayer in a day to start one.': 'Cochez une prière dans la journée pour commencer.',
   'Today is counted in your streak.': 'Aujourd’hui compte dans votre série.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Aucune prière n’est cochée pour hier. Le temps de l’Icha dure jusqu’au Fajr.',

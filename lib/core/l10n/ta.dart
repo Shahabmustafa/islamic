@@ -446,6 +446,7 @@ const Map<String, String> taWords = {
   'Could not load the leaderboard': 'முன்னணிப் பட்டியலை ஏற்ற முடியவில்லை',
   'Nobody is on the list yet': 'பட்டியலில் இன்னும் யாரும் இல்லை',
   'Your place': 'உங்கள் இடம்',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'நீங்கள் தொழுத தொழுகைகளை மட்டும் குறியுங்கள். அல்லாஹ் அனைத்தையும் பார்க்கிறான்.',
   'Mark one prayer in a day to start one.': 'தொடங்க ஒரு நாளில் ஒரு தொழுகையைக் குறியுங்கள்.',
   'Today is counted in your streak.': 'இன்றைய நாள் உங்கள் தொடரில் சேர்ந்தது.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'நேற்றைக்கு எந்தத் தொழுகையும் குறிக்கப்படவில்லை. இஷாவின் நேரம் ஃபஜ்ர் வரை உள்ளது.',

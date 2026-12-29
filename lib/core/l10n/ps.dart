@@ -446,6 +446,7 @@ const Map<String, String> psWords = {
   'Could not load the leaderboard': 'د مخکښانو لیست پرانیستل نه شو',
   'Nobody is on the list yet': 'په لیست کې لا څوک نشته',
   'Your place': 'ستاسو ځای',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'یوازې هغه لمونځونه په نښه کړئ چې تاسو کړي وي. الله هر څه ویني.',
   'Mark one prayer in a day to start one.': 'د پیل لپاره د ورځې یو لمونځ په نښه کړئ.',
   'Today is counted in your streak.': 'نن ورځ ستاسو په پرله‌پسې ورځو کې وشمېرل شوه.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'د پرون هېڅ لمونځ نه دی په نښه شوی. د ماسخوتن وخت تر سهاره دی.',

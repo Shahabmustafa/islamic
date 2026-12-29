@@ -168,6 +168,8 @@ class _StreakScreenState extends State<StreakScreen> {
             const SizedBox(height: Gap.sm),
             const _Legend(),
             _dayTitle(context, history),
+            const HonestyNote(),
+            const SizedBox(height: Gap.sm),
             RowGroup(
               children: [
                 for (final key in prayerKeys)

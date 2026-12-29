@@ -444,6 +444,7 @@ const Map<String, String> deWords = {
   'Could not load the leaderboard': 'Die Rangliste konnte nicht geladen werden',
   'Nobody is on the list yet': 'Noch niemand auf der Liste',
   'Your place': 'Ihr Platz',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Markiere nur die Gebete, die du verrichtet hast. Allah sieht alles.',
   'Mark one prayer in a day to start one.': 'Markiere ein Gebet an einem Tag, um eine zu beginnen.',
   'Today is counted in your streak.': 'Der heutige Tag zählt für deine Serie.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Für gestern ist kein Gebet markiert. Die Zeit von Ischa dauert bis Fadschr.',

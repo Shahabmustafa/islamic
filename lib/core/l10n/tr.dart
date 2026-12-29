@@ -444,6 +444,7 @@ const Map<String, String> trWords = {
   'Could not load the leaderboard': 'Sıralama yüklenemedi',
   'Nobody is on the list yet': 'Listede henüz kimse yok',
   'Your place': 'Sıranız',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Yalnızca kıldığınız namazları işaretleyin. Allah her şeyi görür.',
   'Mark one prayer in a day to start one.': 'Başlamak için bir günde bir namazı işaretleyin.',
   'Today is counted in your streak.': 'Bugün serinize sayıldı.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Dün için işaretli namaz yok. Yatsının vakti sabah namazına kadar sürer.',

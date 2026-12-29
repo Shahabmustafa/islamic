@@ -452,6 +452,13 @@ class _Tracker extends StatelessWidget {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Gap.lg,
+                vertical: Gap.sm,
+              ),
+              child: HonestyNote(),
+            ),
             _Streak(
               streak: prayerStreakAt(settings, now),
               total: settings.prayed.length,

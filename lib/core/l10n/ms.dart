@@ -444,6 +444,7 @@ const Map<String, String> msWords = {
   'Could not load the leaderboard': 'Papan pendahulu tidak dapat dimuatkan',
   'Nobody is on the list yet': 'Belum ada sesiapa dalam senarai',
   'Your place': 'Kedudukan anda',
+  'Mark only the prayers you have prayed. Allah sees everything.': 'Tandakan hanya solat yang telah anda tunaikan. Allah melihat segalanya.',
   'Mark one prayer in a day to start one.': 'Tandakan satu solat dalam sehari untuk bermula.',
   'Today is counted in your streak.': 'Hari ini telah dikira dalam rentetan anda.',
   'No prayer is marked for yesterday. The time of Isha lasts until Fajr.': 'Tiada solat ditandakan untuk semalam. Waktu Isyak hingga Subuh.',

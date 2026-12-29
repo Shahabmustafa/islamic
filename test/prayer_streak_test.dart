@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noorvia/core/l10n.dart';
 import 'package:noorvia/core/prayer_streak.dart';
 import 'package:noorvia/core/settings.dart';
+import 'package:noorvia/core/ui/app_widgets.dart';
 import 'package:noorvia/features/home/home_screen.dart';
 import 'package:noorvia/features/tools/streak_screen.dart';
 
@@ -193,6 +194,7 @@ void main() {
         await tester.tap(cell);
         await tester.pump();
         expect(find.text(tr('4 prayed, 1 qaza')), findsOneWidget);
+        expect(find.byType(HonestyNote), findsOneWidget);
 
         final asr = find.text(tr('Asr'));
         await tester.scrollUntilVisible(asr, 100, scrollable: find.byType(Scrollable).first);
@@ -261,6 +263,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final label = broken ? 'Streak broken' : '9-day streak';
         expect(find.text(tr(label)), findsOneWidget);
+        expect(find.byType(HonestyNote), findsOneWidget);
         if (broken) {
           final button = find.text(tr('Open yesterday'));
           await tester.scrollUntilVisible(button, 100);

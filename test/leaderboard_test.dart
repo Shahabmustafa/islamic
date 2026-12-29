@@ -572,7 +572,12 @@ void main() {
     });
   }
 
-  for (final (name, lang) in [('home', AppLang.en), ('streak', AppLang.en), ('streak-urdu', AppLang.ur)]) {
+  for (final (name, lang) in [
+    ('home', AppLang.en),
+    ('home-urdu', AppLang.ur),
+    ('streak', AppLang.en),
+    ('streak-day', AppLang.en),
+  ]) {
     testWidgets('picture: $name', skip: shots == null, (t) async {
       mockPlugins();
       s.setLang(lang);
@@ -585,7 +590,7 @@ void main() {
       t.view.physicalSize = t.view.physicalSize * 2;
       await t.pumpWidget(
         app(
-          name == 'home'
+          name.startsWith('home')
               ? Scaffold(
                   body: SafeArea(
                     child: HomeScreen(
@@ -602,7 +607,14 @@ void main() {
         ),
       );
       await settle(t);
-      if (name == 'home') {
+      if (name == 'streak-day') {
+        await t.scrollUntilVisible(
+          find.text('Isha'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      if (name.startsWith('home')) {
         await t.scrollUntilVisible(
           find.byType(LeaderboardRow),
           120,
