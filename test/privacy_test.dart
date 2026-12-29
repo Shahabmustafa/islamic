@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noorvia/core/auth/auth_config.dart';
 import 'package:noorvia/core/l10n.dart';
 import 'package:noorvia/data/privacy_policy.dart';
 import 'package:noorvia/features/more/settings_screen.dart';
@@ -18,6 +19,14 @@ void main() {
       privacyHtml(),
       reason: 'Run: dart run tool/privacy_html.dart',
     );
+  });
+
+  test('names Google and Apple login only while the app offers them', () {
+    final text = privacyPolicy(
+      urdu: false,
+    ).firstWhere((s) => s.title == 'Your account').body.join(' ');
+    expect(text.contains('Google'), AuthConfig.googleWebClientId.isNotEmpty);
+    expect(text.contains('Apple'), AuthConfig.appleSignIn);
   });
 
   test('both languages have the same sections', () {

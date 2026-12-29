@@ -6,7 +6,7 @@ in, so login is on. (With both empty, no feature asks for a login and nothing is
 sent.)
 
 On Android the extras (beads, masjid search, voices and so on) need an account:
-do not release before the Google and email steps below work.
+do not release before the email steps below work.
 
 ## 1. Supabase
 
@@ -25,6 +25,10 @@ do not release before the Google and email steps below work.
    "Reset password" replace the link with `{{ .Token }}`.
 
 ## 2. Google
+
+Off since 29 Dec 2026: with an empty `googleWebClientId` the app shows no Google
+button, and the privacy policy does not name Google or Apple login. Put that
+back into `lib/data/privacy_policy.dart` when you turn either of them on.
 
 In Google Cloud, Google Auth Platform, for the final app id:
 

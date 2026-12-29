@@ -11,7 +11,7 @@ library;
 const privacyContact = 'shahabmustafa18@gmail.com';
 
 /// Date of the last change to the text below.
-final privacyUpdated = DateTime(2026, 12, 28);
+final privacyUpdated = DateTime(2026, 12, 29);
 
 typedef PrivacySection = ({String title, List<String> body});
 
@@ -57,10 +57,8 @@ const _en = <PrivacySection>[
   (
     title: 'Your account',
     body: [
-      'You can log in with Google, with Apple on iPhone, or with an email '
-          'and password. We receive your email address and an ID. Google can '
-          'also send your name and profile picture. We never see your Google '
-          'or Apple password.',
+      'You log in with an email and password. We receive your email address '
+          'and give your account an ID.',
       'While you are logged in, a copy of these is kept in your account so '
           'that it comes back on another phone: your settings, country, '
           'bookmarks, last read ayah and page, prayer tracker, qaza prayer '
@@ -184,7 +182,7 @@ const _ur = <PrivacySection>[
   (
     title: 'آپ کا اکاؤنٹ',
     body: [
-      'آپ گوگل سے، آئی فون پر ایپل سے، یا ای میل اور پاس ورڈ سے لاگ ان کر سکتے ہیں۔ ہمیں آپ کا ای میل پتہ اور ایک شناختی نمبر ملتا ہے۔ گوگل آپ کا نام اور پروفائل تصویر بھی بھیج سکتا ہے۔ آپ کا گوگل یا ایپل کا پاس ورڈ ہمیں کبھی نظر نہیں آتا۔',
+      'آپ ای میل اور پاس ورڈ سے لاگ ان کرتے ہیں۔ ہمیں آپ کا ای میل پتہ ملتا ہے اور آپ کے اکاؤنٹ کو ایک شناختی نمبر دیا جاتا ہے۔',
       'جب تک آپ لاگ ان ہیں، ان چیزوں کی نقل آپ کے اکاؤنٹ میں رہتی ہے تاکہ دوسرے فون پر واپس آ سکیں: آپ کی ترتیبات، ملک، نشانات، آخری پڑھی ہوئی آیت اور صفحہ، نمازوں کا ریکارڈ، قضا نمازوں کی گنتی، نماز کے اوقات میں تبدیلیاں، جماعت کے اوقات، تسبیح کی گنتی، ہدف اور روزانہ کا ریکارڈ، اور کیلنڈر میں آپ کے اپنے ایونٹس۔ ان سے آپ کا مذہب اور آپ کی عبادت ظاہر ہو سکتی ہے۔ ہم انہیں صرف آپ کو واپس دینے کے لیے، اور اگر آپ شامل ہوں تو لیڈر بورڈ کے لیے، استعمال کرتے ہیں۔',
       'لیڈر بورڈ میں شامل ہونا آپ کی مرضی ہے۔ اگر آپ اس کے لیے نام منتخب کریں تو لاگ ان کیے ہوئے سب لوگ وہ نام اور یہ دیکھ سکتے ہیں کہ آپ نے لگاتار کتنے دن پانچوں نمازوں پر نشان لگایا۔ انہیں آپ کا ای میل یا یہ نظر نہیں آتا کہ کن نمازوں پر نشان ہے۔ چاہیں تو اصلی نام کے بجائے کوئی اور نام رکھیں۔ آپ لیڈر بورڈ کسی بھی وقت وہیں سے چھوڑ سکتے ہیں، پھر آپ کا نام اس سے مٹ جاتا ہے۔',
       'آپ کا مقام اور زکوٰۃ کی رقم اکاؤنٹ میں محفوظ نہیں ہوتی۔',
