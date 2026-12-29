@@ -10,8 +10,11 @@ import '../../core/ui/app_widgets.dart';
 /// Loads the hadiths in the language of the app and shows a spinner or an error
 /// until [builder] can use them.
 class HadithLoader extends StatefulWidget {
-  const HadithLoader({super.key, required this.builder});
+  const HadithLoader({super.key, required this.builder, this.waitingTitle});
 
+  /// Set when [builder] makes a whole screen: the spinner and the error then get
+  /// an app bar with this title.
+  final String? waitingTitle;
   final Widget Function(BuildContext, List<Hadith>) builder;
 
   @override
@@ -43,20 +46,32 @@ class _HadithLoaderState extends State<HadithLoader> {
         // hasError stays true while a new try is running.
         if (snapshot.hasError &&
             snapshot.connectionState == ConnectionState.done) {
-          return StateMessage(
-            icon: AppIcons.autoStories,
-            title: 'Could not load the hadiths',
-            message: 'Close the app, open it again and try once more.',
-            primaryLabel: 'Try again',
-            onPrimary: () => setState(_load),
+          return _waiting(
+            StateMessage(
+              icon: AppIcons.autoStories,
+              title: 'Could not load the hadiths',
+              message: 'Close the app, open it again and try once more.',
+              primaryLabel: 'Try again',
+              onPrimary: () => setState(_load),
+            ),
           );
         }
-        return Center(
-          child: CircularProgressIndicator(
-            semanticsLabel: context.tr('Loading hadiths'),
+        return _waiting(
+          Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: context.tr('Loading hadiths'),
+            ),
           ),
         );
       },
     );
   }
+
+  Widget _waiting(Widget child) => switch (widget.waitingTitle) {
+    null => child,
+    final title => Scaffold(
+      appBar: AppBar(title: ScreenTitle(title)),
+      body: child,
+    ),
+  };
 }

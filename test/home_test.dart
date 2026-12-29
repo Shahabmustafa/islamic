@@ -85,7 +85,7 @@ void main() {
             reason: '${lang.code} $scale ${(e.widget as RichText).text}',
           );
         }
-        expect(labels, 9);
+        expect(labels, 10);
         await tester.pumpWidget(const SizedBox());
       }
     }

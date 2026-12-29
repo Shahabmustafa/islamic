@@ -19,6 +19,7 @@ import '../../core/ui/app_widgets.dart';
 import '../../data/duas.dart';
 import '../dua/dua_screen.dart';
 import '../hadith/hadith_books_screen.dart';
+import '../namaz/namaz_screen.dart';
 import '../more/alert_check_screen.dart';
 import '../more/settings_screen.dart';
 import '../prayer/fasting_times_screen.dart';
@@ -174,6 +175,11 @@ class _HomeScreenState extends State<HomeScreen> {
         const SectionTitle('Tools'),
         ToolGrid(
           items: [
+            _tool(
+              AppIcons.prayerMat,
+              'Learn namaz',
+              () => const NamazScreen(),
+            ),
             _tool(
               AppIcons.volunteerActivism,
               'Masnoon duas',
