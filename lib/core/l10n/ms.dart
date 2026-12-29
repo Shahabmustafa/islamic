@@ -752,6 +752,8 @@ const Map<String, String> msWords = {
   '{0} ayahs': '{0} ayat',
   '{0}-day streak': '{0} hari berturut-turut',
   'Mark one prayer today to make it {0} days.': 'Tandakan satu solat hari ini untuk menjadikannya {0} hari.',
+  '{0} streak': 'Rentetan {0}',
+  '{0} prayers': '{0} solat',
   '{0} prayers in total': 'Jumlah {0} solat',
   'Place {0} on the leaderboard': 'Kedudukan {0} di papan pendahulu',
   '{0} prayed, {1} qaza': '{0} ditunaikan, {1} qada',

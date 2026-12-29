@@ -755,6 +755,8 @@ const Map<String, String> siWords = {
   '{0} ayahs': 'ආයත් {0}',
   '{0}-day streak': 'අඛණ්ඩව දින {0}',
   'Mark one prayer today to make it {0} days.': 'අද එක් සලාතයක් සලකුණු කළ විට දින {0}ක් වේ.',
+  '{0} streak': 'අඛණ්ඩතාව {0}',
+  '{0} prayers': 'සලාත {0}',
   '{0} prayers in total': 'මුළු සලාත {0}',
   'Place {0} on the leaderboard': 'ප්‍රමුඛ ලැයිස්තුවේ {0} වන ස්ථානය',
   '{0} prayed, {1} qaza': 'ඉටු කළ {0}, කලා {1}',

@@ -272,7 +272,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.xl),
               child: Text(
-                'Days in a row with at least one prayer',
+                'Top 100 streaks',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -488,14 +488,25 @@ class _Arch extends StatelessWidget {
                 const SizedBox(height: Gap.xs),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    fmtDays(entry.days),
-                    softWrap: false,
-                    style: text.bodyMedium?.copyWith(
-                      color: colors.onBrandCardMuted,
+                  child: _Streak(
+                    entry.days,
+                    flame: colors.goldOnBrandCard,
+                    style: text.titleSmall?.copyWith(
+                      color: colors.goldOnBrandCard,
                     ),
                   ),
                 ),
+                if (entry.prayers case final prayers?)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      fmtPrayers(prayers),
+                      softWrap: false,
+                      style: text.bodySmall?.copyWith(
+                        color: colors.onBrandCardMuted,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -579,6 +590,31 @@ String _twoLines(String name) {
   return name.replaceRange(spaces.first, spaces.first + 1, '\n');
 }
 
+/// The streak with the flame that stands for it on Home.
+class _Streak extends StatelessWidget {
+  const _Streak(this.days, {required this.flame, this.style});
+
+  final int days;
+  final Color flame;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AppIcon(AppIcons.flame, size: 16, color: flame),
+      const SizedBox(width: Gap.xs),
+      Flexible(
+        child: Text(
+          '${fmtCount(days)} streak',
+          textAlign: TextAlign.end,
+          style: style,
+        ),
+      ),
+    ],
+  );
+}
+
 /// The columns of [_Row] and [_MyPlace], so that both line up.
 Widget _placeNameDays(
   BuildContext context,
@@ -609,10 +645,31 @@ Widget _placeNameDays(
       Expanded(child: name),
       if (e.days > 0) ...[
         const SizedBox(width: Gap.md),
-        Text(
-          fmtDays(e.days),
-          style: text.titleSmall?.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+        ConstrainedBox(
+          // Leaves room for the name when the system font is large.
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _Streak(
+                e.days,
+                flame: Theme.of(context).colorScheme.primary,
+                style: text.titleSmall?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (e.prayers case final prayers?)
+                Text(
+                  fmtPrayers(prayers),
+                  textAlign: TextAlign.end,
+                  style: text.bodySmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
           ),
         ),
       ],

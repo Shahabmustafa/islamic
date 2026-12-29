@@ -925,6 +925,8 @@ const Map<String, String> urWords = {
   '{0} ayahs': '{0} {0:آیت|آیات}',
   '{0}-day streak': '{0} دن کا تسلسل',
   'Mark one prayer today to make it {0} days.': 'آج ایک نماز پر نشان لگائیں تو {0} دن ہو جائیں گے۔',
+  '{0} streak': 'تسلسل {0}',
+  '{0} prayers': '{0} {0:نماز|نمازیں}',
   '{0} prayers in total': 'کل {0} نمازیں ادا کیں',
   'Place {0} on the leaderboard': 'لیڈر بورڈ پر {0} نمبر',
   '{0} prayed, {1} qaza': '{0} ادا، {1} قضا',

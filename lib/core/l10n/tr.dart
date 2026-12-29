@@ -752,6 +752,8 @@ const Map<String, String> trWords = {
   '{0} ayahs': '{0} ayet',
   '{0}-day streak': '{0} günlük seri',
   'Mark one prayer today to make it {0} days.': '{0} gün olması için bugün bir namazı işaretleyin.',
+  '{0} streak': 'Seri {0}',
+  '{0} prayers': '{0} namaz',
   '{0} prayers in total': 'Toplam {0} namaz',
   'Place {0} on the leaderboard': 'Sıralamada {0}. sıra',
   '{0} prayed, {1} qaza': '{0} kılındı, {1} kaza',

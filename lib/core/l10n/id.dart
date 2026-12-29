@@ -752,6 +752,8 @@ const Map<String, String> idWords = {
   '{0} ayahs': '{0} ayat',
   '{0}-day streak': '{0} hari beruntun',
   'Mark one prayer today to make it {0} days.': 'Tandai satu salat hari ini agar menjadi {0} hari.',
+  '{0} streak': 'Rangkaian {0}',
+  '{0} prayers': '{0} salat',
   '{0} prayers in total': 'Total {0} salat',
   'Place {0} on the leaderboard': 'Peringkat {0} di papan peringkat',
   '{0} prayed, {1} qaza': '{0} dikerjakan, {1} qada',

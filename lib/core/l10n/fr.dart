@@ -752,6 +752,8 @@ const Map<String, String> frWords = {
   '{0} ayahs': '{0} {0:verset|versets}',
   '{0}-day streak': '{0} {0:jour|jours} de suite',
   'Mark one prayer today to make it {0} days.': 'Cochez une prière aujourd’hui pour atteindre {0} {0:jour|jours}.',
+  '{0} streak': 'Série {0}',
+  '{0} prayers': '{0} {0:prière|prières}',
   '{0} prayers in total': '{0} {0:prière|prières} au total',
   'Place {0} on the leaderboard': 'Place {0} au classement',
   '{0} prayed, {1} qaza': '{0} {0:accomplie|accomplies}, {1} à rattraper',

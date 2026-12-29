@@ -755,6 +755,8 @@ const Map<String, String> arWords = {
   '{0} ayahs': '{0} {0:آية|آيات|آية}',
   '{0}-day streak': '{0} {0:يوم متتالٍ|أيام متتالية|يومًا متتاليًا}',
   'Mark one prayer today to make it {0} days.': 'علّم صلاة واحدة اليوم ليصبح العدد {0} {0:يوم|أيام|يومًا}.',
+  '{0} streak': 'تتابع {0}',
+  '{0} prayers': '{0} {0:صلاة|صلوات|صلاة}',
   '{0} prayers in total': 'مجموع الصلوات: {0}',
   'Place {0} on the leaderboard': 'المركز {0} في لوحة الصدارة',
   '{0} prayed, {1} qaza': '{0} مؤدّاة، {1} قضاء',

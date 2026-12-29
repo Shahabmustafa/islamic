@@ -755,6 +755,8 @@ const Map<String, String> bnWords = {
   '{0} ayahs': '{0} আয়াত',
   '{0}-day streak': 'টানা {0} দিন',
   'Mark one prayer today to make it {0} days.': 'আজ একটি নামাজে টিক দিলে {0} দিন হবে।',
+  '{0} streak': 'ধারাবাহিকতা {0}',
+  '{0} prayers': '{0} ওয়াক্ত নামাজ',
   '{0} prayers in total': 'মোট {0} ওয়াক্ত নামাজ',
   'Place {0} on the leaderboard': 'লিডারবোর্ডে স্থান {0}',
   '{0} prayed, {1} qaza': '{0} আদায়, {1} কাযা',

@@ -11,6 +11,7 @@ class LeaderboardEntry {
     required this.place,
     required this.name,
     required this.days,
+    this.prayers,
     this.isMe = false,
   });
 
@@ -21,6 +22,9 @@ class LeaderboardEntry {
   final int? place;
   final String name;
   final int days;
+
+  /// All prayers ever marked. Null when another user keeps the total private.
+  final int? prayers;
   final bool isMe;
 }
 

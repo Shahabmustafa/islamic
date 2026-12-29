@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/supabase_auth_service.dart';
 import 'leaderboard.dart';
 
-/// The functions of the `leaderboard` and `profiles` migrations in supabase/migrations.
+/// The functions of the leaderboard and profile migrations in supabase/migrations.
 class SupabaseLeaderboard extends Leaderboard {
   SupabaseLeaderboard(this._client);
 
@@ -12,7 +12,7 @@ class SupabaseLeaderboard extends Leaderboard {
 
   @override
   Future<List<LeaderboardEntry>> load() => _run(() async {
-    final rows = await _client.rpc<List<dynamic>>('get_leaderboard');
+    final rows = await _client.rpc<List<dynamic>>('get_ranking');
     return [
       for (final row in rows.cast<Map<String, dynamic>>())
         LeaderboardEntry(
@@ -20,6 +20,7 @@ class SupabaseLeaderboard extends Leaderboard {
           place: row['place'] as int?,
           name: row['name'] as String,
           days: row['days'] as int,
+          prayers: row['prayers'] as int?,
           isMe: row['is_me'] as bool,
         ),
     ];

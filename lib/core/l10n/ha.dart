@@ -752,6 +752,8 @@ const Map<String, String> haWords = {
   '{0} ayahs': '{0:Aya|Ayoyi} {0}',
   '{0}-day streak': 'Kwana {0} a jere',
   'Mark one prayer today to make it {0} days.': 'Yi wa salla ɗaya alama yau don su zama kwana {0}.',
+  '{0} streak': 'Jeri {0}',
+  '{0} prayers': 'Salloli {0}',
   '{0} prayers in total': 'Jimillar salloli {0}',
   'Place {0} on the leaderboard': 'Matsayi na {0} a jerin na gaba',
   '{0} prayed, {1} qaza': 'An yi {0}, ramuwa {1}',

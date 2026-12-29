@@ -53,6 +53,8 @@ class FakeLeaderboard extends Leaderboard {
             place: place(days),
             name: name,
             days: days,
+            // About four prayers a day; Aisha keeps hers private.
+            prayers: name == 'Aisha' ? null : days * 4 + 3,
             isMe: isMe,
           ),
       if (myName case final name? when myDays == 0)
@@ -234,7 +236,7 @@ void main() {
     await settle(t);
     expect(board.myName, 'Shahab');
     expect(find.text('Your place'), findsOneWidget);
-    expect(find.text('1 day'), findsNWidgets(2)); // the row and the bar
+    expect(find.text('1 streak'), findsNWidgets(2)); // the row and the bar
     expect(board.published.last?.lastDay, day(27));
   });
 
@@ -266,6 +268,20 @@ void main() {
     await t.tap(find.text('Your place'));
     await settle(t);
     expect(t.getTopLeft(row).dy, inInclusiveRange(100, 700));
+  });
+
+  testWidgets('the prayer total stands below the streak', (t) async {
+    await show(t, FakeLeaderboard(people(5)));
+    // The first arch, then a row.
+    expect(find.text('43 prayers'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('43 prayers')).dy,
+      greaterThan(t.getTopLeft(find.text('10 streak')).dy),
+    );
+    expect(find.text('31 prayers'), findsOneWidget);
+    // Aisha shows no total: four of five users have one.
+    expect(find.text('6 streak'), findsOneWidget);
+    expect(find.textContaining('prayers'), findsNWidgets(4));
   });
 
   testWidgets('a tap on a user opens their profile', (t) async {

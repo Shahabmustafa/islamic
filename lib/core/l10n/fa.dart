@@ -755,6 +755,8 @@ const Map<String, String> faWords = {
   '{0} ayahs': '{0} آیه',
   '{0}-day streak': '{0} روز پیاپی',
   'Mark one prayer today to make it {0} days.': 'امروز یک نماز را علامت بزنید تا {0} روز شود.',
+  '{0} streak': '{0} پیاپی',
+  '{0} prayers': '{0} نماز',
   '{0} prayers in total': 'در مجموع {0} نماز',
   'Place {0} on the leaderboard': 'جایگاه {0} در جدول برترین‌ها',
   '{0} prayed, {1} qaza': '{0} ادا، {1} قضا',

@@ -752,6 +752,8 @@ const Map<String, String> deWords = {
   '{0} ayahs': '{0} {0:Vers|Verse}',
   '{0}-day streak': '{0} {0:Tag|Tage} in Folge',
   'Mark one prayer today to make it {0} days.': 'Markiere heute ein Gebet, dann sind es {0} {0:Tag|Tage}.',
+  '{0} streak': 'Serie {0}',
+  '{0} prayers': '{0} {0:Gebet|Gebete}',
   '{0} prayers in total': 'Insgesamt {0} {0:Gebet|Gebete}',
   'Place {0} on the leaderboard': 'Platz {0} in der Rangliste',
   '{0} prayed, {1} qaza': '{0} gebetet, {1} nachzuholen',

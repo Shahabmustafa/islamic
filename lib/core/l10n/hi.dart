@@ -755,6 +755,8 @@ const Map<String, String> hiWords = {
   '{0} ayahs': '{0} {0:आयत|आयतें}',
   '{0}-day streak': '{0} दिन का सिलसिला',
   'Mark one prayer today to make it {0} days.': 'आज एक नमाज़ पर निशान लगाएँ तो {0} दिन हो जाएँगे।',
+  '{0} streak': 'सिलसिला {0}',
+  '{0} prayers': '{0} {0:नमाज़|नमाज़ें}',
   '{0} prayers in total': 'कुल {0} {0:नमाज़|नमाज़ें}',
   'Place {0} on the leaderboard': 'लीडरबोर्ड पर स्थान {0}',
   '{0} prayed, {1} qaza': '{0} अदा, {1} क़ज़ा',

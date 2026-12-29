@@ -65,5 +65,7 @@ String fmtUntil(Duration d) {
 /// "1,825"
 String fmtDays(int n) => n == 1 ? '1 day' : '$n days';
 
+String fmtPrayers(int n) => n == 1 ? '1 prayer' : '${fmtCount(n)} prayers';
+
 String fmtCount(int n) =>
     '$n'.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');

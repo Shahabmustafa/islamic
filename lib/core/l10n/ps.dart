@@ -755,6 +755,8 @@ const Map<String, String> psWords = {
   '{0} ayahs': '{0} {0:آیت|آیتونه}',
   '{0}-day streak': '{0} پرله پسې {0:ورځ|ورځې}',
   'Mark one prayer today to make it {0} days.': 'نن یو لمونځ په نښه کړئ چې {0} {0:ورځ|ورځې} شي.',
+  '{0} streak': 'پرله‌پسې {0}',
+  '{0} prayers': '{0} {0:لمونځ|لمونځونه}',
   '{0} prayers in total': 'ټول {0} {0:لمونځ|لمونځونه}',
   'Place {0} on the leaderboard': 'د مخکښانو په لیست کې {0} ځای',
   '{0} prayed, {1} qaza': '{0} ادا، {1} قضا',
